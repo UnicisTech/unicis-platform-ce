@@ -1,0 +1,24 @@
+FROM node:22-bookworm
+
+WORKDIR /app
+
+# Install dependencies before copying the source to keep this layer cacheable.
+COPY package*.json ./
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+COPY . .
+
+# Prisma's config requires a valid URL while generating the client, but client
+# generation does not connect to the database. Database migrations remain the
+# responsibility of the web app deployment.
+RUN DATABASE_URL=postgresql://postgres:postgres@localhost:5432/unicis_platform \
+    npx prisma generate
+
+# Keep only packages required to run the worker.
+RUN npm prune --omit=dev
+
+ENV NODE_ENV=production
+
+# Run the worker as PID 1 so Graphile Worker receives termination signals and
+# can shut down gracefully during CapRover deployments.
+CMD ["./node_modules/.bin/tsx", "workers/worker.ts"]
