@@ -1,4 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
+import {
+  useDocumentationCounts,
+  usePendingAcknowledgements,
+} from '@/hooks/useDocumentation';
+import useCanAccess from 'hooks/useCanAccess';
 import { useRouter } from 'next/router';
 import {
   TeamAssessmentAnalysis,
@@ -8,6 +13,7 @@ import {
 import RmAnalysis from '@/components/interfaces/TeamDashboard/RmAnalysis';
 import ProcessingActivitiesAnalysis from '@/components/interfaces/TeamDashboard/TeamProcessingActivities';
 import KpiRow from '@/components/interfaces/TeamDashboard/KpiRow';
+import PolicyStatistics from '@/components/interfaces/TeamDashboard/PolicyStatistics';
 import DomainHealthRow from '@/components/interfaces/TeamDashboard/DomainHealthRow';
 import ActionRequiredBanner from '@/components/interfaces/TeamDashboard/ActionRequiredBanner';
 import AssetManagementAnalysis from '@/components/interfaces/TeamDashboard/AssetManagementAnalysis';
@@ -72,7 +78,7 @@ type DashboardTab = 0 | 1 | 2 | 3;
 
 // ── Module row definition for the task matrix ────────────────────────────────
 const MODULE_ROWS: Array<{
-  key: TaskModuleKey;
+  key: TaskModuleKey | 'plm';
   path: string;
 }> = [
   { key: 'rpa_procedure', path: 'rpa' },
@@ -80,6 +86,8 @@ const MODULE_ROWS: Array<{
   { key: 'pia_risk', path: 'pia' },
   { key: 'csc_controls', path: 'csc' },
   { key: 'rm_risk', path: 'risk-management' },
+  // Policy Lifecycle Management: tasks linked to at least one document
+  { key: 'plm', path: 'documentation' },
 ];
 
 const STATUS_COLS: Array<{ key: string; labelKey: string; cellClass: string }> =
@@ -117,11 +125,18 @@ const STATUS_COLS: Array<{ key: string; labelKey: string; cellClass: string }> =
 function TaskStatusMatrix({ tasks, slug }: { tasks: Task[]; slug: string }) {
   const { t } = useTranslation('common');
   const router = useRouter();
+  const { canAccess } = useCanAccess(slug);
+  const { byTask: documentCounts } = useDocumentationCounts(
+    canAccess('documentation', ['read']) ? slug : undefined
+  );
 
   const rows = useMemo(
     () =>
-      MODULE_ROWS.map((mod) => {
+      MODULE_ROWS.filter(
+        (mod) => mod.key !== 'plm' || canAccess('documentation', ['read'])
+      ).map((mod) => {
         const moduleTasks = tasks.filter((task) => {
+          if (mod.key === 'plm') return (documentCounts[task.id] ?? 0) > 0;
           return (
             isTaskModuleKey(mod.key) && hasTaskModule(task.properties, mod.key)
           );
@@ -134,7 +149,8 @@ function TaskStatusMatrix({ tasks, slug }: { tasks: Task[]; slug: string }) {
         }
         return { ...mod, counts, total: moduleTasks.length };
       }),
-    [tasks]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tasks, documentCounts]
   );
 
   return (
@@ -201,7 +217,11 @@ function TaskStatusMatrix({ tasks, slug }: { tasks: Task[]; slug: string }) {
 const ATTENTION_LIMIT = 4;
 
 function NeedsAttentionPanel({ tasks, slug }: { tasks: Task[]; slug: string }) {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'documentation']);
+  const { canAccess } = useCanAccess(slug);
+  const { pending: pendingAcks } = usePendingAcknowledgements(
+    canAccess('documentation', ['read']) ? slug : undefined
+  );
   const router = useRouter();
   const now = new Date();
 
@@ -236,7 +256,19 @@ function NeedsAttentionPanel({ tasks, slug }: { tasks: Task[]; slug: string }) {
         }
       />
       <ManagementCardContent className="divide-y divide-slate-100 dark:divide-slate-700">
-        {shown.length === 0 ? (
+        {pendingAcks.length > 0 && (
+          <button
+            onClick={() => router.push(`/teams/${slug}/documentation`)}
+            className="w-full text-left px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
+          >
+            <p className="text-[12px] text-slate-700 dark:text-slate-200 font-medium leading-snug">
+              {t('documentation:ack.dashboard-pending', {
+                count: pendingAcks.length,
+              })}
+            </p>
+          </button>
+        )}
+        {shown.length === 0 && pendingAcks.length === 0 ? (
           <p className="px-3 py-4 text-[12px] text-slate-400 text-center">
             {t('dashboard.no-overdue')}
           </p>
@@ -435,7 +467,12 @@ const TeamDashboard = ({
         aria-labelledby="dashboard-tab-1"
         hidden={activeTab !== 1}
       >
-        {activeTab === 1 && <TeamCscAnalysis team={team} />}
+        {activeTab === 1 && (
+          <>
+            <TeamCscAnalysis team={team} />
+            <PolicyStatistics slug={slug} />
+          </>
+        )}
       </div>
 
       {/* Tab 2: Risk management */}
@@ -484,6 +521,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     props: {
       ...(locale
         ? await serverSideTranslations(locale, [
+            'documentation',
             'common',
             'rpa',
             'tia',

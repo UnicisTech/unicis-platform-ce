@@ -14,6 +14,8 @@ import PaginationControls from '@/components/shadcn/ui/audit-pagination';
 import { Badge } from '@/components/shadcn/ui/badge';
 import { Button } from '@/components/shadcn/ui/button';
 import { Pencil, Trash2 } from 'lucide-react';
+import TaskDocumentBadge from '@/components/documentation/TaskDocumentBadge';
+import { useDocumentationCounts } from '@/hooks/useDocumentation';
 import { getTaskModules } from '@/lib/tasks';
 
 const TaskListView = ({
@@ -39,6 +41,7 @@ const TaskListView = ({
   canDelete: boolean;
   onDeleteTask: (taskNumber: number) => void;
 }) => {
+  const { byTask: documentCounts } = useDocumentationCounts(slug);
   const router = useRouter();
   const { t } = useTranslation('common');
 
@@ -94,6 +97,7 @@ const TaskListView = ({
                       {getTaskModules(task.properties).map((key) => (
                         <ModuleBadge key={key} propName={key} />
                       ))}
+                      <TaskDocumentBadge count={documentCounts[task.id]} />
                     </div>
                   </td>
                   <td className="px-4 py-2">

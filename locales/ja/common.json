@@ -1489,7 +1489,21 @@
       "task-commented": "タスクへのコメント",
       "task-deleted": "タスク削除",
       "file-uploaded": "ファイルアップロード",
-      "comment-reacted": "コメントへのリアクション"
+      "comment-reacted": "コメントへのリアクション",
+      "doc-approval-requested": "文書の承認依頼",
+      "doc-approval-pending": "文書承認のリマインダー",
+      "doc-approval-decided": "承認の決定",
+      "doc-validated": "文書を承認済み",
+      "doc-major-published": "重要なリビジョンを公開",
+      "doc-minor-published": "リビジョンを公開",
+      "doc-review-due": "文書レビューの期限",
+      "doc-review-completed": "文書レビュー完了",
+      "doc-deprecated": "文書をアーカイブ",
+      "doc-linked-to-task": "文書をタスクに関連付け",
+      "doc-share-expiring": "共有リンクの期限",
+      "doc-roster-completed": "名簿が完了",
+      "doc-ack-confirmed": "確認を完了",
+      "doc-ack-pending": "確認が未完了"
     },
     "saved": "通知の設定を保存しました"
   },

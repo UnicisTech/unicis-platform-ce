@@ -115,7 +115,7 @@ export type TaskExtended = TaskDetail;
 export type Attachment = {
   filename: string;
   id: string;
-  taskId: number;
+  taskId?: number | null;
   url: string;
 };
 
@@ -156,7 +156,12 @@ export type AppEvent =
   | 'task.updated'
   | 'task.commented'
   | 'task.deleted'
-  | 'task.due';
+  | 'task.due'
+  | 'documentation.revision_published'
+  | 'documentation.approval_decided'
+  | 'documentation.acknowledgement_confirmed'
+  | 'documentation.task_linked'
+  | 'documentation.task_unlinked';
 
 export type AUTH_PROVIDER =
   | 'github'

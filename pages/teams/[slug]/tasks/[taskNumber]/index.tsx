@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
+import LinkedDocumentsSection from '@/components/interfaces/Task/LinkedDocumentsSection';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { GetServerSidePropsContext } from 'next';
 import {
@@ -285,6 +286,7 @@ const TaskById = () => {
       <Panel title={t('attachments')}>
         <div className="p-4">
           <Attachments task={task} mutateTask={mutateTask} />
+          <LinkedDocumentsSection slug={slug} taskNumber={task.taskNumber} />
         </div>
       </Panel>
 
@@ -377,6 +379,7 @@ export async function getServerSideProps({
             'tia',
             'pia',
             'rm',
+            'documentation',
             ...cscTranslations,
           ])
         : {}),

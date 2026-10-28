@@ -7,7 +7,9 @@ export type Action =
   | 'read'
   | 'delete'
   | 'leave'
-  | 'comment';
+  | 'comment'
+  | 'share'
+  | 'view_acknowledgements';
 export type Resource =
   | 'team'
   | 'team_member'
@@ -34,7 +36,8 @@ export type Resource =
   | 'tia'
   | 'pia'
   | 'csc'
-  | 'rm';
+  | 'rm'
+  | 'documentation';
 
 export type RolePermissions = {
   [role in RoleType]: Permission[];
@@ -66,6 +69,10 @@ export const availableRoles = [
 
 export const permissions: RolePermissions = {
   OWNER: [
+    {
+      resource: 'documentation',
+      actions: '*',
+    },
     {
       resource: 'team',
       actions: ['read', 'leave', 'update'],
@@ -169,6 +176,10 @@ export const permissions: RolePermissions = {
   ],
   ADMIN: [
     {
+      resource: 'documentation',
+      actions: '*',
+    },
+    {
       resource: 'team',
       actions: '*',
     },
@@ -271,6 +282,10 @@ export const permissions: RolePermissions = {
   ],
   MEMBER: [
     {
+      resource: 'documentation',
+      actions: ['read'],
+    },
+    {
       resource: 'team',
       actions: ['read', 'leave'],
     },
@@ -300,6 +315,10 @@ export const permissions: RolePermissions = {
     },
   ],
   AUDITOR: [
+    {
+      resource: 'documentation',
+      actions: ['read', 'view_acknowledgements'],
+    },
     {
       resource: 'team',
       actions: ['read'],

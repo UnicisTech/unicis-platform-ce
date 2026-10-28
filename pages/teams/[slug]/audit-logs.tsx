@@ -84,7 +84,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const { session, teamMember, teamFeatures } = access;
   const baseProps = {
-    ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    ...(locale
+      ? await serverSideTranslations(locale, ['documentation', 'common'])
+      : {}),
     teamFeatures,
   };
 

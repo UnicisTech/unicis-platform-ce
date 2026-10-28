@@ -35,6 +35,8 @@ import {
   PriorityBadge,
   TaskRecurrenceBadge,
 } from '@/components/shared';
+import TaskDocumentBadge from '@/components/documentation/TaskDocumentBadge';
+import { useDocumentationCounts } from '@/hooks/useDocumentation';
 import ModuleBadge from '@/components/shared/ModuleBadge';
 import { cn } from '@/components/shadcn/lib/utils';
 import { Button } from '@/components/shadcn/ui/button';
@@ -254,6 +256,7 @@ const TaskCard = ({
   transform?: string;
   transition?: string;
 }) => {
+  const { byTask: documentCounts } = useDocumentationCounts(slug);
   const router = useRouter();
   const { t } = useTranslation('common');
 
@@ -334,6 +337,7 @@ const TaskCard = ({
         {getTaskModules(task.properties).map((key) => (
           <ModuleBadge key={key} propName={key} />
         ))}
+        <TaskDocumentBadge count={documentCounts[task.id]} />
       </div>
 
       {/* Due date */}

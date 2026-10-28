@@ -1489,7 +1489,21 @@
       "task-commented": "Aufgabe kommentiert",
       "task-deleted": "Aufgabe gelöscht",
       "file-uploaded": "Datei hochgeladen",
-      "comment-reacted": "Kommentarreaktion"
+      "comment-reacted": "Kommentarreaktion",
+      "doc-approval-requested": "Dokumentgenehmigung angefordert",
+      "doc-approval-pending": "Erinnerung an Dokumentgenehmigung",
+      "doc-approval-decided": "Genehmigung entschieden",
+      "doc-validated": "Dokument validiert",
+      "doc-major-published": "Wesentliche Revision veröffentlicht",
+      "doc-minor-published": "Revision veröffentlicht",
+      "doc-review-due": "Dokumentprüfung fällig",
+      "doc-review-completed": "Dokumentprüfung abgeschlossen",
+      "doc-deprecated": "Dokument archiviert",
+      "doc-linked-to-task": "Dokument mit Aufgabe verknüpft",
+      "doc-share-expiring": "Freigabelink läuft ab",
+      "doc-roster-completed": "Empfängerliste vollständig",
+      "doc-ack-confirmed": "Bestätigung abgeschlossen",
+      "doc-ack-pending": "Bestätigung ausstehend"
     },
     "saved": "Benachrichtigungseinstellungen gespeichert"
   },

@@ -1429,7 +1429,21 @@
       "task-commented": "Task commented",
       "task-deleted": "Task deleted",
       "file-uploaded": "File uploaded",
-      "comment-reacted": "Comment reaction"
+      "comment-reacted": "Comment reaction",
+      "doc-approval-requested": "Document approval requested",
+      "doc-approval-pending": "Document approval reminder",
+      "doc-approval-decided": "Document approval decided",
+      "doc-validated": "Document validated",
+      "doc-major-published": "Major document revision published",
+      "doc-minor-published": "Document revision published",
+      "doc-review-due": "Document review due",
+      "doc-review-completed": "Document review completed",
+      "doc-deprecated": "Document archived",
+      "doc-linked-to-task": "Document linked to task",
+      "doc-share-expiring": "Share link expiring",
+      "doc-roster-completed": "Acknowledgement roster completed",
+      "doc-ack-confirmed": "Acknowledgement confirmed",
+      "doc-ack-pending": "Acknowledgement pending"
     },
     "saved": "Notification preferences saved"
   },

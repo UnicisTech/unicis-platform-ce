@@ -7,6 +7,10 @@ import { Bars3Icon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import AccountDropdown from './AccountDropdown';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import GlobalSearch from './GlobalSearch';
+import {
+  useDocumentationCounts,
+  useDocumentationDetails,
+} from '@/hooks/useDocumentation';
 import useTeamTasks from 'hooks/useTeamTasks';
 import useIap from 'hooks/useIAP';
 import useCscIso from 'hooks/useCscIso';
@@ -36,12 +40,22 @@ interface ModuleTitle {
 }
 
 function useModuleTitle(): ModuleTitle {
-  const { t } = useTranslation(['common', 'fleet']);
+  const { t } = useTranslation(['common', 'fleet', 'documentation']);
   const { asPath, query, isReady } = useRouter();
   const slug = (query.slug as string) || '';
 
   const { tasks } = useTeamTasks(slug);
   const { teamCourses } = useIap(false, slug);
+  const onDocumentation = asPath.includes('/documentation');
+  const { total: docCount } = useDocumentationCounts(slug, onDocumentation);
+  const docIdInPath = asPath.match(/\/documentation\/([^/?]+)/)?.[1];
+  const { doc: openDoc } = useDocumentationDetails(
+    onDocumentation ? slug : undefined,
+    docIdInPath
+  );
+  const docTitle = openDoc?.title;
+  const docTitleFor = () =>
+    docTitle ? `v${openDoc?.version} - ${docTitle}` : undefined;
   const { iso } = useCscIso(slug);
   const { team } = useTeam(slug);
   const { data: session } = useSession();
@@ -152,6 +166,17 @@ function useModuleTitle(): ModuleTitle {
     }
     if (relative.startsWith('/tasks'))
       return { title: t('all-tasks'), count: tasks?.length ?? 0 };
+    if (relative.startsWith('/documentation')) {
+      const docMatch = relative.match(/^\/documentation\/([^/?]+)/);
+      return {
+        title: t('documentation:module-name', {
+          defaultValue: 'Policy Lifecycle Management',
+        }),
+        count: docCount,
+        subTitle: docMatch ? docTitleFor() : undefined,
+        titleHref: `/teams/${slug}/documentation`,
+      };
+    }
     if (relative.startsWith('/rpa'))
       return { title: t('rpa-activities'), count: rpaCount };
     if (relative.startsWith('/tia'))
@@ -248,6 +273,8 @@ function useModuleTitle(): ModuleTitle {
     slug,
     tasks,
     rpaCount,
+    docCount,
+    docTitle,
     tiaCount,
     piaCount,
     rmCount,

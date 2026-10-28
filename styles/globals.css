@@ -291,3 +291,18 @@ body {
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
 }
+
+/*
+ * Markdown editor caret alignment. The editor highlights its text with Prism
+ * tokens named after Markdown constructs (`list`, `table`, ...). daisyUI ships
+ * components with the same class names (`.list` is a flex column, `.table` is
+ * a table), which breaks lines in the highlight layer so the caret no longer
+ * lines up with the text typed in the textarea above it.
+ */
+.w-md-editor-text-pre .token {
+  display: inline !important;
+  flex-direction: row !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}

@@ -27,7 +27,13 @@ export const getServerSideProps = async (
   return {
     props: {
       ...(locale
-        ? await serverSideTranslations(locale, ['common', 'rpa', 'tia', 'pia'])
+        ? await serverSideTranslations(locale, [
+            'documentation',
+            'common',
+            'rpa',
+            'tia',
+            'pia',
+          ])
         : {}),
     },
   };

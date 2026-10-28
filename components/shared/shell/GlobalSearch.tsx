@@ -15,6 +15,9 @@ import {
   CommandShortcut,
   CommandSeparator,
 } from '@/components/shadcn/ui/command';
+import useSWR from 'swr';
+import fetcher from '@/lib/fetcher';
+import PolicyHubIcon from '@/components/documentation/PolicyHubIcon';
 import useTeamTasks from 'hooks/useTeamTasks';
 import useCanAccess from 'hooks/useCanAccess';
 import { useAssetModuleAccess } from 'hooks/fleets/useAssetModuleAccess';
@@ -85,6 +88,13 @@ const MODULE_ITEMS: {
     Icon: () => <LogoIcon src="/unicis-privacy-impact-logo.png" />,
   },
   {
+    labelKey: 'documentation:module-name',
+    path: '/documentation',
+    Icon: () => (
+      <PolicyHubIcon className="inline-block h-4 w-4 flex-shrink-0" />
+    ),
+  },
+  {
     labelKey: 'csc',
     path: '/csc',
     Icon: () => <LogoIcon src="/unicis-csc-logo.png" />,
@@ -126,6 +136,8 @@ export const getVisibleSearchModules = ({
     if (module.path === '/tia') return canAccess('tia', ['read']);
     if (module.path === '/pia') return canAccess('pia', ['read']);
     if (module.path === '/csc') return canAccess('csc', ['read']);
+    if (module.path === '/documentation')
+      return canAccess('documentation', ['read']);
     if (module.path === '/iap') return canAccess('iap_course', ['update']);
     if (module.path === '/risk-management') return canAccess('rm', ['read']);
     return true;
@@ -359,13 +371,23 @@ function TaskRow({ task }: { task: Task }) {
 // ── Main component ─────────────────────────────────────────────────────────────
 export default function GlobalSearch() {
   const router = useRouter();
-  const { t } = useTranslation(['common', 'fleet']);
+  const { t } = useTranslation(['common', 'fleet', 'documentation']);
   const [open, setOpen] = useState(false);
   const slug = (router.query.slug as string) || '';
   const { tasks } = useTeamTasks(slug);
   const { canAccess } = useCanAccess(slug);
   const { isReady: hasAssetModuleAccess } = useAssetModuleAccess(slug);
   const [query, setQuery] = useState('');
+  // Documents (title, slug, content) respect draft visibility by role on the server
+  const docQuery = query.trim();
+  const { data: docResults } = useSWR<{
+    data: { id: string; title: string; type: string; version: number }[];
+  }>(
+    open && slug && canAccess('documentation', ['read']) && docQuery.length >= 2
+      ? `/api/teams/${slug}/documentation/search?q=${encodeURIComponent(docQuery)}`
+      : null,
+    fetcher
+  );
   const searchTrackTimer = useRef<ReturnType<typeof setTimeout>>();
 
   // Debounced Matomo site-search tracking — the palette filters in-memory,
@@ -476,6 +498,33 @@ export default function GlobalSearch() {
                     className="py-2"
                   >
                     <TaskRow task={task} />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          )}
+
+          {docResults?.data && docResults.data.length > 0 && (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading={t('documentation:search-heading')}>
+                {docResults.data.map((doc) => (
+                  <CommandItem
+                    key={doc.id}
+                    // always matches: the server already filtered by the query
+                    value={`documentation ${docQuery} ${doc.title}`}
+                    onSelect={() =>
+                      navigate(`/teams/${slug}/documentation/${doc.id}`)
+                    }
+                    className="flex items-center gap-2.5 py-2"
+                  >
+                    <PolicyHubIcon className="inline-block h-4 w-4 flex-shrink-0" />
+                    <span className="min-w-0 flex-1 truncate text-[13px]">
+                      {doc.title}
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {t(`documentation:type.${doc.type}`)}
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>

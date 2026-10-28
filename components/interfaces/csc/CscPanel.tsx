@@ -18,6 +18,8 @@ import { isoValueToLabel } from '@/lib/csc/csc-frameworks';
 import frameworks from '@/lib/csc/frameworks';
 import SoaExportModal from './SoaExportModal';
 import StatusPromptDialog from './StatusPromptDialog';
+import useCanAccess from 'hooks/useCanAccess';
+import { usePolicyReferences } from '@/hooks/useDocumentation';
 import { downloadSoaXlsx } from '@/lib/soa/exportXlsx';
 import { downloadSoaOds } from '@/lib/soa/exportOds';
 import { downloadSoaHtml } from '@/lib/soa/exportHtml';
@@ -105,7 +107,13 @@ export default function CscPanel({
   enabledFrameworks,
 }: CscPanelProps) {
   const router = useRouter();
-  const { t } = useTranslation(['common', `csc/${iso}`]);
+  const { t } = useTranslation(['common', 'documentation', `csc/${iso}`]);
+  const { canAccess: canAccessModule } = useCanAccess(slug);
+  const policyRefs = usePolicyReferences(
+    slug,
+    iso,
+    canAccessModule('documentation', ['read'])
+  );
   const { statuses, mutateStatuses } = useCscStatuses(slug, iso);
 
   // Read filter state from URL
@@ -386,6 +394,7 @@ export default function CscPanel({
         status: code,
         statusLabel: t(`statuses.${code}.label`),
         meaning: t(`statuses.${code}.description`),
+        policies: policyRefs[control.id]?.join('; '),
       } as SoaRow;
     });
 
@@ -417,6 +426,9 @@ export default function CscPanel({
           colStatus: t('soa-export.col-status'),
           colLevel: t('soa-export.col-level'),
           colMeaning: t('soa-export.col-meaning'),
+          colPolicies: t('documentation:soa-column', {
+            defaultValue: 'Policies',
+          }),
           total: t('soa-export.total'),
           generatedBy: t('soa-export.generated-by'),
           controls: t('soa-export.controls'),
@@ -425,7 +437,7 @@ export default function CscPanel({
       },
       rows,
     };
-  }, [iso, statuses, t, teamName]);
+  }, [iso, statuses, t, teamName, policyRefs]);
 
   const handleSoaExport = useCallback(
     async (fmt: ExportFormat) => {

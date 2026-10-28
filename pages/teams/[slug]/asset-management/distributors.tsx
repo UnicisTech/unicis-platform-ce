@@ -64,7 +64,11 @@ export const getServerSideProps = async (
   return {
     props: {
       ...(locale
-        ? await serverSideTranslations(locale, ['common', 'fleet'])
+        ? await serverSideTranslations(locale, [
+            'documentation',
+            'common',
+            'fleet',
+          ])
         : {}),
       team: JSON.parse(JSON.stringify(team)),
       slug: slug,

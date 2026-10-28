@@ -1,0 +1,598 @@
+{
+  "module-name": "Policy Lifecycle Management",
+  "module-subtitle": "Lebenszyklus-Management für Richtlinien",
+  "create-document": "Dokument erstellen",
+  "create": "Erstellen",
+  "edit": "Bearbeiten",
+  "publish": "Veröffentlichen",
+  "published": "Revision veröffentlicht.",
+  "archive": "Archivieren",
+  "archived": "Dokument archiviert.",
+  "details": "Details",
+  "overdue": "überfällig",
+  "overdue-reviews": "Überfällige Überprüfungen",
+  "search-placeholder": "Dokumente durchsuchen",
+  "no-results": "Keine Dokumente entsprechen Ihren Filtern.",
+  "no-visible-revision": "Für Sie ist noch keine Revision verfügbar.",
+  "opens-in-new-tab": "(öffnet in neuem Tab)",
+  "pagination": "Seitennavigation",
+  "page-of": "Seite {{page}} von {{total}}",
+  "previous": "Zurück",
+  "empty": {
+    "title": "Noch keine Dokumente",
+    "description": "Erstellen Sie Richtlinien, Verfahren und Pläne, lassen Sie sie von Genehmigern prüfen, veröffentlichen Sie Versionen und holen Sie Bestätigungen ein."
+  },
+  "wizard": {
+    "select-template": "Vorlage wählen",
+    "enter-title": "Titel eingeben",
+    "review": "Prüfen",
+    "description": "Erstellen Sie ein Dokument aus einer Vorlage in drei Schritten.",
+    "recommended": "Empfohlen",
+    "template": "Vorlage"
+  },
+  "field": {
+    "title": "Titel",
+    "type": "Typ",
+    "classification": "Klassifizierung",
+    "status": "Status",
+    "owner": "Verantwortlicher",
+    "language": "Sprache",
+    "content": "Inhalt",
+    "changelog": "Änderungsprotokoll"
+  },
+  "column": {
+    "title": "Titel",
+    "type": "Typ",
+    "classification": "Klassifizierung",
+    "status": "Status",
+    "version": "Version",
+    "owner": "Verantwortlicher",
+    "review-date": "Prüfdatum",
+    "linked-tasks": "Verknüpfte Aufgaben",
+    "updated": "Aktualisiert",
+    "author": "Autor",
+    "date": "Datum",
+    "changelog": "Änderungsprotokoll",
+    "task": "Aufgabe",
+    "due-date": "Fällig am",
+    "link-type": "Verknüpfungsart",
+    "actions": "Aktionen",
+    "name": "Name",
+    "email": "E-Mail",
+    "source": "Quelle",
+    "requested": "Angefordert",
+    "confirmed": "Bestätigt",
+    "ip": "IP-Adresse"
+  },
+  "type": {
+    "POLICY": "Richtlinie",
+    "PROCEDURE": "Verfahren",
+    "PROCESS": "Prozess",
+    "PLAN": "Plan",
+    "REGISTER": "Register",
+    "RECORD": "Aufzeichnung",
+    "REPORT": "Bericht",
+    "TEMPLATE": "Vorlage"
+  },
+  "classification": {
+    "PUBLIC": "Öffentlich",
+    "INTERNAL": "Intern",
+    "CONFIDENTIAL": "Vertraulich",
+    "RESTRICTED": "Streng vertraulich"
+  },
+  "status": {
+    "DRAFT": "Entwurf",
+    "PUBLISHED": "Veröffentlicht",
+    "ARCHIVED": "Archiviert"
+  },
+  "revision-status": {
+    "DRAFT": "Entwurf",
+    "IN_REVIEW": "In Prüfung",
+    "CHANGE_REQUESTED": "Änderungen angefordert",
+    "VALIDATED": "Validiert",
+    "PUBLISHED": "Veröffentlicht",
+    "DEPRECATED": "Veraltet"
+  },
+  "kind": {
+    "MINOR": "Geringfügig",
+    "MAJOR": "Wesentlich"
+  },
+  "tab": {
+    "content": "Inhalt",
+    "history": "Verlauf",
+    "approvals": "Genehmigungen",
+    "linked-tasks": "Verknüpfte Aufgaben",
+    "sharing": "Freigabe",
+    "acknowledgements": "Bestätigungen"
+  },
+  "templates": {
+    "empty": "Leer",
+    "information-security-policy": "Informationssicherheitsrichtlinie",
+    "incident-report": "Vorfallbericht",
+    "vulnerability-report": "Schwachstellenbericht",
+    "acceptable-use-policy": "Richtlinie zur akzeptablen Nutzung",
+    "access-control-policy": "Zugriffskontrollrichtlinie",
+    "backup-recovery-policy": "Richtlinie für Backup und Wiederherstellung",
+    "data-protection-policy": "Datenschutzrichtlinie",
+    "incident-response-procedure": "Verfahren zur Vorfallreaktion",
+    "business-continuity-plan": "Notfallkonzept (Business Continuity)",
+    "supplier-security-policy": "Lieferanten-Sicherheitsrichtlinie",
+    "change-management-procedure": "Änderungsmanagement-Verfahren",
+    "data-retention-policy": "Richtlinie zur Datenaufbewahrung",
+    "cryptography-policy": "Kryptografierichtlinie"
+  },
+  "editor": {
+    "title": "Bearbeiten ab Version {{version}}",
+    "empty": "Dieses Dokument hat noch keinen Inhalt.",
+    "revision-kind": "Revisionstyp",
+    "kind-help": {
+      "MINOR": "Tippfehler oder kleine Änderung. Wird ohne Genehmigung veröffentlicht, bestehende Bestätigungen bleiben gültig.",
+      "MAJOR": "Inhaltliche Änderung. Muss vor der Veröffentlichung genehmigt werden, alle bestätigen erneut."
+    },
+    "save-revision": "Revision speichern",
+    "saved": "Revision gespeichert.",
+    "no-changes": "Keine Änderungen zu speichern.",
+    "show-diff": "Änderungen anzeigen",
+    "hide-diff": "Änderungen ausblenden",
+    "restored": "Nicht gespeicherter Text aus diesem Browser wurde wiederhergestellt.",
+    "discard-local": "Verwerfen",
+    "files": "Dateien",
+    "add-file": "Datei hinzufügen",
+    "file-added": "Datei zum Entwurf hinzugefügt.",
+    "remove-file": "{{name}} entfernen",
+    "files-help": "Dateien gehören zu dieser Entwurfsrevision und werden bei der Veröffentlichung eingefroren."
+  },
+  "diff": {
+    "added": "Hinzugefügt:",
+    "removed": "Entfernt:",
+    "no-changes": "Keine Unterschiede.",
+    "summary": "{{additions}} hinzugefügt, {{removals}} entfernt"
+  },
+  "history": {
+    "title": "Revisionsverlauf",
+    "revision": "Revision",
+    "compare": "Revisionen vergleichen",
+    "from": "Von",
+    "to": "Bis",
+    "need-two": "Zum Vergleichen sind mindestens zwei Revisionen nötig.",
+    "group": {
+      "published": "Veröffentlicht",
+      "in_review": "In Prüfung",
+      "drafts": "Entwürfe"
+    }
+  },
+  "approvals": {
+    "people": "Genehmiger und Prüfer",
+    "approvers": "Genehmiger",
+    "auditors": "Prüfer",
+    "role-APPROVER": "Genehmiger",
+    "role-AUDITOR": "Prüfer",
+    "none-assigned": "Noch keine Genehmiger oder Prüfer zugewiesen.",
+    "select-approvers": "Genehmiger auswählen",
+    "select-auditors": "Prüfer auswählen",
+    "auditor-note": "Benutzer mit der Rolle Prüfer können nicht genehmigen, damit Prüfungen unabhängig bleiben.",
+    "request": "Genehmigung anfordern",
+    "request-description": "Genehmiger wählen, ein Änderungsprotokoll eingeben und die Revision zur Genehmigung einreichen.",
+    "step-approvers": "Genehmiger",
+    "step-changelog": "Änderungsprotokoll",
+    "step-confirm": "Bestätigen",
+    "submit": "Zur Genehmigung einreichen",
+    "submitted": "Zur Genehmigung eingereicht.",
+    "current-review": "Aktuelle Prüfung",
+    "no-open": "Keine Revision wartet auf Prüfung.",
+    "comment": "Kommentar",
+    "approve": "Genehmigen",
+    "request-changes": "Änderungen anfordern",
+    "decision-APPROVED": "Genehmigt",
+    "decision-REJECTED": "Änderungen angefordert",
+    "decision-saved": "Entscheidung gespeichert.",
+    "withdraw": "Einreichung zurückziehen",
+    "withdrawn": "Einreichung zurückgezogen. Ein neuer Entwurf wurde erstellt.",
+    "edit-to-resubmit": "Bearbeiten Sie das Dokument entsprechend der Kommentare und fordern Sie die Genehmigung erneut an.",
+    "changes-requested-banner": "Ein Genehmiger hat Änderungen angefordert. Bearbeiten Sie diesen Entwurf entsprechend der Kommentare."
+  },
+  "review": {
+    "title": "Regelmäßige Überprüfung",
+    "next": "Nächste Überprüfung: {{date}}",
+    "not-scheduled": "Keine Überprüfung geplant.",
+    "cycle": "Prüfzyklus",
+    "cycle-none": "Kein Zyklus",
+    "cycle-quarterly": "Vierteljährlich",
+    "cycle-biannual": "Halbjährlich",
+    "cycle-annual": "Jährlich",
+    "date": "Nächstes Prüfdatum",
+    "cycle-saved": "Prüfplan gespeichert.",
+    "complete": "Überprüfung abschließen",
+    "complete-description": "Halten Sie das Ergebnis der regelmäßigen Überprüfung fest.",
+    "outcome": "Ergebnis",
+    "outcome-NO_CHANGE": "Keine Änderung nötig",
+    "outcome-CHANGE_NEEDED": "Änderung nötig (erstellt einen Entwurf)",
+    "note": "Notiz",
+    "completed": "Überprüfung erfasst."
+  },
+  "audit": {
+    "title": "Prüfpfad",
+    "action": {
+      "document": {
+        "created": "Dokument erstellt",
+        "updated": "Details aktualisiert",
+        "archived": "Dokument archiviert",
+        "deleted": "Dokument gelöscht",
+        "approvers_assigned": "Genehmiger zugewiesen",
+        "task_linked": "Aufgabe verknüpft",
+        "task_unlinked": "Aufgabenverknüpfung entfernt",
+        "controls_set": "Controls zugeordnet",
+        "review_cycle_set": "Prüfzyklus festgelegt",
+        "review_completed": "Überprüfung abgeschlossen",
+        "exported": "Dokument exportiert"
+      },
+      "revision": {
+        "created": "Revision gespeichert",
+        "submitted": "Zur Genehmigung eingereicht",
+        "withdrawn": "Einreichung zurückgezogen",
+        "decision": "Genehmigungsentscheidung",
+        "published": "Revision veröffentlicht"
+      },
+      "share": {
+        "created": "Freigabelink erstellt",
+        "revoked": "Freigabelink widerrufen"
+      },
+      "roster": {
+        "recipient_added": "Empfänger hinzugefügt",
+        "imported": "Empfängerliste importiert",
+        "invited": "Einladungen gesendet"
+      },
+      "acknowledgement": {
+        "confirmed": "Bestätigung abgeschlossen",
+        "in_app": "Bestätigung in der App"
+      },
+      "acknowledgements": {
+        "exported": "Bestätigungen exportiert",
+        "anonymized": "Bestätigungen anonymisiert"
+      },
+      "settings": {
+        "updated": "Einstellungen aktualisiert"
+      }
+    }
+  },
+  "linking": {
+    "title": "Verknüpfte Aufgaben",
+    "tasks": "Aufgaben",
+    "documents": "Dokumente",
+    "link-tasks": "Aufgaben verknüpfen",
+    "link-tasks-description": "Wählen Sie eine oder mehrere Aufgaben. Bereits verknüpfte Aufgaben werden übersprungen.",
+    "link-n-tasks": "{{count}} Aufgaben verknüpfen",
+    "select-tasks": "Aufgaben suchen und auswählen",
+    "create-task": "Aufgabe erstellen",
+    "none": "Mit diesem Dokument sind keine Aufgaben verknüpft.",
+    "unlink-task": "Verknüpfung mit Aufgabe {{task}} entfernen",
+    "unlinked": "Verknüpfung entfernt.",
+    "result": "{{created}} verknüpft, {{skipped}} bereits verknüpft.",
+    "type-REFERENCE": "Referenz",
+    "type-APPROVAL": "Genehmigung",
+    "type-REVIEW": "Überprüfung",
+    "system-link": "Systemverknüpfung. Sie endet, wenn die Genehmigung oder Überprüfung abgeschlossen ist.",
+    "linked-documents": "Verknüpfte Dokumente",
+    "link-document": "Dokument verknüpfen",
+    "link-document-description": "Wählen Sie ein oder mehrere Dokumente zur Verknüpfung mit dieser Aufgabe.",
+    "link-n-documents": "{{count}} Dokumente verknüpfen",
+    "select-documents": "Dokumente suchen und auswählen",
+    "create-and-link": "Erstellen & Verknüpfen",
+    "created-and-linked": "Dokument erstellt und verknüpft.",
+    "none-for-task": "Mit dieser Aufgabe sind keine Dokumente verknüpft.",
+    "open": "(Dokument öffnen)",
+    "unlink-document": "Verknüpfung mit Dokument {{title}} entfernen",
+    "documents-count": "{{count}} verknüpfte Dokumente"
+  },
+  "sharing": {
+    "public-page": "Öffentliche Seite",
+    "public-help": "Eine stabile öffentliche Seite zeigt die aktuell veröffentlichte Revision eines öffentlichen Dokuments.",
+    "public-requires": "Nur veröffentlichte Dokumente der Klassifizierung Öffentlich können öffentlich gemacht werden.",
+    "make-public": "Öffentlich machen",
+    "make-private": "Privat machen",
+    "visibility-saved": "Sichtbarkeit aktualisiert.",
+    "links": "Freigabelinks",
+    "create": "Freigabelink erstellen",
+    "create-description": "Teilen Sie dieses Dokument mit Personen außerhalb der Plattform und holen Sie Bestätigungen ein.",
+    "mode": "Zugriffsmodus",
+    "mode-OPEN": "Offener Link",
+    "mode-OPEN-help": "Jeder mit dem Link kann lesen und durch Bestätigung der E-Mail-Adresse bestätigen.",
+    "mode-ROSTER": "Namentliche Empfängerliste",
+    "mode-ROSTER-help": "Jeder namentlich genannte Empfänger erhält per E-Mail einen persönlichen Link.",
+    "open-not-allowed": "Vertrauliche Dokumente können keinen offenen Link verwenden.",
+    "revision": "Revision",
+    "latest": "Immer die neueste veröffentlichte",
+    "pinned": "Feste Revision",
+    "expiry": "Läuft ab am (optional)",
+    "expires": "läuft ab am {{date}}",
+    "confirmed-count": "{{count}} bestätigt",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "revoke": "Widerrufen",
+    "revoke-confirm": "Der Link funktioniert sofort nicht mehr. Bereits erfasste Bestätigungen bleiben erhalten.",
+    "copy-once": "Kopieren Sie den Link jetzt. Aus Sicherheitsgründen wird er nur einmal angezeigt.",
+    "link-url": "Freigabelink",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "none": "Noch keine Freigabelinks.",
+    "disabled-no-email": "Die Freigabe ist deaktiviert, da auf dieser Installation keine E-Mail konfiguriert ist.",
+    "not-published": "Veröffentlichen Sie das Dokument, bevor Sie es teilen.",
+    "restricted": "Streng vertrauliche Dokumente können nicht außerhalb des Teams geteilt werden.",
+    "roster-created": "Die Empfängerliste wurde erstellt. Fügen Sie unten Empfänger hinzu (oder importieren Sie eine CSV) und senden Sie dann die Einladungen. Jede Person erhält per E-Mail einen persönlichen Link."
+  },
+  "roster": {
+    "title": "Empfängerliste",
+    "name": "Name",
+    "email": "E-Mail",
+    "add": "Empfänger hinzufügen",
+    "import": "Empfängerliste importieren",
+    "import-description": "CSV hochladen, Prüfergebnis ansehen, dann Einladungen senden.",
+    "step-upload": "Hochladen",
+    "step-preview": "Vorschau",
+    "step-send": "Senden",
+    "download-template": "CSV-Vorlage herunterladen",
+    "csv-file": "CSV-Datei",
+    "csv-paste": "Oder CSV-Text einfügen",
+    "csv-required": "Fügen Sie zuerst eine CSV-Datei oder einen Text hinzu.",
+    "nothing-to-import": "Es gibt keine gültigen Zeilen zum Importieren.",
+    "preview-summary": "{{valid}} gültige Zeilen, {{invalid}} abgelehnte Zeilen.",
+    "line": "Zeile {{line}}",
+    "error-INVALID_EMAIL": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "error-DUPLICATE": "Doppelte E-Mail-Adresse in der Datei.",
+    "error-EXISTING": "Bereits in der Empfängerliste.",
+    "error-MISSING_NAME": "Name fehlt.",
+    "send": "Einladungen senden",
+    "send-help": "Die Empfänger sind gespeichert. Senden Sie jeder Person ihren persönlichen Link per E-Mail.",
+    "invited": "{{sent}} Einladungen gesendet, {{failed}} fehlgeschlagen.",
+    "progress": "{{confirmed}} von {{total}} bestätigt",
+    "progress-label": "Fortschritt der Empfängerliste: {{confirmed}} von {{total}} bestätigt",
+    "col-name": "Name",
+    "col-email": "E-Mail",
+    "col-invited": "Eingeladen",
+    "col-status": "Status"
+  },
+  "ack": {
+    "title": "Bestätigungen",
+    "all": "Alle",
+    "pending": "Ausstehend",
+    "confirmed": "Bestätigt",
+    "expired": "Abgelaufen",
+    "source-LINK_OPEN": "Offener Link",
+    "source-LINK_ROSTER": "Empfängerlink",
+    "source-IN_APP": "In der App",
+    "export-csv": "CSV exportieren",
+    "none": "Keine Bestätigungen gefunden.",
+    "progress": "{{confirmed}} bestätigt, {{pending}} ausstehend",
+    "progress-label": "Bestätigungsfortschritt: {{confirmed}} von {{total}} bestätigt",
+    "banner-label": "Bestätigung erforderlich",
+    "banner": "{{title}} Version {{version}} bestätigen",
+    "consent": "Ich habe „{{title}}\" Version {{version}} gelesen und stimme zu.",
+    "acknowledge": "Bestätigen",
+    "thanks": "Danke. Ihre Bestätigung wurde erfasst.",
+    "not-a-signature": "Dies ist eine Bestätigung, keine qualifizierte elektronische Signatur.",
+    "dashboard-pending": "{{count}} Dokumente warten auf Ihre Bestätigung",
+    "auditor-note": "Als Prüfer bestätigen Sie keine Richtlinien. Fügen Sie Ihre Kommentare oder Vorschläge an der verknüpften Aufgabe hinzu."
+  },
+  "export": {
+    "title": "Export",
+    "format": "Exportformat",
+    "download": "Herunterladen",
+    "version": "Version",
+    "format-pdf": "PDF",
+    "format-docx": "Word (.docx)",
+    "format-odt": "OpenDocument (.odt)",
+    "format-md": "Markdown (.md)",
+    "format-html": "HTML"
+  },
+  "confirm": {
+    "publish-title": "Diese Revision veröffentlichen?",
+    "publish-body": "Sie wird zur aktuellen Version und ersetzt die veröffentlichte. Bei wesentlichen Revisionen bestätigen alle erneut.",
+    "publish-action": "Veröffentlichen",
+    "archive-title": "Dieses Dokument archivieren?",
+    "archive-body": "Archivierte Dokumente können nicht bearbeitet werden. Freigabelinks werden widerrufen und die öffentliche Sichtbarkeit wird ausgeschaltet.",
+    "archive-action": "Archivieren",
+    "delete-title": "Dieses Dokument löschen?",
+    "delete-body": "Nur nie veröffentlichte Dokumente können gelöscht werden. Dies kann nicht rückgängig gemacht werden.",
+    "delete-action": "Löschen"
+  },
+  "settings": {
+    "title": "Policy-Hub-Einstellungen",
+    "description": "Teamweite Regeln für Genehmigungen und Aufbewahrung.",
+    "approval-rules": "Genehmigungsregeln",
+    "require-minor-approval": "Auch für geringfügige Revisionen eine Genehmigung verlangen",
+    "segregation": "Ein Autor darf seine eigene Revision nicht genehmigen (Funktionstrennung)",
+    "retention": "Aufbewahrung nach Archivierung (Jahre)",
+    "retention-help": "Nach diesem Zeitraum werden personenbezogene Daten in Bestätigungen anonymisiert. Hashes, Zeitstempel und Zähler bleiben erhalten.",
+    "saved": "Einstellungen gespeichert."
+  },
+  "public": {
+    "unavailable-title": "Diese Seite ist nicht verfügbar",
+    "unavailable-body": "Der Link ist ungültig, abgelaufen oder wurde widerrufen.",
+    "version": "Version {{version}}",
+    "acknowledge": "Dieses Dokument bestätigen",
+    "name": "Ihr Name",
+    "email": "Ihre E-Mail-Adresse",
+    "name-required": "Geben Sie Ihren Namen ein.",
+    "consent-required": "Setzen Sie zur Bestätigung das Häkchen.",
+    "hello": "Hallo {{name}}",
+    "send-link": "Bestätigungslink senden",
+    "check-email": "Wenn die Adresse gültig ist, wurde ein Bestätigungslink gesendet. Er funktioniert einmal und 48 Stunden lang.",
+    "confirm": "Bestätigen",
+    "confirm-title": "Bestätigung abschließen",
+    "confirm-body": "{{name}}, klicken Sie auf Bestätigen, um „{{title}}\" Version {{version}} zu bestätigen.",
+    "confirmed": "Danke. Ihre Bestätigung ist abgeschlossen. Eine Quittung wurde per E-Mail gesendet.",
+    "already-confirmed": "Ihre Bestätigung ist bereits abgeschlossen.",
+    "link-expired": "Dieser Bestätigungslink ist abgelaufen. Öffnen Sie den Dokumentlink erneut, um einen neuen anzufordern.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "errors": {
+    "GENERIC": "Etwas ist schiefgelaufen.",
+    "VALIDATION": "Einige Felder sind ungültig.",
+    "title-required": "Ein Titel ist erforderlich.",
+    "FORBIDDEN": "Dazu sind Sie nicht berechtigt.",
+    "DOCUMENT_NOT_FOUND": "Dokument nicht gefunden.",
+    "DOCUMENT_ARCHIVED": "Archivierte Dokumente können nicht geändert werden.",
+    "REVISION_NOT_FOUND": "Revision nicht gefunden.",
+    "REVISION_CONFLICT": "Jemand hat eine neuere Revision gespeichert. Laden Sie neu und versuchen Sie es erneut.",
+    "REVISION_LOCKED": "Diese Revision ist in Prüfung. Ziehen Sie die Einreichung zurück, um zu bearbeiten.",
+    "REVISION_FROZEN": "Veröffentlichte und geprüfte Revisionen können nicht geändert werden.",
+    "NO_BASE_REVISION": "Es gibt keine veröffentlichte Revision als Ausgangspunkt.",
+    "CHANGELOG_REQUIRED": "Geben Sie ein Änderungsprotokoll ein.",
+    "APPROVER_REQUIRED": "Weisen Sie mindestens einen Genehmiger zu, der nicht der Autor ist.",
+    "INVALID_TRANSITION": "Diese Statusänderung ist nicht erlaubt.",
+    "MAJOR_REQUIRES_APPROVAL": "Wesentliche Revisionen müssen vor der Veröffentlichung genehmigt werden.",
+    "MINOR_REQUIRES_APPROVAL": "Dieses Team verlangt auch für geringfügige Revisionen eine Genehmigung.",
+    "APPROVALS_INCOMPLETE": "Noch nicht alle Genehmiger haben genehmigt.",
+    "NO_REJECTION": "Kein Genehmiger hat Änderungen angefordert.",
+    "NOT_AN_ASSIGNED_APPROVER": "Nur zugewiesene Genehmiger können entscheiden.",
+    "COMMENT_REQUIRED": "Beim Anfordern von Änderungen ist ein Kommentar erforderlich.",
+    "REVISION_NOT_IN_REVIEW": "Diese Revision ist nicht in Prüfung.",
+    "SEGREGATION_OF_DUTIES": "Autoren können ihre eigene Revision nicht genehmigen.",
+    "ALREADY_DECIDED": "Sie haben diese Revision bereits entschieden.",
+    "AUDITOR_CANNOT_APPROVE": "Benutzer mit der Rolle Prüfer können keine Genehmiger sein.",
+    "NOT_A_TEAM_MEMBER": "Alle zugewiesenen Personen müssen Teammitglieder sein.",
+    "OWNER_NOT_MEMBER": "Der Verantwortliche muss ein Teammitglied sein.",
+    "REVIEW_DATE_NOT_FUTURE": "Das Prüfdatum muss in der Zukunft liegen.",
+    "PUBLIC_REQUIRES_PUBLISHED_PUBLIC": "Nur veröffentlichte Dokumente der Klassifizierung Öffentlich können öffentlich gemacht werden.",
+    "DELETE_NOT_ALLOWED_ARCHIVE_INSTEAD": "Dieses Dokument hat einen Verlauf, der erhalten bleiben muss. Archivieren Sie es stattdessen.",
+    "NOT_PUBLISHED": "Das Dokument ist nicht veröffentlicht.",
+    "SLUG_CONFLICT": "Es konnte keine eindeutige Adresse erstellt werden. Versuchen Sie einen anderen Titel.",
+    "TASK_NOT_FOUND": "Aufgabe nicht gefunden.",
+    "LINK_NOT_FOUND": "Verknüpfung nicht gefunden.",
+    "SYSTEM_LINK_LOCKED": "Systemverknüpfungen können nicht manuell entfernt werden.",
+    "TOO_MANY_LINKS": "Zu viele Elemente auf einmal.",
+    "INVALID_TASK_NUMBER": "Ungültige Aufgabennummer.",
+    "SHARING_DISABLED_NO_EMAIL": "Die Freigabe ist deaktiviert, da keine E-Mail konfiguriert ist.",
+    "RESTRICTED_NOT_SHAREABLE": "Streng vertrauliche Dokumente können nicht geteilt werden.",
+    "CONFIDENTIAL_NO_OPEN_LINK": "Vertrauliche Dokumente können keinen offenen Link verwenden.",
+    "EXPIRY_NOT_FUTURE": "Das Ablaufdatum muss in der Zukunft liegen.",
+    "SHARE_LINK_NOT_FOUND": "Freigabelink nicht gefunden.",
+    "SHARE_LINK_REVOKED": "Dieser Freigabelink wurde widerrufen.",
+    "NOT_A_ROSTER_LINK": "Dies ist kein Empfängerlisten-Link.",
+    "DUPLICATE_RECIPIENT": "Diese E-Mail-Adresse ist bereits in der Empfängerliste.",
+    "RECIPIENT_HAS_EVIDENCE": "Diese Person hat Bestätigungen und kann nicht entfernt werden.",
+    "RECIPIENT_NOT_FOUND": "Empfänger nicht gefunden.",
+    "CONFIRMATION_REQUIRED": "Eine ausdrückliche Bestätigung ist erforderlich.",
+    "ATTACHMENT_NOT_FOUND": "Datei nicht gefunden.",
+    "FILE_REQUIRED": "Wählen Sie eine Datei.",
+    "UNSUPPORTED_FILE_TYPE": "Dieser Dateityp wird nicht unterstützt.",
+    "FILE_CONTENT_MISMATCH": "Der Dateiinhalt passt nicht zur Dateiendung.",
+    "FROM_AND_TO_REQUIRED": "Wählen Sie zwei Revisionen zum Vergleichen.",
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Prüfer bestätigen keine Richtlinien."
+  },
+  "notify": {
+    "push-title": "Policy Lifecycle Management",
+    "push-body": "Sie haben eine neue Benachrichtigung.",
+    "approval-requested": {
+      "title": "Genehmigung angefordert",
+      "body": "„{{title}}\" Version {{version}} wartet auf Ihre Genehmigung."
+    },
+    "approval-digest": {
+      "title": "{{count}} Genehmigungen angefordert",
+      "body": "{{count}} Dokumente warten auf Ihre Genehmigung."
+    },
+    "approval-pending": {
+      "title": "Genehmigung noch ausstehend",
+      "body": "„{{title}}\" Version {{version}} wartet seit {{days}} Tagen auf Ihre Entscheidung."
+    },
+    "approved": {
+      "title": "Revision genehmigt",
+      "body": "{{name}} hat „{{title}}\" Version {{version}} genehmigt."
+    },
+    "changes-requested": {
+      "title": "Änderungen angefordert",
+      "body": "{{name}} hat Änderungen an „{{title}}\" Version {{version}} angefordert."
+    },
+    "validated": {
+      "title": "Revision validiert",
+      "body": "Alle Genehmiger haben „{{title}}\" Version {{version}} genehmigt. Sie kann veröffentlicht werden."
+    },
+    "major-published": {
+      "title": "Wesentliche Revision veröffentlicht",
+      "body": "„{{title}}\" Version {{version}} wurde veröffentlicht. Bitte lesen und bestätigen Sie sie."
+    },
+    "minor-published": {
+      "title": "Revision veröffentlicht",
+      "body": "„{{title}}\" Version {{version}} wurde veröffentlicht."
+    },
+    "review-due": {
+      "title": "Überprüfung bald fällig",
+      "body": "„{{title}}\" muss in {{days}} Tagen überprüft werden."
+    },
+    "review-overdue": {
+      "title": "Überprüfung überfällig",
+      "body": "Die Überprüfung von „{{title}}\" ist überfällig."
+    },
+    "review-completed": {
+      "title": "Überprüfung abgeschlossen",
+      "body": "Die Überprüfung von „{{title}}\" wurde erfasst."
+    },
+    "archived": {
+      "title": "Dokument archiviert",
+      "body": "„{{title}}\" wurde archiviert."
+    },
+    "linked": {
+      "title": "Dokument mit Ihrer Aufgabe verknüpft",
+      "body": "„{{title}}\" wurde mit einer Ihrer Aufgaben verknüpft."
+    },
+    "share-expiring": {
+      "title": "Freigabelink läuft bald ab",
+      "body": "Ein Freigabelink für „{{title}}\" läuft innerhalb von 7 Tagen ab."
+    },
+    "roster-completed": {
+      "title": "Empfängerliste vollständig",
+      "body": "Alle {{count}} Empfänger haben bestätigt."
+    },
+    "ack-pending": {
+      "title": "Bestätigung ausstehend",
+      "body": "{{count}} Dokumente warten auf Ihre Bestätigung."
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{sender}} bittet Sie, „{{title}}\" zu bestätigen",
+      "body": "Hallo {{name}}, {{sender}} bittet Sie, „{{title}}\" Version {{version}} zu lesen und zu bestätigen. Verwenden Sie den persönlichen Link unten. Er ist nur für Sie bestimmt."
+    },
+    "reinvite": {
+      "subject": "Neue Version von „{{title}}\" von {{sender}}",
+      "body": "Hallo {{name}}, {{sender}} hat eine neue Version ({{version}}) von „{{title}}\" veröffentlicht. Bitte lesen und bestätigen Sie sie erneut."
+    },
+    "reminder": {
+      "subject": "Erinnerung von {{sender}}: Bitte ein Dokument bestätigen",
+      "body": "Hallo {{name}}, {{sender}} wartet noch auf Ihre Bestätigung von „{{title}}\"."
+    },
+    "reminder-group": {
+      "subject": "Erinnerung von {{sender}}: {{count}} Dokumente zu bestätigen",
+      "body": "Hallo {{name}}, {{sender}} wartet auf Ihre Bestätigung von {{count}} Dokumenten. {{items}}"
+    },
+    "confirm": {
+      "subject": "Bestätigen Sie Ihre Bestätigung von „{{title}}\"",
+      "body": "Hallo {{name}}, klicken Sie auf die Schaltfläche unten, um zu bestätigen, dass Sie „{{title}}\" Version {{version}} von {{sender}} gelesen haben. Der Link funktioniert einmal und läuft in {{hours}} Stunden ab. Wenn Sie dies nicht angefordert haben, ignorieren Sie diese E-Mail."
+    },
+    "receipt": {
+      "subject": "Quittung: Sie haben „{{title}}\" bestätigt",
+      "body": "Hallo {{name}}, Ihre Bestätigung von „{{title}}\" Version {{version}} für {{sender}} wurde am {{time}} erfasst. Dokument-Hash: {{hash}}."
+    }
+  },
+  "search-heading": "Policy-Hub-Dokumente",
+  "control": {
+    "policies-covering": "Richtlinien, die dieses Control abdecken"
+  },
+  "soa-column": "Richtlinien",
+  "dashboard": {
+    "coverage": "{{percent}} % bestätigt",
+    "published": "{{count}} veröffentlicht",
+    "attention": "{{overdue}} Prüfungen überfällig · {{waiting}} warten auf Genehmigung",
+    "on-track": "{{count}} Richtlinien, Prüfungen im Plan",
+    "empty": "Noch keine Richtlinien",
+    "start": "Richtlinien hinzufügen",
+    "open": "Policy Lifecycle Management öffnen",
+    "stats-title": "Policy Lifecycle Management",
+    "coverage-label": "Bestätigungsquote: {{acknowledged}} von {{expected}} ({{percent}} %)",
+    "acknowledged-of": "{{acknowledged}} von {{expected}} Bestätigungen",
+    "published-label": "Veröffentlichte Richtlinien",
+    "in-review": "Warten auf Genehmigung",
+    "overdue": "Überfällige Prüfungen",
+    "due-soon": "Prüfungen in 30 Tagen fällig"
+  }
+}

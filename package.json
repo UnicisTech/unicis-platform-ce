@@ -24,7 +24,8 @@
     "migrate:teams": "tsx scripts/migrations/2025-11-23-team-properties-migration.ts",
     "migrate:tasks": "tsx scripts/migrations/2025-11-23-task-properties-migration.ts",
     "migrate:framework-keys": "tsx scripts/migrations/2026-06-16-framework-key-rename-migration.ts",
-    "migrate:data": "npm run migrate:teams && npm run migrate:tasks && npm run migrate:framework-keys"
+    "migrate:data": "npm run migrate:teams && npm run migrate:tasks && npm run migrate:framework-keys",
+    "test:integration": "tsx --test __tests__/integration/*.test.ts"
   },
   "dependencies": {
     "@boxyhq/metrics": "^0.2.10",
@@ -69,6 +70,8 @@
     "cookies-next": "^4.3.0",
     "crypto-js": "4.2.0",
     "date-fns": "^3.6.0",
+    "diff": "^9.0.0",
+    "docx": "^9.15.0",
     "dompurify": "^3.3.3",
     "dotenv": "^16.4.5",
     "emoji-picker-react": "^4.19.1",
@@ -81,9 +84,11 @@
     "jsdom": "^23.2.0",
     "jspdf": "^4.2.0",
     "jspdf-autotable": "^5.0.7",
+    "jszip": "^3.10.2",
     "jwt-decode": "^4.0.0",
     "lru-cache": "^11.0.0",
     "lucide-react": "^0.511.0",
+    "marked": "^15.0.12",
     "next": "~16.3.8",
     "next-auth": "^4.24.15",
     "next-i18next": "15.3.0",

@@ -95,7 +95,9 @@ export const notificationService = {
       throw error;
     }
 
-    if (prefs.email) {
+    if (prefs.email && payload.deferEmail) {
+      // grouped by the documentation digest job
+    } else if (prefs.email) {
       if (!payload.recipientEmail) {
         appendAttempt(delivery, 'email', {
           at: nowIso(),
@@ -134,8 +136,8 @@ export const notificationService = {
     if (prefs.push) {
       try {
         const result = await pushService.sendToUser(payload.recipientId, {
-          title: payload.title,
-          body: payload.body,
+          title: payload.pushTitle ?? payload.title,
+          body: payload.pushBody ?? payload.body,
           url: payload.link ?? null,
         });
 

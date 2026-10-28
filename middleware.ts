@@ -14,6 +14,10 @@ const unAuthenticatedRoutes = [
   '/invitations/*',
   '/api/invitations/*',
   '/terms-condition',
+  // Policy Hub: signer pages (token in path) and the public policy page
+  '/d/**',
+  '/api/public/**',
+  '/policies/**',
 ];
 
 const ulimitedPlanRoutes = [

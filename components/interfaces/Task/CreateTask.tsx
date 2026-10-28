@@ -60,10 +60,13 @@ const CreateTask = ({
   visible,
   setVisible,
   team,
+  linkDocumentId,
 }: {
   visible: boolean;
   setVisible: (visible: boolean) => void;
   team: Team;
+  /** "Create task" from a document: link the new task once it is saved. */
+  linkDocumentId?: string;
 }) => {
   const router = useRouter();
   const { slug } = router.query;
@@ -91,10 +94,21 @@ const CreateTask = ({
       }),
     });
 
-    const { error } = await res.json();
+    const { data: created, error } = await res.json();
     if (!res.ok || error) {
       toast.error(error?.message || t('errors.requestFailed'));
       return;
+    }
+
+    if (linkDocumentId && created?.taskNumber) {
+      await fetch(
+        `/api/teams/${team.slug}/documentation/${linkDocumentId}/tasks`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskNumbers: [created.taskNumber] }),
+        }
+      );
     }
 
     mutateTasks();

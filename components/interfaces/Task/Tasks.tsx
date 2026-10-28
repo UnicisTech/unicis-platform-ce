@@ -47,7 +47,11 @@ const Tasks = ({ team }: { team: Team }) => {
   const router = useRouter();
   const { slug } = router.query as { slug: string };
   const { isLoading, isError, tasks, mutateTasks } = useTasks(slug as string);
-  const [visible, setVisible] = useState(false);
+  const createForDocument =
+    typeof router.query.createFor === 'string'
+      ? router.query.createFor
+      : undefined;
+  const [visible, setVisible] = useState(!!createForDocument);
   const [importVisible, setImportVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<null | number>(null);
@@ -285,7 +289,12 @@ const Tasks = ({ team }: { team: Team }) => {
             />
           )}
         </div>
-        <CreateTask visible={visible} setVisible={setVisible} team={team} />
+        <CreateTask
+          visible={visible}
+          setVisible={setVisible}
+          team={team}
+          linkDocumentId={createForDocument}
+        />
         <TaskImportModal
           visible={importVisible}
           setVisible={setImportVisible}

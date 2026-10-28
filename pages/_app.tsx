@@ -18,7 +18,14 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 
   useEffect(() => {
     // Add Matomo
-    if (env.matomo.enabled && env.matomo.url && env.matomo.siteId) {
+    // Signer pages carry bearer tokens in the URL: never load analytics there
+    const isTokenPage = window.location.pathname.includes('/d/');
+    if (
+      !isTokenPage &&
+      env.matomo.enabled &&
+      env.matomo.url &&
+      env.matomo.siteId
+    ) {
       init({
         url: env.matomo.url,
         siteId: env.matomo.siteId,

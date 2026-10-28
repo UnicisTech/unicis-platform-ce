@@ -48,6 +48,7 @@ export function downloadSoaOds(payload: SoaPayload): void {
     str.colControl,
     str.colRequirements,
     str.colStatus,
+    ...(rows.some((r) => r.policies) ? [str.colPolicies ?? 'Policies'] : []),
   ];
 
   const soaData = rows.map((row) => [
@@ -56,6 +57,7 @@ export function downloadSoaOds(payload: SoaPayload): void {
     row.control,
     row.requirements,
     row.statusLabel,
+    ...(rows.some((r) => r.policies) ? [row.policies ?? ''] : []),
   ]);
 
   // Title rows + header + data + summary
@@ -86,6 +88,7 @@ export function downloadSoaOds(payload: SoaPayload): void {
     { wch: 40 },
     { wch: 60 },
     { wch: 28 },
+    ...(rows.some((r) => r.policies) ? [{ wch: 40 }] : []),
   ];
 
   XLSX.utils.book_append_sheet(wb, ws, str.docTitle);

@@ -1177,6 +1177,23 @@ The gate logic lives in one place — `hooks/fleets/useAssetModuleAccess.ts` —
 
 **Dashboard summary card + tab:** see "Asset Management card" under Domain Health Row, above, and "Tab 3" under Tab panels.
 
+### Policy Lifecycle Management (PLM)
+
+**Files:** `components/documentation/`, `pages/teams/[slug]/documentation/`, `pages/d/`, `pages/policies/`  
+**Module key:** `documentation` (routes, RBAC, API). **Label:** "Policy Lifecycle Management" (`documentation:module-name`); tasks linked to a document carry the **PLM** module badge (task rows, Kanban, dashboard matrix).
+
+- Sidebar entry sits above the divider, before RPA, behind `canAccess('documentation', ['read'])`. The icon is the module mark (`public/unicis-policy-hub-logo.svg`, the same blue mark in both themes because sidebar items stay light in dark mode). Neutral badge = document total, amber = documents overdue for review.
+- Title and count come from `Header` (`useModuleTitle()`); on a document the breadcrumb is `Policy Hub › v2 - Title`. **No in-page `<h1>`** (the public signer page is standalone and has one).
+- List: toolbar `flex items-center justify-between gap-2 mb-4 flex-wrap` (and `flex-wrap` on the controls group); card shell with an inner `overflow-x-auto`; 15 per page.
+- Detail: `grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4`. Content comes first on mobile; details follow. Tabs use the pill switcher with the full ARIA tab pattern (arrow, Home, End). Acknowledgements and Sharing tabs are hidden for roles without access.
+- History: grouped sidebar (Published / In review / Drafts) on `lg+`, a labelled `<select>` below `lg` (`HistorySidebar`, same idea as `SectionRail`). The diff (`DiffView`) is side by side on `lg+` and inline below; additions and removals carry `+` / `-` and screen-reader text, never colour alone.
+- Badges (`badges.tsx`): Shadcn `Badge` with a dot and text. Classification: Public green, Internal blue, Confidential amber, Restricted red.
+- Multi-step flows (create wizard, request approval, roster import) use `Stepper` with the sticky-footer dialog pattern; Next/Save stay visible at 375 and 1280 px.
+- Pickers are searchable multi-select comboboxes (`MultiSelect`): `#taskNumber title` for tasks, `title (type, vN)` for documents; already linked items are excluded.
+- Task integration: "Linked Documents" subsection in the task Attachments tab (`LinkedDocumentsSection`, `LinkDocumentModal`), document count badge on task rows and Kanban cards (`TaskDocumentBadge`). System links (approval, review) show a lock and no unlink button.
+- Public pages (`/d/[token]`, `/d/confirm/[confirmToken]`, `/policies/[team]/[doc]`) are standalone: same card shell and dark tokens, `<html lang>` follows the page locale, `px-4 sm:px-6`, readable maximum width, results in `role="status"` / `role="alert"`. Token pages send `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` and are excluded from Matomo and scrubbed from GlitchTip.
+- Version labels ("v3") come from `versionLabel()` — identifiers, not translated text. All other strings live in `locales/<locale>/documentation.json` (7 locales); components use `useTranslation(['common', 'documentation'])` and every team page lists the namespace in `serverSideTranslations`.
+
 ### Dashboard
 
 **File:** `pages/teams/[slug]/dashboard.tsx`

@@ -163,6 +163,44 @@ The Risk Management module maintains an asset-level risk register. Each task can
 
 ---
 
+### Policy Lifecycle Management (Policy Lifecycle Management)
+
+Controlled documents (policies, procedures, plans, registers) with immutable revisions, approvals, task links, share links and export. The platform API enforces the permission matrix: Members see published revisions only, Auditors see everything, Owner and Admin write.
+
+**Lifecycle.** A revision moves `DRAFT → IN_REVIEW → VALIDATED → PUBLISHED`. A **minor** revision may be published directly (existing acknowledgements stay valid). A **major** revision must be approved by every assigned approver before it can be published and asks everyone to acknowledge again. An author cannot approve their own revision. Published content is never edited: saving creates a new revision.
+
+| Tool                               | Description                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `unicis_list_documents`            | List documents with type, classification, status and search filters                       |
+| `unicis_get_document`              | Get a document with its current revision, or a chosen revision                            |
+| `unicis_list_revisions`            | List revisions with status, kind (MINOR/MAJOR), author and changelog                      |
+| `unicis_diff_revisions`            | Line and word level diff of two revisions                                                 |
+| `unicis_create_document`           | Create a draft document, optionally from one of 14 templates (Owner/Admin)                |
+| `unicis_create_revision`           | Save new content as a revision; fails when nothing changed                                |
+| `unicis_set_classification`        | Set PUBLIC, INTERNAL, CONFIDENTIAL or RESTRICTED                                          |
+| `unicis_assign_approvers`          | Assign approvers and auditors (AUDITOR-role users cannot approve)                         |
+| `unicis_submit_for_approval`       | Send a draft revision to its approvers                                                    |
+| `unicis_decide_approval`           | Approve or request changes (assigned approvers; a comment is required to request changes) |
+| `unicis_publish_revision`          | Publish a validated or minor revision — **requires `confirm: true`**                      |
+| `unicis_archive_document`          | Archive a document and revoke its links — **requires `confirm: true`**                    |
+| `unicis_link_document_to_tasks`    | Link a document to one or many tasks                                                      |
+| `unicis_link_task_to_documents`    | Link a task to one or many documents                                                      |
+| `unicis_unlink_document_from_task` | Remove a manual link (system approval/review links cannot be removed)                     |
+| `unicis_list_document_tasks`       | Tasks of a document, or documents of a task                                               |
+| `unicis_create_share_link`         | Create an OPEN or ROSTER link (the URL is shown once)                                     |
+| `unicis_revoke_share_link`         | Revoke a share link — **requires `confirm: true`**                                        |
+| `unicis_list_acknowledgements`     | Acknowledgement status and evidence (Owner, Admin, Auditor)                               |
+| `unicis_export_document`           | Export a revision as md or html (text); pdf, docx and odt return the download path        |
+
+No tool can create or confirm an acknowledgement: that is a human action through the emailed link (or in the app). A tool that writes nothing fails with an error instead of reporting success.
+
+**Example**
+
+```text
+Create a draft "Access Control Policy" from the access-control-policy template in team acme,
+assign Priya as approver, submit it for approval, and publish it once approved.
+```
+
 ### API Keys
 
 | Tool                    | Description                                                                             |

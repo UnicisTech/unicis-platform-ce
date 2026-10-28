@@ -1489,7 +1489,21 @@
       "task-commented": "Tâche commentée",
       "task-deleted": "Tâche supprimée",
       "file-uploaded": "Fichier téléversé",
-      "comment-reacted": "Réaction au commentaire"
+      "comment-reacted": "Réaction au commentaire",
+      "doc-approval-requested": "Approbation de document demandée",
+      "doc-approval-pending": "Rappel d'approbation de document",
+      "doc-approval-decided": "Approbation décidée",
+      "doc-validated": "Document validé",
+      "doc-major-published": "Révision majeure publiée",
+      "doc-minor-published": "Révision publiée",
+      "doc-review-due": "Revue de document due",
+      "doc-review-completed": "Revue de document terminée",
+      "doc-deprecated": "Document archivé",
+      "doc-linked-to-task": "Document lié à une tâche",
+      "doc-share-expiring": "Lien de partage bientôt expiré",
+      "doc-roster-completed": "Liste de destinataires complète",
+      "doc-ack-confirmed": "Accusé confirmé",
+      "doc-ack-pending": "Accusé en attente"
     },
     "saved": "Préférences de notifications enregistrées"
   },

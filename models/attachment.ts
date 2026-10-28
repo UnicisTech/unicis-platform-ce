@@ -4,6 +4,7 @@ import formidable from 'formidable';
 import fs from 'fs';
 import { NextApiRequest } from 'next';
 import { v4 as uuidv4 } from 'uuid';
+import { createHash } from 'crypto';
 
 const availableExtensions = json['availableExtensions'] as any;
 
@@ -124,4 +125,33 @@ export const checkExtensionAndMIMEType = (file: formidable.File) => {
     }
   }
   return false;
+};
+
+/** Stores an uploaded file against a documentation revision (spec 4.1, 10.2). */
+export const saveFileAsRevisionAttachment = async (
+  revisionId: string,
+  file: formidable.File
+) => {
+  const { filepath: tempPath, originalFilename: filename } = file;
+  const fileData = await fs.promises.readFile(tempPath);
+  const extension = filename ? getFileExtensionFromFileName(filename) : null;
+  if (extension && !isValidFileSignature(fileData, extension)) {
+    await fs.promises.unlink(tempPath);
+    throw new Error('fileContentMismatch');
+  }
+  const id = uuidv4();
+  const sha256 = createHash('sha256').update(fileData).digest('hex');
+  const created = await prisma.attachment.create({
+    data: {
+      id,
+      documentationRevisionId: revisionId,
+      filename: filename as string,
+      fileData,
+      url: `/attachments/${id}`,
+      sha256,
+    },
+    select: { id: true, filename: true, url: true, sha256: true },
+  });
+  await fs.promises.unlink(tempPath);
+  return created;
 };
