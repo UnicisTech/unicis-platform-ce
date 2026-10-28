@@ -318,7 +318,8 @@
     "disabled-no-email": "Die Freigabe ist deaktiviert, da auf dieser Installation keine E-Mail konfiguriert ist.",
     "not-published": "Veröffentlichen Sie das Dokument, bevor Sie es teilen.",
     "restricted": "Streng vertrauliche Dokumente können nicht außerhalb des Teams geteilt werden.",
-    "roster-created": "Die Empfängerliste wurde erstellt. Fügen Sie unten Empfänger hinzu (oder importieren Sie eine CSV) und senden Sie dann die Einladungen. Jede Person erhält per E-Mail einen persönlichen Link."
+    "roster-created": "Die Empfängerliste wurde erstellt. Fügen Sie unten Empfänger hinzu (oder importieren Sie eine CSV) und senden Sie dann die Einladungen. Jede Person erhält per E-Mail einen persönlichen Link.",
+    "roster-not-applicable": "Nur Richtlinien, Verfahren und Prozesse nutzen eine Empfängerliste, da nur sie bestätigt werden."
   },
   "roster": {
     "title": "Empfängerliste",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "Dieser Dateityp wird nicht unterstützt.",
     "FILE_CONTENT_MISMATCH": "Der Dateiinhalt passt nicht zur Dateiendung.",
     "FROM_AND_TO_REQUIRED": "Wählen Sie zwei Revisionen zum Vergleichen.",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "Prüfer bestätigen keine Richtlinien."
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Prüfer bestätigen keine Richtlinien.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Nur Richtlinien, Verfahren und Prozesse werden bestätigt.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "An streng vertraulichen Dokumenten dürfen nur Owner und Admins beteiligt sein, auch keine Prüfer."
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

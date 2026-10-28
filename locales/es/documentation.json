@@ -318,7 +318,8 @@
     "disabled-no-email": "Compartir está desactivado porque el correo no está configurado en esta instalación.",
     "not-published": "Publique el documento antes de compartirlo.",
     "restricted": "Los documentos restringidos no se pueden compartir fuera del equipo.",
-    "roster-created": "La lista se ha creado. Añada destinatarios (o importe un CSV) más abajo y envíe las invitaciones. Cada persona recibe un enlace personal por correo."
+    "roster-created": "La lista se ha creado. Añada destinatarios (o importe un CSV) más abajo y envíe las invitaciones. Cada persona recibe un enlace personal por correo.",
+    "roster-not-applicable": "Solo las políticas, procedimientos y procesos usan una lista, porque solo ellos se acusan de recibo."
   },
   "roster": {
     "title": "Lista de destinatarios",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "Este tipo de archivo no es compatible.",
     "FILE_CONTENT_MISMATCH": "El contenido del archivo no coincide con su extensión.",
     "FROM_AND_TO_REQUIRED": "Elija dos revisiones para comparar.",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "Los auditores no acusan recibo de las políticas."
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Los auditores no acusan recibo de las políticas.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Solo las políticas, procedimientos y procesos se acusan de recibo.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "Los documentos restringidos solo pueden implicar a propietarios y administradores, ni siquiera a auditores."
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

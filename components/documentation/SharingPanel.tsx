@@ -687,13 +687,19 @@ const SharingPanel = ({
                     <input
                       type="radio"
                       name="mode"
-                      checked={mode === 'ROSTER' || !canOpen}
+                      disabled={!doc.viewer.acknowledgementApplies}
+                      checked={
+                        mode === 'ROSTER' ||
+                        (!canOpen && doc.viewer.acknowledgementApplies)
+                      }
                       onChange={() => setMode('ROSTER')}
                     />
                     <span>
                       {t('documentation:sharing.mode-ROSTER')}
                       <span className="block text-[12px] text-slate-500 dark:text-slate-400">
-                        {t('documentation:sharing.mode-ROSTER-help')}
+                        {doc.viewer.acknowledgementApplies
+                          ? t('documentation:sharing.mode-ROSTER-help')
+                          : t('documentation:sharing.roster-not-applicable')}
                       </span>
                     </span>
                   </label>

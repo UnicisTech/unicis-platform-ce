@@ -11,7 +11,11 @@ export default documentationRoute({
       pending:
         ctx.actor.role === 'AUDITOR'
           ? []
-          : await listPendingAcknowledgements(ctx.teamId, ctx.actor.userId),
+          : await listPendingAcknowledgements(
+              ctx.teamId,
+              ctx.actor.userId,
+              ctx.actor.role
+            ),
       history: serializeForApi(await listMyAcknowledgements(ctx)),
     }),
 });

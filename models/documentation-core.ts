@@ -189,13 +189,13 @@ export const getUsers = async (ids: string[]): Promise<NotifyRecipient[]> =>
 /** Everyone in the team who may read published documentation. */
 export const getReaderIds = async (
   teamId: string,
-  options: { excludeAuditors?: boolean } = {}
+  options: { roles?: Role[] } = {}
 ) =>
   (
     await prisma.teamMember.findMany({
       where: {
         teamId,
-        ...(options.excludeAuditors ? { role: { not: 'AUDITOR' } } : {}),
+        ...(options.roles ? { role: { in: options.roles } } : {}),
       },
       select: { userId: true },
     })

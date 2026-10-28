@@ -318,7 +318,8 @@
     "disabled-no-email": "Sharing is disabled because email is not configured on this installation.",
     "not-published": "Publish the document before sharing it.",
     "restricted": "Restricted documents cannot be shared outside the team.",
-    "roster-created": "The roster was created. Add recipients (or import a CSV) below, then send the invitations. Each person receives a personal link by email."
+    "roster-created": "The roster was created. Add recipients (or import a CSV) below, then send the invitations. Each person receives a personal link by email.",
+    "roster-not-applicable": "Only policies, procedures and processes use a roster, because only they are acknowledged."
   },
   "roster": {
     "title": "Roster",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "This file type is not supported.",
     "FILE_CONTENT_MISMATCH": "The file content does not match its extension.",
     "FROM_AND_TO_REQUIRED": "Choose two revisions to compare.",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "Auditors do not acknowledge policies."
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Auditors do not acknowledge policies.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Only policies, procedures and processes are acknowledged.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "Restricted documents can only involve Owners and Admins, not even Auditors."
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

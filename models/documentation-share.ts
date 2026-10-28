@@ -3,6 +3,12 @@ import type { Prisma } from '@/generated/client';
 import { prisma } from '@/lib/prisma';
 import env from '@/lib/env';
 import { CONFIRM_TOKEN_TTL_HOURS } from '@/lib/documentation/constants';
+import {
+  ACKNOWLEDGEABLE_TYPES,
+  documentVisibilityWhere,
+  requiresAcknowledgement,
+  rolesThatAcknowledge,
+} from '@/lib/documentation/access';
 import { buildConsentText, resolveLocale } from '@/lib/documentation/consent';
 import { parseRosterCsv, toCsv } from '@/lib/documentation/csv';
 import { sendDocEmail } from '@/lib/documentation/email';
@@ -113,6 +119,10 @@ export const createShareLink = async (
     status: doc.status,
   });
   if (!allowed.ok) throw new DocumentationError(allowed.code, 422);
+  // A roster exists to collect acknowledgements, which only some types have
+  if (input.mode === 'ROSTER' && !requiresAcknowledgement(doc.type)) {
+    throw new DocumentationError('ACKNOWLEDGEMENT_NOT_APPLICABLE', 422);
+  }
 
   if (input.revisionId) {
     const revision = await prisma.documentationRevision.findFirst({
@@ -498,6 +508,8 @@ export type PublicDocumentView = {
   contentHash: string;
   attachments: { id: string; filename: string }[];
   alreadyConfirmed: boolean;
+  /** Only policies, procedures and processes ask for acknowledgement. */
+  acknowledgeable: boolean;
 };
 
 /** Returns null for unknown, revoked, expired or non-compliant links (neutral page). */
@@ -581,6 +593,7 @@ export const resolvePublicToken = async (
     contentHash: revision.contentHash,
     attachments: revision.attachments,
     alreadyConfirmed,
+    acknowledgeable: requiresAcknowledgement(doc.type),
   };
 };
 
@@ -660,7 +673,9 @@ export const requestAcknowledgement = async (
 ) => {
   assertSharing();
   const view = await resolvePublicToken(input.token);
-  if (!view || view.mode !== 'OPEN') return { accepted: true }; // neutral
+  if (!view || view.mode !== 'OPEN' || !view.acknowledgeable) {
+    return { accepted: true }; // neutral
+  }
   const email = input.email.trim().toLowerCase();
 
   // Same email + revision already confirmed: respond identically, send nothing
@@ -847,7 +862,12 @@ export const confirmRosterAcknowledgement = async (
   input: { token: string; locale?: string } & ClientInfo
 ): Promise<{ state: 'confirmed' | 'invalid' }> => {
   const view = await resolvePublicToken(input.token);
-  if (!view || view.kind !== 'recipient' || !view.recipientId) {
+  if (
+    !view ||
+    view.kind !== 'recipient' ||
+    !view.recipientId ||
+    !view.acknowledgeable
+  ) {
     return { state: 'invalid' };
   }
   if (view.alreadyConfirmed) return { state: 'confirmed' };
@@ -956,9 +976,22 @@ export const acknowledgeInApp = async (
     throw new DocumentationError('AUDITOR_CANNOT_ACKNOWLEDGE', 403);
   }
   const doc = await prisma.documentation.findFirst({
-    where: { id: docId, teamId: ctx.teamId, status: 'PUBLISHED' },
+    where: {
+      AND: [
+        documentVisibilityWhere({
+          teamId: ctx.teamId,
+          role: ctx.actor.role,
+          userId: ctx.actor.userId,
+        }),
+        { id: docId, status: 'PUBLISHED' },
+      ],
+    },
   });
   if (!doc) throw new DocumentationError('DOCUMENT_NOT_FOUND', 404);
+  // Only policies, procedures and processes are acknowledged
+  if (!requiresAcknowledgement(doc.type)) {
+    throw new DocumentationError('ACKNOWLEDGEMENT_NOT_APPLICABLE', 409);
+  }
   const revision = await currentPublished(docId);
   if (!revision) throw new DocumentationError('NOT_PUBLISHED', 409);
 
@@ -1122,10 +1155,17 @@ export const listMyAcknowledgements = (ctx: DocContext) =>
 /** Published documents the member has not yet acknowledged (dashboard count). */
 export const listPendingAcknowledgements = async (
   teamId: string,
-  userId: string
+  userId: string,
+  role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'AUDITOR'
 ) => {
+  if (role === 'AUDITOR') return [];
   const docs = await prisma.documentation.findMany({
-    where: { teamId, status: 'PUBLISHED' },
+    where: {
+      AND: [
+        documentVisibilityWhere({ teamId, role, userId }),
+        { status: 'PUBLISHED', type: { in: [...ACKNOWLEDGEABLE_TYPES] } },
+      ],
+    },
     select: { id: true, title: true, version: true },
   });
   const pending: { id: string; title: string; version: number }[] = [];
@@ -1241,21 +1281,11 @@ export const getDocumentationDashboardStats = async (
   ctx: DocContext
 ): Promise<DocumentationDashboardStats> => {
   const isMember = ctx.actor.role === 'MEMBER';
-  const visible: Prisma.DocumentationWhereInput = {
+  const visible = documentVisibilityWhere({
     teamId: ctx.teamId,
-    ...(isMember
-      ? {
-          OR: [
-            { status: 'PUBLISHED' },
-            {
-              approvers: {
-                some: { userId: ctx.actor.userId, role: 'APPROVER' },
-              },
-            },
-          ],
-        }
-      : {}),
-  };
+    role: ctx.actor.role,
+    userId: ctx.actor.userId,
+  });
   const now = new Date();
   const soon = new Date(now.getTime() + 30 * 86_400_000);
 
@@ -1263,50 +1293,56 @@ export const getDocumentationDashboardStats = async (
     await Promise.all([
       prisma.documentation.count({ where: visible }),
       prisma.documentation.count({
-        where: { ...visible, status: 'PUBLISHED' },
+        where: { AND: [visible, { status: 'PUBLISHED' }] },
       }),
       prisma.documentationRevision.count({
+        where: { status: 'IN_REVIEW', documentation: visible },
+      }),
+      prisma.documentation.count({
         where: {
-          status: 'IN_REVIEW',
-          documentation: isMember
-            ? {
-                teamId: ctx.teamId,
-                approvers: {
-                  some: { userId: ctx.actor.userId, role: 'APPROVER' },
-                },
-              }
-            : { teamId: ctx.teamId },
+          AND: [visible, { status: 'PUBLISHED', reviewDate: { lt: now } }],
         },
       }),
       prisma.documentation.count({
-        where: { ...visible, status: 'PUBLISHED', reviewDate: { lt: now } },
-      }),
-      prisma.documentation.count({
         where: {
-          ...visible,
-          status: 'PUBLISHED',
-          reviewDate: { gte: now, lte: soon },
+          AND: [
+            visible,
+            { status: 'PUBLISHED', reviewDate: { gte: now, lte: soon } },
+          ],
         },
       }),
     ]);
 
   let coverage: DocumentationDashboardStats['coverage'] = null;
-  if (ctx.actor.role !== 'MEMBER') {
-    const members = await prisma.teamMember.findMany({
-      where: { teamId: ctx.teamId, role: { not: 'AUDITOR' } },
-      select: { userId: true },
-    });
-    const docs = await prisma.documentation.findMany({
-      where: { teamId: ctx.teamId, status: 'PUBLISHED' },
-      select: { id: true, version: true },
-    });
-    const memberIds = new Set(members.map((m) => m.userId));
-    const expected = memberIds.size * docs.length;
+  if (!isMember) {
+    const [members, docs] = await Promise.all([
+      prisma.teamMember.findMany({
+        where: { teamId: ctx.teamId },
+        select: { userId: true, role: true },
+      }),
+      prisma.documentation.findMany({
+        where: {
+          teamId: ctx.teamId,
+          status: 'PUBLISHED',
+          type: { in: [...ACKNOWLEDGEABLE_TYPES] },
+        },
+        select: { id: true, version: true, type: true, classification: true },
+      }),
+    ]);
+    // Per document: expected = members whose role may read and acknowledge it
+    const expectedFor = (doc: (typeof docs)[number]) => {
+      const roles = rolesThatAcknowledge(doc);
+      return new Set(
+        members.filter((m) => roles.includes(m.role)).map((m) => m.userId)
+      );
+    };
+    const expected = docs.reduce((n, d) => n + expectedFor(d).size, 0);
     if (expected > 0) {
+      const docIds = docs.map((d) => d.id);
       const [majors, acks] = await Promise.all([
         prisma.documentationRevision.findMany({
           where: {
-            documentationId: { in: docs.map((d) => d.id) },
+            documentationId: { in: docIds },
             kind: 'MAJOR',
             publishedAt: { not: null },
           },
@@ -1316,8 +1352,8 @@ export const getDocumentationDashboardStats = async (
           where: {
             teamId: ctx.teamId,
             confirmedAt: { not: null },
-            userId: { in: [...memberIds] },
-            revision: { documentationId: { in: docs.map((d) => d.id) } },
+            userId: { not: null },
+            revision: { documentationId: { in: docIds } },
           },
           select: {
             userId: true,
@@ -1329,6 +1365,7 @@ export const getDocumentationDashboardStats = async (
       ]);
       let acknowledged = 0;
       for (const doc of docs) {
+        const eligible = expectedFor(doc);
         const baseline = Math.max(
           1,
           ...majors
@@ -1342,11 +1379,13 @@ export const getDocumentationDashboardStats = async (
           acks
             .filter(
               (a) =>
+                a.userId &&
+                eligible.has(a.userId) &&
                 a.revision.documentationId === doc.id &&
                 a.revision.versionNumber >= baseline &&
                 a.revision.versionNumber <= doc.version
             )
-            .map((a) => a.userId)
+            .map((a) => a.userId as string)
         );
         acknowledged += who.size;
       }

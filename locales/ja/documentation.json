@@ -318,7 +318,8 @@
     "disabled-no-email": "この環境ではメールが設定されていないため、共有は無効です。",
     "not-published": "共有する前に文書を公開してください。",
     "restricted": "極秘文書はチーム外に共有できません。",
-    "roster-created": "名簿を作成しました。下で宛先を追加(またはCSVをインポート)し、招待を送信してください。各自に個別リンクがメールで届きます。"
+    "roster-created": "名簿を作成しました。下で宛先を追加(またはCSVをインポート)し、招待を送信してください。各自に個別リンクがメールで届きます。",
+    "roster-not-applicable": "確認の対象はポリシー、手順、プロセスのみのため、名簿もそれらでのみ利用できます。"
   },
   "roster": {
     "title": "名簿",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "このファイル形式には対応していません。",
     "FILE_CONTENT_MISMATCH": "ファイルの内容が拡張子と一致しません。",
     "FROM_AND_TO_REQUIRED": "比較する2つのリビジョンを選択してください。",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "監査人はポリシーの確認を行いません。"
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "監査人はポリシーの確認を行いません。",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "確認の対象はポリシー、手順、プロセスのみです。",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "極秘文書に関与できるのはオーナーと管理者のみで、監査人も含まれません。"
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

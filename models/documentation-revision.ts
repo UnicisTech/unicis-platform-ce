@@ -6,6 +6,10 @@ import {
   type ReviewCycle,
   type RevisionStatusValue,
 } from '@/lib/documentation/constants';
+import {
+  requiresAcknowledgement,
+  rolesThatCanRead,
+} from '@/lib/documentation/access';
 import { computeContentHash } from '@/lib/documentation/hash';
 import { diffRevisionData } from '@/lib/documentation/diff';
 import {
@@ -35,7 +39,11 @@ import {
   requireEditor,
   userNames,
 } from './documentation-core';
-import { linkDocumentationToTasks, toRevisionDetails } from './documentation';
+import {
+  linkDocumentationToTasks,
+  toRevisionDetails,
+  visibleDocumentsWhere,
+} from './documentation';
 import { reinviteRosterForRevision } from './documentation-share';
 
 const detailSelect = {
@@ -65,7 +73,7 @@ type Tx = Prisma.TransactionClient;
 
 const loadDoc = async (ctx: DocContext, docId: string) => {
   const doc = await prisma.documentation.findFirst({
-    where: { id: docId, teamId: ctx.teamId },
+    where: { AND: [visibleDocumentsWhere(ctx), { id: docId }] },
     include: { approvers: true },
   });
   if (!doc) throw new DocumentationError('DOCUMENT_NOT_FOUND', 404);
@@ -93,22 +101,7 @@ export const listRevisions = async (
   docId: string
 ): Promise<DocumentationRevisionSummary[]> => {
   const doc = await prisma.documentation.findFirst({
-    where: {
-      id: docId,
-      teamId: ctx.teamId,
-      ...(ctx.actor.role === 'MEMBER'
-        ? {
-            OR: [
-              { status: 'PUBLISHED' },
-              {
-                approvers: {
-                  some: { userId: ctx.actor.userId, role: 'APPROVER' },
-                },
-              },
-            ],
-          }
-        : {}),
-    },
+    where: { AND: [visibleDocumentsWhere(ctx), { id: docId }] },
     include: { approvers: true },
   });
   if (!doc) throw new DocumentationError('DOCUMENT_NOT_FOUND', 404);
@@ -855,7 +848,10 @@ export const publishRevision = async (
   const link = documentationUrl(ctx.teamSlug, docId);
   const vars = { title: revision.title, version: revision.versionNumber };
   if (revision.kind === 'MAJOR') {
-    let recipients = await getReaderIds(ctx.teamId);
+    // Only people who may read this document (type and classification)
+    let recipients = await getReaderIds(ctx.teamId, {
+      roles: rolesThatCanRead(doc),
+    });
     if (doc.noticeAudience === 'ASSIGNEES') {
       const linked = await prisma.documentationTask.findMany({
         where: { documentationId: docId },
@@ -868,7 +864,10 @@ export const publishRevision = async (
       ctx,
       type: 'DOC_MAJOR_PUBLISHED',
       recipientIds: recipients,
-      event: 'major-published',
+      // Only policies, procedures and processes ask for acknowledgement
+      event: requiresAcknowledgement(doc.type)
+        ? 'major-published'
+        : 'minor-published',
       vars,
       link,
       dedupeKey: (id) => `doc-major-published:${revisionId}:${id}`,
@@ -878,7 +877,9 @@ export const publishRevision = async (
     await notifyDoc({
       ctx,
       type: 'DOC_MINOR_PUBLISHED',
-      recipientIds: await getReaderIds(ctx.teamId),
+      recipientIds: await getReaderIds(ctx.teamId, {
+        roles: rolesThatCanRead(doc),
+      }),
       event: 'minor-published',
       vars,
       link,

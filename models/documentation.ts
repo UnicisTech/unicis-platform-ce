@@ -21,6 +21,10 @@ import {
   canUsePublicVisibility,
   visibleRevisionStatuses,
 } from '@/lib/documentation/lifecycle';
+import {
+  documentVisibilityWhere,
+  requiresAcknowledgement,
+} from '@/lib/documentation/access';
 import { isReviewOverdue } from '@/lib/documentation/review-cycle';
 import type {
   DocumentationDetails,
@@ -106,22 +110,15 @@ export const toRevisionDetails = (
 
 // ─── Visibility ─────────────────────────────────────────────────────────
 
-/** Members never see drafts; assigned approvers see documents in review. */
-const visibleDocumentsWhere = (
+/** Visibility by role, type and classification (see lib/documentation/access.ts). */
+export const visibleDocumentsWhere = (
   ctx: DocContext
-): Prisma.DocumentationWhereInput => {
-  const base: Prisma.DocumentationWhereInput = { teamId: ctx.teamId };
-  if (ctx.actor.role === 'MEMBER') {
-    return {
-      ...base,
-      OR: [
-        { status: 'PUBLISHED' },
-        { approvers: { some: { userId: ctx.actor.userId, role: 'APPROVER' } } },
-      ],
-    };
-  }
-  return base;
-};
+): Prisma.DocumentationWhereInput =>
+  documentVisibilityWhere({
+    teamId: ctx.teamId,
+    role: ctx.actor.role,
+    userId: ctx.actor.userId,
+  });
 
 const isAssignedApprover = (
   approvers: { userId: string; role: string }[],
@@ -442,7 +439,9 @@ export const getDocumentation = async (
       canEdit: editor && doc.status !== 'ARCHIVED',
       canShare: editor,
       canViewAcknowledgements: editor || ctx.actor.role === 'AUDITOR',
-      canAcknowledge: ctx.actor.role !== 'AUDITOR',
+      canAcknowledge:
+        ctx.actor.role !== 'AUDITOR' && requiresAcknowledgement(doc.type),
+      acknowledgementApplies: requiresAcknowledgement(doc.type),
       isAssignedApprover: assigned,
       hasAcknowledgedCurrent,
       sharingEnabled: isSharingAvailable(),
@@ -530,6 +529,19 @@ export const updateDocumentation = async (
     });
 
     if (classification !== doc.classification) {
+      if (classification === 'RESTRICTED') {
+        // Only Owner and Admin may keep a role on a Restricted document
+        const keep = await tx.teamMember.findMany({
+          where: { teamId: ctx.teamId, role: { in: ['OWNER', 'ADMIN'] } },
+          select: { userId: true },
+        });
+        await tx.documentationApprover.deleteMany({
+          where: {
+            documentationId: docId,
+            userId: { notIn: keep.map((m) => m.userId) },
+          },
+        });
+      }
       // Revoke links that no longer comply with the new classification
       const revokeAll = classification === 'RESTRICTED';
       const revokeOpen = classification === 'CONFIDENTIAL' || revokeAll;
@@ -691,7 +703,7 @@ export const assignApprovers = async (
   requireEditor(ctx);
   const doc = await prisma.documentation.findFirst({
     where: { id: docId, teamId: ctx.teamId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, classification: true },
   });
   if (!doc) throw new DocumentationError('DOCUMENT_NOT_FOUND', 404);
   if (doc.status === 'ARCHIVED') {
@@ -712,6 +724,15 @@ export const assignApprovers = async (
   for (const id of [...approverIds, ...auditorIds]) {
     if (!roleById.has(id))
       throw new DocumentationError('NOT_A_TEAM_MEMBER', 422);
+  }
+  // Restricted documents are for Owner and Admin only, auditors included
+  if (
+    doc.classification === 'RESTRICTED' &&
+    [...approverIds, ...auditorIds].some(
+      (id) => roleById.get(id) !== 'OWNER' && roleById.get(id) !== 'ADMIN'
+    )
+  ) {
+    throw new DocumentationError('RESTRICTED_APPROVERS_ADMIN_ONLY', 422);
   }
   // Independence: AUDITOR-role users cannot approve (spec 3)
   if (approverIds.some((id) => roleById.get(id) === 'AUDITOR')) {
@@ -972,10 +993,11 @@ export const getDocumentationsForTask = async (
 };
 
 /** Counts for task rows and Kanban cards, one query for the whole team. */
-export const getDocumentCountsByTask = async (teamId: string) => {
+export const getDocumentCountsByTask = async (ctx: DocContext) => {
+  // Only documents the viewer may see: a PLM badge must not reveal hidden ones
   const rows = await prisma.documentationTask.groupBy({
     by: ['taskId'],
-    where: { documentation: { teamId } },
+    where: { documentation: visibleDocumentsWhere(ctx) },
     _count: { _all: true },
   });
   return Object.fromEntries(rows.map((r) => [r.taskId, r._count._all]));

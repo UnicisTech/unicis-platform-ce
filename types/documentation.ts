@@ -111,6 +111,8 @@ export type DocumentationDetails = {
     canViewAcknowledgements: boolean;
     /** Auditors review independently: they comment on linked tasks instead. */
     canAcknowledge: boolean;
+    /** Only policies, procedures and processes are acknowledged. */
+    acknowledgementApplies: boolean;
     isAssignedApprover: boolean;
     hasAcknowledgedCurrent: boolean;
     sharingEnabled: boolean;

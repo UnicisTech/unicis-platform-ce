@@ -96,6 +96,8 @@ const build = (actual: unknown, negate: boolean) => {
       check((actual as number) > n, `expected ${actual} > ${n}`),
     toBeGreaterThanOrEqual: (n: number) =>
       check((actual as number) >= n, `expected ${actual} >= ${n}`),
+    toBeLessThanOrEqual: (n: number) =>
+      check((actual as number) <= n, `expected ${actual} <= ${n}`),
     toBeInstanceOf: (c: new (...a: any[]) => unknown) =>
       check(actual instanceof c, `expected instance of ${c.name}`),
   };

@@ -8,6 +8,6 @@ export default documentationRoute({
   GET: async (_req, res, ctx) =>
     ok(res, {
       ...(await getDocumentationCounts(ctx)),
-      byTask: await getDocumentCountsByTask(ctx.teamId),
+      byTask: await getDocumentCountsByTask(ctx),
     }),
 });

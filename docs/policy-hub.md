@@ -30,6 +30,22 @@ The implementation follows the final specification v3 (`document-hub-final-speci
 | Share links, roster                               | yes         | yes         | no          | no      | no                |
 | View acknowledgements                             | yes         | yes         | no          | yes     | no                |
 
+### Visibility by type and classification
+
+| Document                                                       | Owner | Admin | Auditor | Member          |
+| -------------------------------------------------------------- | ----- | ----- | ------- | --------------- |
+| Policy, procedure, process and other types: Public or Internal | yes   | yes   | yes     | yes (published) |
+| Same, Confidential                                             | yes   | yes   | yes     | no              |
+| Same, Restricted                                               | yes   | yes   | no      | no              |
+| Report, any classification except Restricted                   | yes   | yes   | yes     | no              |
+| Report, Restricted                                             | yes   | yes   | no      | no              |
+
+An assigned approver may open a Confidential document they must review. Restricted documents can only involve Owners and Admins (approvers and auditors included); reclassifying to Restricted removes other assignees. Hidden documents are also left out of search, counts, the PLM task badge, notifications and coverage.
+
+### Acknowledgement
+
+Only **policies, procedures and processes** are acknowledged. Reports, plans, registers, records and templates are not: no banner, no pending count, no coverage, no roster. Open links to them stay read-only. Auditors never acknowledge, and Members are only expected to acknowledge documents they can see.
+
 `documentation` actions: `read`, `create`, `update`, `delete`, `share`, `view_acknowledgements`. Draft visibility and approver rights are enforced in the operations layer on top of RBAC.
 
 ## Lifecycle

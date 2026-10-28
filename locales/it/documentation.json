@@ -318,7 +318,8 @@
     "disabled-no-email": "La condivisione è disattivata perché l'email non è configurata su questa installazione.",
     "not-published": "Pubblica il documento prima di condividerlo.",
     "restricted": "I documenti limitati non possono essere condivisi fuori dal team.",
-    "roster-created": "L'elenco è stato creato. Aggiungi i destinatari (o importa un CSV) qui sotto, poi invia gli inviti. Ogni persona riceve un link personale via email."
+    "roster-created": "L'elenco è stato creato. Aggiungi i destinatari (o importa un CSV) qui sotto, poi invia gli inviti. Ogni persona riceve un link personale via email.",
+    "roster-not-applicable": "Solo policy, procedure e processi usano un elenco, perché solo loro richiedono la presa visione."
   },
   "roster": {
     "title": "Elenco destinatari",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "Questo tipo di file non è supportato.",
     "FILE_CONTENT_MISMATCH": "Il contenuto del file non corrisponde alla sua estensione.",
     "FROM_AND_TO_REQUIRED": "Scegli due revisioni da confrontare.",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "Gli auditor non confermano la presa visione delle policy."
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Gli auditor non confermano la presa visione delle policy.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Solo policy, procedure e processi richiedono la presa visione.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "I documenti limitati possono coinvolgere solo Owner e Admin, nemmeno gli auditor."
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

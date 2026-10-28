@@ -318,7 +318,8 @@
     "disabled-no-email": "A partilha está desativada porque o email não está configurado nesta instalação.",
     "not-published": "Publique o documento antes de o partilhar.",
     "restricted": "Os documentos restritos não podem ser partilhados fora da equipa.",
-    "roster-created": "A lista foi criada. Adicione destinatários (ou importe um CSV) abaixo e envie os convites. Cada pessoa recebe uma ligação pessoal por email."
+    "roster-created": "A lista foi criada. Adicione destinatários (ou importe um CSV) abaixo e envie os convites. Cada pessoa recebe uma ligação pessoal por email.",
+    "roster-not-applicable": "Apenas políticas, procedimentos e processos usam uma lista, porque só esses são confirmados."
   },
   "roster": {
     "title": "Lista de destinatários",
@@ -478,7 +479,9 @@
     "UNSUPPORTED_FILE_TYPE": "Este tipo de ficheiro não é suportado.",
     "FILE_CONTENT_MISMATCH": "O conteúdo do ficheiro não corresponde à extensão.",
     "FROM_AND_TO_REQUIRED": "Escolha duas revisões para comparar.",
-    "AUDITOR_CANNOT_ACKNOWLEDGE": "Os auditores não confirmam a leitura das políticas."
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Os auditores não confirmam a leitura das políticas.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Apenas políticas, procedimentos e processos são confirmados.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "Os documentos restritos só podem envolver Owners e Admins, nem sequer Auditores."
   },
   "notify": {
     "push-title": "Policy Lifecycle Management",

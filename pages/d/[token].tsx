@@ -33,6 +33,7 @@ type Props =
       html: string;
       recipientName: string | null;
       alreadyConfirmed: boolean;
+      acknowledgeable: boolean;
       attachments: { id: string; filename: string }[];
       consentText: string;
       privacy: string;
@@ -147,127 +148,129 @@ const SignerPage = (props: Props) => {
           </div>
         </PublicCard>
 
-        <PublicCard label={t('documentation:public.acknowledge')}>
-          <div className="px-4 sm:px-6 py-4 space-y-4">
-            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
-              {t('documentation:public.acknowledge')}
-            </h2>
-            {props.alreadyConfirmed || result === 'confirmed' ? (
-              <p
-                role="status"
-                className="text-[14px] text-green-800 dark:text-green-300"
-              >
-                {t('documentation:public.already-confirmed')}
+        {props.acknowledgeable && (
+          <PublicCard label={t('documentation:public.acknowledge')}>
+            <div className="px-4 sm:px-6 py-4 space-y-4">
+              <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+                {t('documentation:public.acknowledge')}
+              </h2>
+              {props.alreadyConfirmed || result === 'confirmed' ? (
+                <p
+                  role="status"
+                  className="text-[14px] text-green-800 dark:text-green-300"
+                >
+                  {t('documentation:public.already-confirmed')}
+                </p>
+              ) : result === 'sent' ? (
+                <p
+                  role="status"
+                  className="text-[14px] text-slate-800 dark:text-slate-100"
+                >
+                  {t('documentation:public.check-email')}
+                </p>
+              ) : (
+                <form onSubmit={submit} noValidate className="space-y-4">
+                  {props.mode === 'OPEN' ? (
+                    <>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="sg-name">
+                          {t('documentation:public.name')}
+                        </Label>
+                        <Input
+                          id="sg-name"
+                          value={name}
+                          autoComplete="name"
+                          aria-invalid={nameInvalid}
+                          aria-describedby={
+                            nameInvalid ? 'sg-name-err' : undefined
+                          }
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                        {nameInvalid && (
+                          <p
+                            id="sg-name-err"
+                            role="alert"
+                            className="text-[12px] text-red-600 dark:text-red-400"
+                          >
+                            {t('documentation:public.name-required')}
+                          </p>
+                        )}
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="sg-email">
+                          {t('documentation:public.email')}
+                        </Label>
+                        <Input
+                          id="sg-email"
+                          type="email"
+                          value={email}
+                          autoComplete="email"
+                          aria-invalid={emailInvalid}
+                          aria-describedby={
+                            emailInvalid ? 'sg-email-err' : undefined
+                          }
+                          onChange={(e) => setEmail(e.target.value)}
+                        />
+                        {emailInvalid && (
+                          <p
+                            id="sg-email-err"
+                            role="alert"
+                            className="text-[12px] text-red-600 dark:text-red-400"
+                          >
+                            {t('documentation:roster.error-INVALID_EMAIL')}
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-[14px] text-slate-700 dark:text-slate-200">
+                      {t('documentation:public.hello', {
+                        name: props.recipientName ?? '',
+                      })}
+                    </p>
+                  )}
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="sg-consent"
+                      checked={consent}
+                      onCheckedChange={(v) => setConsent(v === true)}
+                    />
+                    <Label
+                      htmlFor="sg-consent"
+                      className="font-normal leading-snug text-slate-700 dark:text-slate-200"
+                    >
+                      {props.consentText}
+                    </Label>
+                  </div>
+                  {touched && !consent && (
+                    <p
+                      role="alert"
+                      className="text-[12px] text-red-600 dark:text-red-400"
+                    >
+                      {t('documentation:public.consent-required')}
+                    </p>
+                  )}
+                  <Button type="submit">
+                    {props.mode === 'ROSTER'
+                      ? t('documentation:public.confirm')
+                      : t('documentation:public.send-link')}
+                  </Button>
+                  {result === 'error' && (
+                    <p
+                      role="alert"
+                      className="text-[13px] text-red-600 dark:text-red-400"
+                    >
+                      {t('documentation:public.error')}
+                    </p>
+                  )}
+                </form>
+              )}
+              <p className="text-[12px] text-slate-500 dark:text-slate-400">
+                {props.privacy}
               </p>
-            ) : result === 'sent' ? (
-              <p
-                role="status"
-                className="text-[14px] text-slate-800 dark:text-slate-100"
-              >
-                {t('documentation:public.check-email')}
-              </p>
-            ) : (
-              <form onSubmit={submit} noValidate className="space-y-4">
-                {props.mode === 'OPEN' ? (
-                  <>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="sg-name">
-                        {t('documentation:public.name')}
-                      </Label>
-                      <Input
-                        id="sg-name"
-                        value={name}
-                        autoComplete="name"
-                        aria-invalid={nameInvalid}
-                        aria-describedby={
-                          nameInvalid ? 'sg-name-err' : undefined
-                        }
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                      {nameInvalid && (
-                        <p
-                          id="sg-name-err"
-                          role="alert"
-                          className="text-[12px] text-red-600 dark:text-red-400"
-                        >
-                          {t('documentation:public.name-required')}
-                        </p>
-                      )}
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="sg-email">
-                        {t('documentation:public.email')}
-                      </Label>
-                      <Input
-                        id="sg-email"
-                        type="email"
-                        value={email}
-                        autoComplete="email"
-                        aria-invalid={emailInvalid}
-                        aria-describedby={
-                          emailInvalid ? 'sg-email-err' : undefined
-                        }
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                      {emailInvalid && (
-                        <p
-                          id="sg-email-err"
-                          role="alert"
-                          className="text-[12px] text-red-600 dark:text-red-400"
-                        >
-                          {t('documentation:roster.error-INVALID_EMAIL')}
-                        </p>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-[14px] text-slate-700 dark:text-slate-200">
-                    {t('documentation:public.hello', {
-                      name: props.recipientName ?? '',
-                    })}
-                  </p>
-                )}
-                <div className="flex items-start gap-2">
-                  <Checkbox
-                    id="sg-consent"
-                    checked={consent}
-                    onCheckedChange={(v) => setConsent(v === true)}
-                  />
-                  <Label
-                    htmlFor="sg-consent"
-                    className="font-normal leading-snug text-slate-700 dark:text-slate-200"
-                  >
-                    {props.consentText}
-                  </Label>
-                </div>
-                {touched && !consent && (
-                  <p
-                    role="alert"
-                    className="text-[12px] text-red-600 dark:text-red-400"
-                  >
-                    {t('documentation:public.consent-required')}
-                  </p>
-                )}
-                <Button type="submit">
-                  {props.mode === 'ROSTER'
-                    ? t('documentation:public.confirm')
-                    : t('documentation:public.send-link')}
-                </Button>
-                {result === 'error' && (
-                  <p
-                    role="alert"
-                    className="text-[13px] text-red-600 dark:text-red-400"
-                  >
-                    {t('documentation:public.error')}
-                  </p>
-                )}
-              </form>
-            )}
-            <p className="text-[12px] text-slate-500 dark:text-slate-400">
-              {props.privacy}
-            </p>
-          </div>
-        </PublicCard>
+            </div>
+          </PublicCard>
+        )}
       </div>
     </PublicShell>
   );
@@ -311,6 +314,7 @@ export const getServerSideProps = async (
       html: renderMarkdownSafe(view.content),
       recipientName: view.recipientName,
       alreadyConfirmed: view.alreadyConfirmed,
+      acknowledgeable: view.acknowledgeable,
       attachments: view.attachments,
       consentText: buildConsentText(lang, view.title, view.version),
       privacy: getPrivacyNotice(lang),

@@ -213,14 +213,16 @@ const DocumentationEditorView = ({
 
   return (
     <div className="space-y-3">
-      {!doc.viewer.canAcknowledge && doc.status === 'PUBLISHED' && (
-        <p
-          role="note"
-          className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-[13px] text-slate-600 dark:text-slate-300"
-        >
-          {t('documentation:ack.auditor-note')}
-        </p>
-      )}
+      {doc.viewer.acknowledgementApplies &&
+        !doc.viewer.canAcknowledge &&
+        doc.status === 'PUBLISHED' && (
+          <p
+            role="note"
+            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-3 text-[13px] text-slate-600 dark:text-slate-300"
+          >
+            {t('documentation:ack.auditor-note')}
+          </p>
+        )}
       {showAckBanner && doc.publishedRevision && (
         <section
           role="region"

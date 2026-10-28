@@ -1,6 +1,10 @@
 import { prisma } from '@/lib/prisma';
 import env from '@/lib/env';
 import { MAX_ROSTER_REMINDERS } from '@/lib/documentation/constants';
+import {
+  ACKNOWLEDGEABLE_TYPES,
+  rolesThatAcknowledge,
+} from '@/lib/documentation/access';
 import { sendDocEmail } from '@/lib/documentation/email';
 import {
   buildNotificationEmail,
@@ -376,6 +380,7 @@ export const remindPendingInAppAcknowledgements = async (now = new Date()) => {
     where: {
       status: 'PUBLISHED',
       kind: 'MAJOR',
+      documentation: { type: { in: [...ACKNOWLEDGEABLE_TYPES] } },
       publishedAt: {
         gte: new Date(now.getTime() - 7 * DAY),
         lte: new Date(now.getTime() - DAY),
@@ -383,7 +388,13 @@ export const remindPendingInAppAcknowledgements = async (now = new Date()) => {
     },
     include: {
       documentation: {
-        select: { id: true, teamId: true, team: { select: { slug: true } } },
+        select: {
+          id: true,
+          teamId: true,
+          type: true,
+          classification: true,
+          team: { select: { slug: true } },
+        },
       },
     },
   });
@@ -394,8 +405,9 @@ export const remindPendingInAppAcknowledgements = async (now = new Date()) => {
   for (const revision of revisions) {
     const age = (now.getTime() - revision.publishedAt!.getTime()) / DAY;
     const bucket = age >= 6 ? 6 : age >= 3 ? 3 : 1;
+    // Only members who may read and acknowledge this document
     const readers = await getReaderIds(revision.documentation.teamId, {
-      excludeAuditors: true,
+      roles: rolesThatAcknowledge(revision.documentation),
     });
     for (const userId of readers) {
       const ok = await hasValidAcknowledgement({
