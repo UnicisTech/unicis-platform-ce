@@ -217,6 +217,11 @@ const FrameworkControls = ({ controls }: { controls: ControlRow[] }) => {
               </h4>
             )}
             <table className="w-full table-fixed text-left text-[14px] text-slate-700 dark:text-slate-300">
+              <colgroup>
+                <col className="w-20 sm:w-28" />
+                {showTitles && <col />}
+                <col className="w-9 sm:w-24" />
+              </colgroup>
               <thead className="sr-only sm:not-sr-only">
                 <tr className="text-[12px] text-slate-500 dark:text-slate-400">
                   <th

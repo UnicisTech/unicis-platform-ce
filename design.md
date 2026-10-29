@@ -370,7 +370,7 @@ All module tables require a horizontal scroll wrapper. Narrow screens must scrol
 
 Applied to: All Tasks (`TaskListView`), RPA (`RpaTable`), TIA (`TiaTable`), PIA (`RisksTable`), RM (`RisksTable`), CSC (`StatusesTable`), dashboard Task Matrix.
 
-**Exception: public Compliance Portal controls table** (`components/compliance-portal/PortalPage.tsx`). It has only three short columns (Code | Control | Status), so it reflows instead of scrolling: `table-fixed`, Code `w-20 sm:w-28`, Status `w-9 sm:w-24`, code text `text-[11px] sm:text-[12px]`, long values `break-words`. The header row is `sr-only` below `sm`.
+**Exception: public Compliance Portal controls table** (`components/compliance-portal/PortalPage.tsx`). It has only three short columns (Code | Control | Status), so it reflows instead of scrolling: `table-fixed` with a `<colgroup>` (widths on `<col>`, not on `th`, because the header is `sr-only` on phones): Code `w-20 sm:w-28`, Status `w-9 sm:w-24`, code text `text-[11px] sm:text-[12px]`, long values `break-words`. The header row is `sr-only` below `sm`.
 
 ---
 

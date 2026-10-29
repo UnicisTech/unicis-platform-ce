@@ -59,13 +59,12 @@ and have no MCP tool. The public `GET /api/compliance/{slug}` is also not in the
 
 ## Phone layout
 
-The controls table is `table-fixed`: Code is `w-20` and Status `w-9` below 640 px (`sm:w-28` and
-`sm:w-24` above), so the Control title gets the remaining width.
+The controls table is `table-fixed` with a `<colgroup>`: Code is `w-20` and Status `w-9` below 640 px (`sm:w-28` and `sm:w-24` above), so the Control title gets the remaining width. The widths sit on the `<col>` elements because the header row is `sr-only` on phones, and `table-fixed` ignores widths on a hidden header.
 
 ## Tests
 
 `__tests__/lib/compliance-portal/*` (slug, status mapping, projectors, allowlist, locales),
-`__tests__/pages/api/compliance/portal.spec.ts`, `__tests__/lib/plan-gating.spec.ts` (entitlements, billing locales), and the database suite
+`__tests__/pages/api/compliance/portal.spec.ts`, `__tests__/lib/plan-gating.spec.ts` (entitlements, billing locales), Playwright `tests/e2e/compliance-portal/public-portal.spec.ts` (public page, language, theme, 375/768/1280 px), and the database suite
 `__tests__/integration/compliance-portal.integration.test.ts` (`npm run test:integration`).
 
 ## Not in the MVP
