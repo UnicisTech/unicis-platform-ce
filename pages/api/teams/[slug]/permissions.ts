@@ -1,4 +1,5 @@
 import { permissions } from '@/lib/permissions';
+import { hasPolicyHub } from '@/lib/subscriptions';
 import { throwIfNoTeamAccess } from 'models/team';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -29,5 +30,11 @@ export default async function handler(
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamRole = await throwIfNoTeamAccess(req, res);
 
-  res.json({ data: permissions[teamRole.role] });
+  // Policy Lifecycle Management is not part of the Community plan
+  const planHasPolicyHub = hasPolicyHub(teamRole.team.subscription);
+  const granted = permissions[teamRole.role].filter(
+    (permission) => planHasPolicyHub || permission.resource !== 'documentation'
+  );
+
+  res.json({ data: granted });
 };

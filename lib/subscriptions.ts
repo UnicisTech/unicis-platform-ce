@@ -43,6 +43,7 @@ export const subscriptions: SubscriptionPermissions = {
       apiKey: true,
       webhook: true,
       compliancePortal: true,
+      policyHub: true,
     },
     avaliableISO: [
       'mvsp',
@@ -70,6 +71,7 @@ export const subscriptions: SubscriptionPermissions = {
       webhook: true,
       auditLog: true,
       compliancePortal: true,
+      policyHub: true,
     },
     avaliableISO: [
       'mvsp',
@@ -96,6 +98,11 @@ export const getCurrentPlan = (subscription: Subscription | null) => {
     ? subscription.plan
     : Plan.COMMUNITY;
 };
+
+/** Policy Lifecycle Management is a paid feature: the Community plan has none. */
+export const hasPolicyHub = (subscription: Subscription | null | undefined) =>
+  subscriptions[getCurrentPlan(subscription ?? null)].teamFeatures.policyHub ===
+  true;
 
 export const hasRequiredPlan = (
   currentPlan: SubscriptionType,

@@ -125,7 +125,7 @@
         "applications": {
           "0": "Registre des activités de traitement",
           "1": "Évaluation d’impact des transferts",
-          "2": "Contrôles de cybersécurité : MVSP"
+          "2": "Contrôles de cybersécurité : MVSP + GDPR"
         },
         "features": {
           "0": "SSO & SAML",
@@ -141,8 +141,10 @@
         "applications": {
           "0": "Programme interactif de sensibilisation",
           "1": "Évaluation d’impact sur la vie privée",
-          "2": "Contrôles de cybersécurité : MVSP + ISO27001",
-          "3": "Gestion des risques de cybersécurité"
+          "2": "Contrôles de cybersécurité : ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Gestion des risques de cybersécurité",
+          "4": "Gestion du cycle de vie des politiques",
+          "5": "Portail de conformité (Trust Center)"
         },
         "featuresLabel": "À partir de Communauté",
         "features": {
@@ -158,7 +160,7 @@
         "subprice": "par tenant et > 6 administrateurs",
         "applications": {
           "0": "Liste de vérification du questionnaire du sous-traitant",
-          "1": "Contrôles de cybersécurité + norme NIST CSF2.0",
+          "1": "Contrôles de cybersécurité : NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestion de l’inventaire des actifs",
           "3": "Rapport de benchmark",
           "4": "Liste de vérification d’évaluation des fournisseurs",

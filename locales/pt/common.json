@@ -141,8 +141,10 @@
         "applications": {
           "0": "Programa Interativo de Conscientização",
           "1": "Avaliação de Impacto de Privacidade",
-          "2": "Controles de Cibersegurança: ISO 27001 + EU NIS2 + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
-          "3": "Gestão de Risco de Cibersegurança"
+          "2": "Controles de Cibersegurança: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Gestão de Risco de Cibersegurança",
+          "4": "Gestão do Ciclo de Vida de Políticas",
+          "5": "Portal de Conformidade (Trust Center)"
         },
         "featuresLabel": "Do Community",
         "features": {

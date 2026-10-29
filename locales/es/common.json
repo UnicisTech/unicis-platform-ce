@@ -125,7 +125,7 @@
         "applications": {
           "0": "Registro de actividades de tratamiento",
           "1": "Evaluación de impacto de transferencias",
-          "2": "Controles de ciberseguridad: MVSP"
+          "2": "Controles de ciberseguridad: MVSP + GDPR"
         },
         "features": {
           "0": "SSO & SAML",
@@ -141,8 +141,10 @@
         "applications": {
           "0": "Programa interactivo de concienciación",
           "1": "Evaluación de impacto de privacidad",
-          "2": "Controles de ciberseguridad: MVSP + ISO27001",
-          "3": "Gestión de riesgos de ciberseguridad"
+          "2": "Controles de ciberseguridad: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Gestión de riesgos de ciberseguridad",
+          "4": "Gestión del ciclo de vida de políticas",
+          "5": "Portal de cumplimiento (Trust Center)"
         },
         "featuresLabel": "Desde Comunidad",
         "features": {
@@ -158,7 +160,7 @@
         "subprice": "por tenant y > 6 administradores",
         "applications": {
           "0": "Lista de verificación del cuestionario del encargado",
-          "1": "Controles de ciberseguridad + estándar NIST CSF2.0",
+          "1": "Controles de ciberseguridad: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestión del inventario de activos",
           "3": "Informe de benchmarking",
           "4": "Lista de verificación de evaluación de proveedores",

@@ -177,6 +177,7 @@ export interface TeamFeature {
   webhook?: boolean;
   apiKey?: boolean;
   compliancePortal?: boolean;
+  policyHub?: boolean;
 }
 
 export type Option = {

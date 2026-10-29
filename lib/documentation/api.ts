@@ -9,6 +9,7 @@ import {
   actorFromTeamMember,
   type DocContext,
 } from 'models/documentation-core';
+import { hasPolicyHub } from '@/lib/subscriptions';
 import { validateApiRequestBody } from '@/lib/api-validation';
 
 export type DocHandler = (
@@ -50,6 +51,12 @@ export const documentationRoute =
 
     try {
       const teamMember = await throwIfNoTeamAccess(req, res);
+      if (!hasPolicyHub(teamMember.team.subscription)) {
+        throw new ApiError(
+          403,
+          'Policy Lifecycle Management is not included in your plan'
+        );
+      }
       const action = options.permissions?.[method] ?? 'read';
       if (!isAllowed(teamMember.role, 'documentation', action)) {
         throw new ApiError(

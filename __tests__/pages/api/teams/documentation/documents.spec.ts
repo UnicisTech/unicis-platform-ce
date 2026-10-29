@@ -42,6 +42,19 @@ describe('/api/teams/[slug]/documentation', () => {
     (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(asRole('OWNER'));
   });
 
+  it('is not available on the Community plan', async () => {
+    (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(
+      asRole('OWNER', 'COMMUNITY')
+    );
+    const res = createMockRes();
+    await handler(
+      createMockReq({ method: 'GET', query: { slug: 'test-team' } }),
+      res
+    );
+    expect(res._getStatusCode()).toBe(403);
+    expect(listDocumentation).not.toHaveBeenCalled();
+  });
+
   it('lists documents for any role with read access', async () => {
     for (const role of ['OWNER', 'ADMIN', 'MEMBER', 'AUDITOR'] as const) {
       (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(asRole(role));

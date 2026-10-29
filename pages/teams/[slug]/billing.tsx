@@ -46,6 +46,8 @@ const plans = [
       'billing.plans.premium.applications.1',
       'billing.plans.premium.applications.2',
       'billing.plans.premium.applications.3',
+      'billing.plans.premium.applications.4',
+      'billing.plans.premium.applications.5',
     ],
     featuresLabelKey: 'billing.plans.premium.featuresLabel',
     featuresKeys: [

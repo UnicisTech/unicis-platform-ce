@@ -15,7 +15,7 @@ export const getServerSideProps = async (
 ) => {
   const { locale, req, res, query } = context;
   const access = await getTeamAccess(req, res, query);
-  if (!access) return { notFound: true };
+  if (!access || !access.teamFeatures.policyHub) return { notFound: true };
   return {
     props: {
       ...(locale
