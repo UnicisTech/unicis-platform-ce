@@ -9,13 +9,13 @@ Portal Technical Specification v0.1.
 `models/compliance-portal.ts` `buildPortalView` is the only projection layer. The public
 routes render the `PortalView` DTO and never query module tables directly.
 
-| Section | Source | Rule |
-|---|---|---|
-| Sub-processors | `Task.properties.rpa_procedure` (+ `tia_procedure` on the same Task) | recipient type `processors` only; name = `recipient` if `datatransfer`, else `recipientdetails`; country only for transfers; unnamed records are hidden and listed to admins as incomplete; TIA exposed as a boolean |
-| Control status | `Team.properties.csc_statuses_<iso>` | only frameworks selected in the portal **and** activated in CSC; `unknown`/`not-performed` ✗, `not-applicable` N/A, others ✓ (exhaustive switch in `lib/compliance-portal/status.ts`); control reference, title and section are shown for every framework |
-| Framework assurance | `CompliancePortalFramework` (admin-set) | per selected framework: Certified, Independently audited, Self-assessed or In progress, optional body, scope and validity. No entry means **Self-assessed**. Certified or audited entries past `validUntil` are shown as **Expired** (`lib/compliance-portal/assurance.ts`) |
-| Privacy and data processing | `rpa_procedure` step 2 (all RoPA records) | **opt-in** (`showPrivacy`, default off). Deduplicated categories of personal data, data subjects, special categories and retention periods only; no purpose, controller, DPO or record is carried over (`lib/compliance-portal/privacy.ts`) |
-| Policies | PLM `Documentation` | type POLICY, status PUBLISHED, classification PUBLIC, with a published revision; rendered HTML only. Policies whose scheduled `reviewDate` is overdue are hidden (admins see a note); last review comes from the latest `DocumentationReview` |
+| Section                     | Source                                                               | Rule                                                                                                                                                                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sub-processors              | `Task.properties.rpa_procedure` (+ `tia_procedure` on the same Task) | recipient type `processors` only; name = `recipient` if `datatransfer`, else `recipientdetails`; country only for transfers; unnamed records are hidden and listed to admins as incomplete; TIA exposed as a boolean                                                        |
+| Control status              | `Team.properties.csc_statuses_<iso>`                                 | only frameworks selected in the portal **and** activated in CSC; `unknown`/`not-performed` ✗, `not-applicable` N/A, others ✓ (exhaustive switch in `lib/compliance-portal/status.ts`); control reference, title and section are shown for every framework                   |
+| Framework assurance         | `CompliancePortalFramework` (admin-set)                              | per selected framework: Certified, Independently audited, Self-assessed or In progress, optional body, scope and validity. No entry means **Self-assessed**. Certified or audited entries past `validUntil` are shown as **Expired** (`lib/compliance-portal/assurance.ts`) |
+| Privacy and data processing | `rpa_procedure` step 2 (all RoPA records)                            | **opt-in** (`showPrivacy`, default off). Deduplicated categories of personal data, data subjects, special categories and retention periods only; no purpose, controller, DPO or record is carried over (`lib/compliance-portal/privacy.ts`)                                 |
+| Policies                    | PLM `Documentation`                                                  | type POLICY, status PUBLISHED, classification PUBLIC, with a published revision; rendered HTML only. Policies whose scheduled `reviewDate` is overdue are hidden (admins see a note); last review comes from the latest `DocumentationReview`                               |
 
 The DTO is validated with a `.strict()` Zod schema (`lib/compliance-portal/dto.ts`), so a
 non-allowlisted key fails instead of leaking.
@@ -45,10 +45,27 @@ Public: `GET /compliance/{slug}`, `GET /compliance/{slug}/policies/{policyId}`,
 (`compliance_portal` resource in `lib/permissions.ts`). Settings UI:
 Settings → Compliance Portal.
 
+## Plans and billing
+
+The portal is a **Premium and Ultimate** feature (`teamFeatures.compliancePortal`). Policy Lifecycle
+Management, whose published public policies the portal lists, has the same entitlement
+(`teamFeatures.policyHub`). Both are named on the Premium card of the billing page
+(`billing.plans.premium.applications.4` and `.5` in all 7 locales).
+
+## API and MCP
+
+Not yet available: the admin routes are session-only, are missing from `openapi/openapi.yaml`
+and have no MCP tool. The public `GET /api/compliance/{slug}` is also not in the spec.
+
+## Phone layout
+
+The controls table is `table-fixed`: Code is `w-20` and Status `w-9` below 640 px (`sm:w-28` and
+`sm:w-24` above), so the Control title gets the remaining width.
+
 ## Tests
 
 `__tests__/lib/compliance-portal/*` (slug, status mapping, projectors, allowlist, locales),
-`__tests__/pages/api/compliance/portal.spec.ts`, and the database suite
+`__tests__/pages/api/compliance/portal.spec.ts`, `__tests__/lib/plan-gating.spec.ts` (entitlements, billing locales), and the database suite
 `__tests__/integration/compliance-portal.integration.test.ts` (`npm run test:integration`).
 
 ## Not in the MVP

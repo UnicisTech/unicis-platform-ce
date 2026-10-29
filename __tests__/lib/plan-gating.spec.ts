@@ -1,0 +1,37 @@
+/** @jest-environment node */
+import fs from 'fs';
+import path from 'path';
+import { hasPolicyHub, subscriptions } from '@/lib/subscriptions';
+
+describe('plan entitlements for Policy Lifecycle Management and Compliance Portal', () => {
+  it('Community has neither module; Premium and Ultimate have both', () => {
+    expect(subscriptions.COMMUNITY.teamFeatures.policyHub).toBeFalsy();
+    expect(subscriptions.COMMUNITY.teamFeatures.compliancePortal).toBeFalsy();
+    for (const plan of ['PREMIUM', 'ULTIMATE'] as const) {
+      expect(subscriptions[plan].teamFeatures.policyHub).toBe(true);
+      expect(subscriptions[plan].teamFeatures.compliancePortal).toBe(true);
+    }
+  });
+
+  it('hasPolicyHub follows the active subscription only', () => {
+    expect(hasPolicyHub(null)).toBe(false);
+    expect(hasPolicyHub({ plan: 'PREMIUM', status: 'ACTIVE' } as never)).toBe(
+      true
+    );
+    expect(hasPolicyHub({ plan: 'PREMIUM', status: 'CANCELED' } as never)).toBe(
+      false
+    );
+  });
+});
+
+describe('billing page lists the modules in every language', () => {
+  const locales = ['en', 'de', 'fr', 'es', 'it', 'ja', 'pt'];
+  it.each(locales)('%s: Premium names both modules and CyFun', (lng) => {
+    const file = path.join(process.cwd(), 'locales', lng, 'common.json');
+    const apps = JSON.parse(fs.readFileSync(file, 'utf8')).billing.plans.premium
+      .applications;
+    expect(apps['4']).toBeTruthy();
+    expect(apps['5']).toBeTruthy();
+    expect(apps['2']).toContain('CyFun');
+  });
+});

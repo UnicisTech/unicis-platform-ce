@@ -370,6 +370,8 @@ All module tables require a horizontal scroll wrapper. Narrow screens must scrol
 
 Applied to: All Tasks (`TaskListView`), RPA (`RpaTable`), TIA (`TiaTable`), PIA (`RisksTable`), RM (`RisksTable`), CSC (`StatusesTable`), dashboard Task Matrix.
 
+**Exception: public Compliance Portal controls table** (`components/compliance-portal/PortalPage.tsx`). It has only three short columns (Code | Control | Status), so it reflows instead of scrolling: `table-fixed`, Code `w-20 sm:w-28`, Status `w-9 sm:w-24`, code text `text-[11px] sm:text-[12px]`, long values `break-words`. The header row is `sr-only` below `sm`.
+
 ---
 
 ### Dialogs & Modals
@@ -745,6 +747,21 @@ All table action columns use icon-only buttons. Text buttons ("Edit", "Delete") 
 ```
 
 Applied to: `TaskListView`, `RpaTable`, `TiaTable`, `RisksTable` (PIA + RM), `Members`, `PendingInvitations`, `CoursesTable`, `Webhooks`.
+
+---
+
+## Public Compliance Portal
+
+`/compliance/{slug}` follows Direction B on a public, unauthenticated shell (`PublicShell` with `wide`):
+
+- **Header:** blue gradient hero card with the team name as `h1` and a small uppercase "Compliance Portal" label. No logo, because teams have none.
+- **Navigation:** sticky pill row under the header (`min-h-[40px]` touch targets).
+- **Framework tiles:** Unicis framework icons from `/images/frameworks/unicis-<name>.svg`, each with an assurance badge (Certified, Independently audited, Self-assessed, In progress, Expired).
+- **Stat cards:** Controls, Policies, Sub-processors in the StatCard style.
+- **Controls:** grouped by section, with search and a status filter, a legend explaining the three status icons, and a self-assessed scope note.
+- **Language and theme:** language switcher (7 locales, `?lang=` wins over the browser language) and a System/Light/Dark theme switcher.
+- **Footer:** "Powered by Unicis.Tech" linking to https://www.unicis.tech/.
+- **Plan gating:** the portal and Policy Lifecycle Management are Premium and Ultimate features; see `docs/compliance-portal.md` and `docs/policy-hub.md`.
 
 ---
 

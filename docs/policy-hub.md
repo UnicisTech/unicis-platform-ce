@@ -72,7 +72,7 @@ Only **policies, procedures and processes** are acknowledged. Reports, plans, re
 - **Worker** (`npm run worker`): `documentation-approval-digest` (every 15 minutes, groups approval emails per person), `documentation-reminders` (daily 07:00 UTC: approval reminders at 3 and 7 days, review notices at 30 and 7 days and overdue, expiring links, roster reminders on weekdays, in-app acknowledgement reminders), `documentation-anonymize` (daily 02:30 UTC).
 - **Token pages** (`/d/*`) carry bearer tokens in the path. They are excluded from Matomo, scrubbed from GlitchTip (`lib/documentation/scrub.ts`) and served with `no-referrer`, `no-store` and `noindex`.
 - **Webhooks** (Svix): `documentation.revision_published`, `documentation.approval_decided`, `documentation.acknowledgement_confirmed`, `documentation.task_linked`, `documentation.task_unlinked`.
-- **Feature flags** from the spec (`documentation.versioning`, `documentation.approval`, `documentation.sharing`) are not wired: the whole module is in the Community plan, as decided.
+- **Feature flags** from the spec (`documentation.versioning`, `documentation.approval`, `documentation.sharing`) are not wired. The module itself is a **Premium and Ultimate** feature (`teamFeatures.policyHub` in `lib/subscriptions.ts`): on the Community plan every `documentation` API route returns 403, the two pages return 404, and the `documentation` permission is removed from `GET /api/teams/{slug}/permissions`, which hides the sidebar entry, dashboard card, search results and task links. Existing documents are kept. Public share and acknowledgement pages are not plan-checked.
 
 ## Tests
 
