@@ -1,0 +1,152 @@
+{
+  "title": "Portail de conformité",
+  "tab": "Portail de conformité",
+  "preview-banner": "Aperçu : voici ce que voient les visiteurs. Il n’est visible que par votre équipe.",
+  "last-updated": "Dernière mise à jour : {{date}}",
+  "contact": "Questions sur la sécurité et la confidentialité :",
+  "sections": "Sections",
+  "nav": {
+    "subprocessors": "Sous-traitants",
+    "controls": "État des contrôles",
+    "policies": "Politiques",
+    "privacy": "Confidentialité et traitement des données"
+  },
+  "nothing-published": "Rien n’est encore publié sur ce portail.",
+  "subprocessors": {
+    "title": "Sous-traitants et transferts de données",
+    "hint": "Sous-traitants qui traitent des données personnelles pour notre compte.",
+    "empty": "Aucun sous-traitant n’est listé.",
+    "third-country": "Transfert vers un pays tiers",
+    "tia-completed": "Analyse d’impact du transfert réalisée",
+    "purpose": "Finalité du traitement",
+    "measures": "Type de mesures de sécurité"
+  },
+  "safeguards": {
+    "ADEQUACY": "Décision d’adéquation",
+    "SCC": "Clauses contractuelles types",
+    "BCR": "Règles d’entreprise contraignantes",
+    "DEROGATION": "Dérogation (art. 49)",
+    "OTHER": "Autre garantie"
+  },
+  "marks": {
+    "OK": "Mis en œuvre",
+    "NOT_OK": "Non mis en œuvre",
+    "NA": "Non applicable"
+  },
+  "controls": {
+    "title": "État des contrôles par référentiel",
+    "hint": "Résumé de notre état de mise en œuvre. Les preuves ne sont pas publiées.",
+    "empty": "Aucun référentiel n’est affiché.",
+    "show-list": "Afficher les {{count}} contrôles",
+    "legend": "Les contrôles non encore évalués sont comptés comme non mis en œuvre.",
+    "code": "Code",
+    "control": "Contrôle",
+    "status": "Statut",
+    "legend-title": "Légende des statuts",
+    "filter-all": "Tous",
+    "search": "Rechercher des contrôles",
+    "showing": "{{shown}} sur {{total}} affichés",
+    "no-match": "Aucun contrôle ne correspond."
+  },
+  "policies": {
+    "title": "Politiques publiques",
+    "empty": "Aucune politique publique n’est publiée.",
+    "search": "Rechercher des politiques",
+    "no-match": "Aucune politique ne correspond.",
+    "last-reviewed": "Dernière revue le {{date}}",
+    "next-review": "Prochaine revue le {{date}}"
+  },
+  "powered-by": "Propulsé par",
+  "back": "Retour au portail",
+  "back-to-settings": "Retour aux paramètres",
+  "locked": {
+    "description": "Le portail de conformité est disponible avec les offres Premium et Ultimate."
+  },
+  "settings": {
+    "description": "Publiez une page publique avec vos sous-traitants, l’état des contrôles et vos politiques publiques. Le contenu provient du RoPA, du TIA, du CSC et du Policy Lifecycle Management.",
+    "enable": "Activer le portail de conformité",
+    "read-only": "Seuls les propriétaires et les administrateurs peuvent modifier ces paramètres.",
+    "public-link": "Lien public",
+    "open": "Ouvrir",
+    "regenerate": "Régénérer le lien",
+    "disabled-note": "Pas encore publié : activez « Activer le portail de conformité » ci-dessus pour rendre ce lien actif. D’ici là, il renvoie « introuvable ».",
+    "preview": "Aperçu",
+    "content": "Contenu",
+    "show-subprocessors": "Sous-traitants et transferts",
+    "show-controls": "État des contrôles",
+    "show-policies": "Politiques publiques",
+    "frameworks": "Référentiels à afficher",
+    "frameworks-hint": "Seuls les référentiels activés dans le CSC peuvent être choisis. Sans sélection, la section est masquée.",
+    "contact": "E-mail de contact",
+    "contact-hint": "Affiché publiquement. Utilisez une adresse fonctionnelle comme security@example.com, pas une adresse personnelle.",
+    "intro": "Texte d’introduction",
+    "intro-hint": "Texte brut, 500 caractères maximum ({{count}}/500).",
+    "show-privacy": "Confidentialité et traitement des données",
+    "show-privacy-hint": "Désactivé par défaut. Publie les catégories de données, les personnes concernées et les durées de conservation issues du registre RoPA."
+  },
+  "exclusions": {
+    "title": "Masqué du portail",
+    "description": "Tout est publié automatiquement. Masquez ici des sous-traitants ou des politiques individuels.",
+    "none-subprocessors": "Aucun sous-traitant trouvé dans le RoPA.",
+    "none-policies": "Aucune politique publique publiée.",
+    "show": "Afficher",
+    "hide": "Masquer",
+    "incomplete": "Les enregistrements RoPA incomplets ne sont pas affichés publiquement (nom du destinataire manquant) :",
+    "record": "Enregistrement RoPA n° {{number}}",
+    "review-overdue": "Revue en retard : masquée du portail"
+  },
+  "enable-dialog": {
+    "title": "Publier votre portail de conformité ?",
+    "body": "Toute personne disposant du lien peut voir ce qui suit sans se connecter. Vous pouvez masquer des éléments, désactiver des sections ou le portail à tout moment.",
+    "subprocessors": "Sous-traitants : {{count}}",
+    "frameworks": "Référentiels avec état des contrôles : {{count}}",
+    "policies": "Politiques publiques : {{count}}",
+    "confirm": "Publier"
+  },
+  "regenerate-dialog": {
+    "title": "Régénérer le lien public ?",
+    "body": "Le lien actuel cesse de fonctionner immédiatement et ne peut pas être restauré. Partagez le nouveau lien avec les personnes concernées.",
+    "confirm": "Régénérer"
+  },
+  "toasts": {
+    "enabled": "Le portail de conformité est en ligne.",
+    "disabled": "Portail de conformité désactivé.",
+    "saved": "Paramètres enregistrés.",
+    "regenerated": "Un nouveau lien public a été généré."
+  },
+  "language": "Langue",
+  "stats": {
+    "frameworks": "Référentiels présentés",
+    "controls": "Contrôles"
+  },
+  "assurance": {
+    "CERTIFIED": "Certifié",
+    "AUDITED": "Audité par un tiers",
+    "SELF_ASSESSED": "Auto-évalué",
+    "IN_PROGRESS": "En cours",
+    "EXPIRED": "Expiré",
+    "issued-by": "Délivré par {{body}}",
+    "scope": "Périmètre : {{scope}}",
+    "valid-until": "Valable jusqu’au {{date}}",
+    "expired-on": "Expiré le {{date}}",
+    "note": "Auto-évalué signifie notre propre revue des contrôles, et non une certification externe. Le périmètre peut varier selon le produit ou le déploiement.",
+    "title": "Statut des référentiels",
+    "description": "Indiquez comment chaque référentiel a été évalué. Sans saisie, il apparaît comme auto-évalué. Une certification ou un audit dont la validité est dépassée apparaît comme expiré.",
+    "status": "Niveau d’assurance",
+    "valid-until-label": "Valable jusqu’au",
+    "body-label": "Organisme de certification / auditeur",
+    "scope-label": "Périmètre (facultatif)",
+    "saved": "Statut du référentiel enregistré.",
+    "reset": "Revenir à auto-évalué"
+  },
+  "privacy": {
+    "title": "Confidentialité et traitement des données",
+    "hint": "Synthèse issue de notre registre des activités de traitement. Elle liste des types de données, pas des enregistrements individuels.",
+    "categories": "Catégories de données personnelles",
+    "subjects": "Catégories de personnes concernées",
+    "retention": "Durées de conservation",
+    "special": "Catégories particulières de données personnelles",
+    "no-special": "Aucune enregistrée.",
+    "empty": "Aucune information publiée."
+  }
+}

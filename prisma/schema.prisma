@@ -114,6 +114,7 @@ model Team {
   taskRecurrences       TaskRecurrence[]
   documentation         Documentation[]
   documentationSettings DocumentationSettings?
+  compliancePortal      CompliancePortal?
 }
 
 model Subscription {
@@ -772,5 +773,87 @@ model DocumentationAuditEvent {
   createdAt       DateTime @default(now())
 
   @@index([teamId, documentationId])
+  @@index([teamId, createdAt])
+}
+
+// Compliance Portal (public posture page). Phase 2 tables (access requests,
+// NDAs, questionnaires) are intentionally not part of the MVP schema.
+enum PortalExclusionKind {
+  SUBPROCESSOR
+  POLICY
+}
+
+model CompliancePortal {
+  id                String                        @id @default(cuid())
+  teamId            String                        @unique
+  team              Team                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  enabled           Boolean                       @default(false)
+  portalSlug        String                        @unique
+  enabledAt         DateTime?                     @db.Timestamptz
+  enabledById       String?
+  showSubprocessors Boolean                       @default(true)
+  showControlStatus Boolean                       @default(true)
+  showPolicies      Boolean                       @default(true)
+  showPrivacy       Boolean                       @default(false)
+  contactEmail      String?
+  introText         String?                       @db.VarChar(500)
+  frameworkKeys     String[]
+  exclusions        CompliancePortalExclusion[]
+  frameworks        CompliancePortalFramework[]
+  slugHistory       CompliancePortalSlugHistory[]
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+}
+
+model CompliancePortalExclusion {
+  id          String              @id @default(cuid())
+  portalId    String
+  portal      CompliancePortal    @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  kind        PortalExclusionKind
+  sourceId    String
+  createdAt   DateTime            @default(now())
+  createdById String?
+
+  @@unique([portalId, kind, sourceId])
+}
+
+enum PortalAssuranceStatus {
+  CERTIFIED
+  AUDITED
+  SELF_ASSESSED
+  IN_PROGRESS
+}
+
+model CompliancePortalFramework {
+  id           String                @id @default(cuid())
+  portalId     String
+  portal       CompliancePortal      @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  frameworkKey String
+  status       PortalAssuranceStatus @default(SELF_ASSESSED)
+  body         String?               @db.VarChar(120)
+  scope        String?               @db.VarChar(300)
+  validUntil   DateTime?             @db.Timestamptz
+  updatedAt    DateTime              @updatedAt
+
+  @@unique([portalId, frameworkKey])
+}
+
+model CompliancePortalSlugHistory {
+  id        String           @id @default(cuid())
+  portalId  String
+  portal    CompliancePortal @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  slug      String           @unique
+  retiredAt DateTime         @default(now())
+}
+
+model CompliancePortalAuditEvent {
+  id        String   @id @default(cuid())
+  teamId    String
+  actorId   String?
+  actorName String?
+  action    String
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
   @@index([teamId, createdAt])
 }

@@ -1,0 +1,152 @@
+{
+  "title": "コンプライアンスポータル",
+  "tab": "コンプライアンスポータル",
+  "preview-banner": "プレビュー：訪問者に表示される内容です。チームのみに表示されます。",
+  "last-updated": "最終更新：{{date}}",
+  "contact": "セキュリティ・プライバシーに関するお問い合わせ：",
+  "sections": "セクション",
+  "nav": {
+    "subprocessors": "サブプロセッサー",
+    "controls": "コントロールの状況",
+    "policies": "ポリシー",
+    "privacy": "プライバシーとデータ処理"
+  },
+  "nothing-published": "このポータルにはまだ公開されている内容がありません。",
+  "subprocessors": {
+    "title": "サブプロセッサーとデータ移転",
+    "hint": "当社に代わって個人データを取り扱う処理者です。",
+    "empty": "掲載されているサブプロセッサーはありません。",
+    "third-country": "第三国への移転",
+    "tia-completed": "移転影響評価を実施済み",
+    "purpose": "データ処理の目的",
+    "measures": "セキュリティ対策の種類"
+  },
+  "safeguards": {
+    "ADEQUACY": "十分性認定",
+    "SCC": "標準契約条項",
+    "BCR": "拘束的企業準則",
+    "DEROGATION": "例外（第49条）",
+    "OTHER": "その他の保護措置"
+  },
+  "marks": {
+    "OK": "実施済み",
+    "NOT_OK": "未実施",
+    "NA": "該当なし"
+  },
+  "controls": {
+    "title": "フレームワーク別コントロール状況",
+    "hint": "実施状況の概要です。証跡の詳細は公開されません。",
+    "empty": "表示されているフレームワークはありません。",
+    "show-list": "{{count}} 件のコントロールをすべて表示",
+    "legend": "未評価の統制は未実施として扱われます。",
+    "code": "コード",
+    "control": "統制",
+    "status": "ステータス",
+    "legend-title": "ステータスの凡例",
+    "filter-all": "すべて",
+    "search": "統制を検索",
+    "showing": "{{total}} 件中 {{shown}} 件を表示",
+    "no-match": "一致する統制はありません。"
+  },
+  "policies": {
+    "title": "公開ポリシー",
+    "empty": "公開されているポリシーはありません。",
+    "search": "ポリシーを検索",
+    "no-match": "一致するポリシーはありません。",
+    "last-reviewed": "最終レビュー {{date}}",
+    "next-review": "次回レビュー {{date}}"
+  },
+  "powered-by": "Powered by",
+  "back": "ポータルに戻る",
+  "back-to-settings": "設定に戻る",
+  "locked": {
+    "description": "コンプライアンスポータルはPremiumおよびUltimateプランでご利用いただけます。"
+  },
+  "settings": {
+    "description": "サブプロセッサー、コントロール状況、公開ポリシーを掲載する公開ページを作成します。内容はRoPA、TIA、CSC、Policy Lifecycle Managementから取得されます。",
+    "enable": "コンプライアンスポータルを有効にする",
+    "read-only": "これらの設定を変更できるのはオーナーと管理者のみです。",
+    "public-link": "公開リンク",
+    "open": "開く",
+    "regenerate": "リンクを再生成",
+    "disabled-note": "未公開です。上の「コンプライアンスポータルを有効にする」をオンにするとこのリンクが有効になります。それまでは「見つかりません」と表示されます。",
+    "preview": "プレビュー",
+    "content": "コンテンツ",
+    "show-subprocessors": "サブプロセッサーと移転",
+    "show-controls": "コントロール状況",
+    "show-policies": "公開ポリシー",
+    "frameworks": "表示するフレームワーク",
+    "frameworks-hint": "CSCで有効にしたフレームワークのみ選択できます。未選択の場合、コントロール状況セクションは非表示になります。",
+    "contact": "連絡先メールアドレス",
+    "contact-hint": "公開されます。個人ではなく security@example.com のような組織用アドレスを使用してください。",
+    "intro": "紹介文",
+    "intro-hint": "プレーンテキスト、500文字まで（{{count}}/500）。",
+    "show-privacy": "プライバシーとデータ処理",
+    "show-privacy-hint": "初期設定ではオフです。RoPAから要約したデータの種類、データ主体、保存期間を公開します。"
+  },
+  "exclusions": {
+    "title": "ポータルで非表示",
+    "description": "すべて自動的に公開されます。個別のサブプロセッサーやポリシーをここで非表示にできます。",
+    "none-subprocessors": "RoPAにサブプロセッサーが見つかりません。",
+    "none-policies": "公開済みの公開ポリシーはありません。",
+    "show": "表示する",
+    "hide": "非表示にする",
+    "incomplete": "不完全なRoPAレコード（受領者名なし）は公開されません：",
+    "record": "RoPAレコード #{{number}}",
+    "review-overdue": "レビュー期限超過: ポータルでは非表示"
+  },
+  "enable-dialog": {
+    "title": "コンプライアンスポータルを公開しますか？",
+    "body": "リンクを知っている人は誰でも、ログインなしで以下を閲覧できます。項目の非表示、セクションの無効化、ポータルの無効化はいつでも可能です。",
+    "subprocessors": "サブプロセッサー：{{count}}",
+    "frameworks": "コントロール状況を表示するフレームワーク：{{count}}",
+    "policies": "公開ポリシー：{{count}}",
+    "confirm": "公開する"
+  },
+  "regenerate-dialog": {
+    "title": "公開リンクを再生成しますか？",
+    "body": "現在のリンクはただちに無効になり、元に戻せません。新しいリンクを必要な相手に共有してください。",
+    "confirm": "再生成する"
+  },
+  "toasts": {
+    "enabled": "コンプライアンスポータルを公開しました。",
+    "disabled": "コンプライアンスポータルを無効にしました。",
+    "saved": "設定を保存しました。",
+    "regenerated": "新しい公開リンクを生成しました。"
+  },
+  "language": "言語",
+  "stats": {
+    "frameworks": "報告対象フレームワーク",
+    "controls": "統制"
+  },
+  "assurance": {
+    "CERTIFIED": "認証取得",
+    "AUDITED": "第三者監査済み",
+    "SELF_ASSESSED": "自己評価",
+    "IN_PROGRESS": "対応中",
+    "EXPIRED": "期限切れ",
+    "issued-by": "発行元: {{body}}",
+    "scope": "適用範囲: {{scope}}",
+    "valid-until": "有効期限: {{date}}",
+    "expired-on": "{{date}} に期限切れ",
+    "note": "自己評価は当社自身による統制の確認であり、外部認証ではありません。適用範囲は製品や導入形態によって異なる場合があります。",
+    "title": "フレームワークの状況",
+    "description": "各フレームワークの評価方法を指定します。未設定のものは自己評価として表示されます。認証または監査の有効期限を過ぎたものは期限切れとして表示されます。",
+    "status": "保証レベル",
+    "valid-until-label": "有効期限",
+    "body-label": "認証機関 / 監査人",
+    "scope-label": "適用範囲（任意）",
+    "saved": "フレームワークの状況を保存しました。",
+    "reset": "自己評価に戻す"
+  },
+  "privacy": {
+    "title": "プライバシーとデータ処理",
+    "hint": "処理活動の記録から作成した概要です。個別の記録ではなくデータの種類を示します。",
+    "categories": "個人データの種類",
+    "subjects": "データ主体の種類",
+    "retention": "保存期間",
+    "special": "特別カテゴリの個人データ",
+    "no-special": "記録なし。",
+    "empty": "公開されている情報はありません。"
+  }
+}

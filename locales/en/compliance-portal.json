@@ -1,0 +1,152 @@
+{
+  "title": "Compliance Portal",
+  "tab": "Compliance Portal",
+  "preview-banner": "Preview: this is how visitors see your portal. It is visible only to your team.",
+  "last-updated": "Last updated {{date}}",
+  "contact": "Security and privacy enquiries:",
+  "sections": "Sections",
+  "nav": {
+    "subprocessors": "Sub-processors",
+    "controls": "Control status",
+    "policies": "Policies",
+    "privacy": "Privacy & data processing"
+  },
+  "nothing-published": "Nothing is published on this portal yet.",
+  "subprocessors": {
+    "title": "Sub-processors and data transfers",
+    "hint": "Processors that handle personal data on our behalf.",
+    "empty": "No sub-processors are listed.",
+    "third-country": "Third-country transfer",
+    "tia-completed": "Transfer impact assessment completed",
+    "purpose": "Purpose of the data processing",
+    "measures": "Type of security measures"
+  },
+  "safeguards": {
+    "ADEQUACY": "Adequacy decision",
+    "SCC": "Standard contractual clauses",
+    "BCR": "Binding corporate rules",
+    "DEROGATION": "Derogation (Art. 49)",
+    "OTHER": "Other safeguard"
+  },
+  "marks": {
+    "OK": "Implemented",
+    "NOT_OK": "Not performed",
+    "NA": "Not applicable"
+  },
+  "controls": {
+    "title": "Control status by framework",
+    "hint": "Summary of our implementation status. Details of evidence are not published.",
+    "empty": "No frameworks are shown.",
+    "show-list": "Show all {{count}} controls",
+    "legend": "Controls that have not been assessed yet count as not performed.",
+    "code": "Code",
+    "control": "Control",
+    "status": "Status",
+    "legend-title": "Status legend",
+    "filter-all": "All",
+    "search": "Search controls",
+    "showing": "Showing {{shown}} of {{total}}",
+    "no-match": "No controls match."
+  },
+  "policies": {
+    "title": "Public policies",
+    "empty": "No public policies are published.",
+    "search": "Search policies",
+    "no-match": "No policies match.",
+    "last-reviewed": "Last reviewed {{date}}",
+    "next-review": "Next review {{date}}"
+  },
+  "powered-by": "Powered by",
+  "back": "Back to the portal",
+  "back-to-settings": "Back to settings",
+  "locked": {
+    "description": "The Compliance Portal is available on the Premium and Ultimate plans."
+  },
+  "settings": {
+    "description": "Publish a public page with your sub-processors, control status and public policies. Content comes from RoPA, TIA, CSC and Policy Lifecycle Management.",
+    "enable": "Enable Compliance Portal",
+    "read-only": "Only owners and admins can change these settings.",
+    "public-link": "Public link",
+    "open": "Open",
+    "regenerate": "Regenerate link",
+    "disabled-note": "Not published yet: switch on \"Enable Compliance Portal\" above to make this link live. Until then it returns \"not found\".",
+    "preview": "Preview",
+    "content": "Content",
+    "show-subprocessors": "Sub-processors and transfers",
+    "show-controls": "Control status",
+    "show-policies": "Public policies",
+    "frameworks": "Frameworks to display",
+    "frameworks-hint": "Only frameworks activated in CSC can be chosen. Without a selection the control status section is hidden.",
+    "contact": "Contact email",
+    "contact-hint": "Shown publicly. Use a business address such as security@example.com, not a personal one.",
+    "intro": "Introductory text",
+    "intro-hint": "Plain text, up to 500 characters ({{count}}/500).",
+    "show-privacy": "Privacy and data processing",
+    "show-privacy-hint": "Off by default. Publishes data categories, data subjects and retention periods summarised from RoPA."
+  },
+  "exclusions": {
+    "title": "Hidden from the portal",
+    "description": "Everything is published automatically. Hide individual sub-processors or policies here.",
+    "none-subprocessors": "No sub-processors found in RoPA.",
+    "none-policies": "No published public policies.",
+    "show": "Show",
+    "hide": "Hide",
+    "incomplete": "Incomplete RoPA records are not shown publicly (no recipient name):",
+    "record": "RoPA record #{{number}}",
+    "review-overdue": "Review overdue: hidden from the portal"
+  },
+  "enable-dialog": {
+    "title": "Publish your Compliance Portal?",
+    "body": "Anyone with the link can see the following, without signing in. You can hide items, switch sections off or disable the portal at any time.",
+    "subprocessors": "Sub-processors: {{count}}",
+    "frameworks": "Frameworks with control status: {{count}}",
+    "policies": "Public policies: {{count}}",
+    "confirm": "Publish"
+  },
+  "regenerate-dialog": {
+    "title": "Regenerate the public link?",
+    "body": "The current link stops working immediately and cannot be restored. Share the new link with anyone who needs it.",
+    "confirm": "Regenerate"
+  },
+  "toasts": {
+    "enabled": "Compliance Portal is live.",
+    "disabled": "Compliance Portal disabled.",
+    "saved": "Settings saved.",
+    "regenerated": "A new public link was generated."
+  },
+  "language": "Language",
+  "stats": {
+    "frameworks": "Frameworks reported",
+    "controls": "Controls"
+  },
+  "assurance": {
+    "CERTIFIED": "Certified",
+    "AUDITED": "Independently audited",
+    "SELF_ASSESSED": "Self-assessed",
+    "IN_PROGRESS": "In progress",
+    "EXPIRED": "Expired",
+    "issued-by": "Issued by {{body}}",
+    "scope": "Scope: {{scope}}",
+    "valid-until": "Valid until {{date}}",
+    "expired-on": "Expired on {{date}}",
+    "note": "Self-assessed means our own review of the controls, not an external certification. Scope can differ by product or deployment.",
+    "title": "Framework status",
+    "description": "State how each framework was assessed. Frameworks without an entry are shown as self-assessed. Certified or audited entries that pass their validity date are shown as expired.",
+    "status": "Assurance level",
+    "valid-until-label": "Valid until",
+    "body-label": "Certification body / auditor",
+    "scope-label": "Scope (optional)",
+    "saved": "Framework status saved.",
+    "reset": "Reset to self-assessed"
+  },
+  "privacy": {
+    "title": "Privacy and data processing",
+    "hint": "Summary from our records of processing activities. It lists types of data, not individual records.",
+    "categories": "Categories of personal data",
+    "subjects": "Categories of data subjects",
+    "retention": "Retention periods",
+    "special": "Special categories of personal data",
+    "no-special": "None recorded.",
+    "empty": "No information published."
+  }
+}

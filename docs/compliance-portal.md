@@ -1,0 +1,58 @@
+# Compliance Portal (MVP)
+
+Public, customer-facing posture page at `/compliance/{portalSlug}`. Plan feature
+`compliancePortal` (Premium and Ultimate, `lib/subscriptions.ts`). Spec: Compliance
+Portal Technical Specification v0.1.
+
+## How it works
+
+`models/compliance-portal.ts` `buildPortalView` is the only projection layer. The public
+routes render the `PortalView` DTO and never query module tables directly.
+
+| Section | Source | Rule |
+|---|---|---|
+| Sub-processors | `Task.properties.rpa_procedure` (+ `tia_procedure` on the same Task) | recipient type `processors` only; name = `recipient` if `datatransfer`, else `recipientdetails`; country only for transfers; unnamed records are hidden and listed to admins as incomplete; TIA exposed as a boolean |
+| Control status | `Team.properties.csc_statuses_<iso>` | only frameworks selected in the portal **and** activated in CSC; `unknown`/`not-performed` ✗, `not-applicable` N/A, others ✓ (exhaustive switch in `lib/compliance-portal/status.ts`); control reference, title and section are shown for every framework |
+| Framework assurance | `CompliancePortalFramework` (admin-set) | per selected framework: Certified, Independently audited, Self-assessed or In progress, optional body, scope and validity. No entry means **Self-assessed**. Certified or audited entries past `validUntil` are shown as **Expired** (`lib/compliance-portal/assurance.ts`) |
+| Privacy and data processing | `rpa_procedure` step 2 (all RoPA records) | **opt-in** (`showPrivacy`, default off). Deduplicated categories of personal data, data subjects, special categories and retention periods only; no purpose, controller, DPO or record is carried over (`lib/compliance-portal/privacy.ts`) |
+| Policies | PLM `Documentation` | type POLICY, status PUBLISHED, classification PUBLIC, with a published revision; rendered HTML only. Policies whose scheduled `reviewDate` is overdue are hidden (admins see a note); last review comes from the latest `DocumentationReview` |
+
+The DTO is validated with a `.strict()` Zod schema (`lib/compliance-portal/dto.ts`), so a
+non-allowlisted key fails instead of leaking.
+
+## Behaviour
+
+- Slug: 12 chars crypto-random base32, unrelated to `Team.slug`. Regeneration moves the old
+  slug to `CompliancePortalSlugHistory`; the old URL is a 404 and is never reissued.
+- Unknown slug, retired slug, disabled portal and non-entitled plan return the identical 404.
+  Entitlement and `enabled` are checked on every request, so a downgrade unpublishes at once.
+- Cache: in-memory per `slug:locale`, 300 s TTL. Purged on settings changes, toggle, slug
+  regeneration, task/RoPA/TIA/CSC property writes (`models/properties.ts`, `models/task.ts`)
+  and any PLM document change (`recordDocAudit`).
+- Headers: `noindex, nofollow`, `no-referrer`, `nosniff`, `no-store` (`next.config.js`);
+  no Matomo on `/compliance/*`. Per-IP rate limit on public routes.
+- Audit events (`CompliancePortalAuditEvent`): enabled, disabled, slug_regenerated,
+  settings_updated, exclusion_added, exclusion_removed.
+- Exclusions: a sub-processor is hidden by its normalized name key (or a RoPA Task id); a
+  policy by its PLM id.
+
+## Routes
+
+Public: `GET /compliance/{slug}`, `GET /compliance/{slug}/policies/{policyId}`,
+`GET /api/compliance/{slug}` (`?lang=`). Admin (`/api/teams/{teamSlug}/compliance-portal`):
+`GET`/`PUT` settings, `POST toggle`, `POST regenerate-slug`, `GET preview`,
+`POST`/`DELETE exclusions`. Read for all roles, change for Owner/Admin
+(`compliance_portal` resource in `lib/permissions.ts`). Settings UI:
+Settings → Compliance Portal.
+
+## Tests
+
+`__tests__/lib/compliance-portal/*` (slug, status mapping, projectors, allowlist, locales),
+`__tests__/pages/api/compliance/portal.spec.ts`, and the database suite
+`__tests__/integration/compliance-portal.integration.test.ts` (`npm run test:integration`).
+
+## Not in the MVP
+
+Phase 2 (access requests, magic links, NDAs, questionnaires, watermarked downloads), custom
+domains, subscriber notifications, visitor analytics, feature-flag rollout, and a
+cross-instance cache (the cache is per process; the TTL bounds staleness across replicas).

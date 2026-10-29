@@ -18,6 +18,9 @@ const unAuthenticatedRoutes = [
   '/d/**',
   '/api/public/**',
   '/policies/**',
+  // Compliance Portal: public, plan and enabled state are checked per request
+  '/compliance/**',
+  '/api/compliance/**',
 ];
 
 const ulimitedPlanRoutes = [

@@ -37,7 +37,8 @@ export type Resource =
   | 'pia'
   | 'csc'
   | 'rm'
-  | 'documentation';
+  | 'documentation'
+  | 'compliance_portal';
 
 export type RolePermissions = {
   [role in RoleType]: Permission[];
@@ -69,6 +70,10 @@ export const availableRoles = [
 
 export const permissions: RolePermissions = {
   OWNER: [
+    {
+      resource: 'compliance_portal',
+      actions: '*',
+    },
     {
       resource: 'documentation',
       actions: '*',
@@ -176,6 +181,10 @@ export const permissions: RolePermissions = {
   ],
   ADMIN: [
     {
+      resource: 'compliance_portal',
+      actions: '*',
+    },
+    {
       resource: 'documentation',
       actions: '*',
     },
@@ -282,6 +291,10 @@ export const permissions: RolePermissions = {
   ],
   MEMBER: [
     {
+      resource: 'compliance_portal',
+      actions: ['read'],
+    },
+    {
       resource: 'documentation',
       actions: ['read'],
     },
@@ -315,6 +328,10 @@ export const permissions: RolePermissions = {
     },
   ],
   AUDITOR: [
+    {
+      resource: 'compliance_portal',
+      actions: ['read'],
+    },
     {
       resource: 'documentation',
       actions: ['read', 'view_acknowledgements'],

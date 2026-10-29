@@ -5,6 +5,7 @@ import type { AuditLog } from 'types';
 import { DEFAULT_TASK_PRIORITY, type TaskPriority } from '@/lib/tasks';
 import { appendTaskAuditLogs } from '@/lib/properties';
 import { updateTaskPropertiesById } from 'models/properties';
+import { purgeTeam } from '@/lib/compliance-portal/cache';
 
 export type TaskReorderInput = {
   taskNumber: number;
@@ -114,8 +115,14 @@ export const createTaskInTransaction = async (
   });
 };
 
-export const createTask = async (param: CreateTaskInput) =>
-  await prisma.$transaction(async (tx) => createTaskInTransaction(tx, param));
+export const createTask = async (param: CreateTaskInput) => {
+  const task = await prisma.$transaction(async (tx) =>
+    createTaskInTransaction(tx, param)
+  );
+  // RoPA records are tasks: they feed the public Compliance Portal
+  if (task?.teamId) purgeTeam(task.teamId);
+  return task;
+};
 
 export const updateTask = async (
   taskNumber: number,
@@ -160,12 +167,14 @@ export const updateTask = async (
       dataToUpdate.kanbanOrder = (lastTaskInStatus?.kanbanOrder ?? -1) + 1;
     }
 
-    return await tx.task.update({
+    const updated = await tx.task.update({
       where: {
         id: taskToEdit.id,
       },
       data: dataToUpdate,
     });
+    purgeTeam(updated.teamId);
+    return updated;
   });
 };
 
@@ -185,6 +194,7 @@ export const deleteTask = async (taskNumber: number, slug: string) => {
         id: taskToDelete.id,
       },
     });
+    purgeTeam(deletedTask.teamId);
     return deletedTask;
   } else {
     return null;

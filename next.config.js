@@ -95,6 +95,26 @@ const nextConfig = {
         ],
       },
       {
+        // Compliance Portal: always noindex, no referrer, re-validated per request
+        // (the kill switch and slug regeneration must take effect immediately)
+        source: '/compliance/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+      {
+        source: '/api/compliance/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+      {
         source: '/api/public/documentation/:path*',
         headers: [
           { key: 'Referrer-Policy', value: 'no-referrer' },

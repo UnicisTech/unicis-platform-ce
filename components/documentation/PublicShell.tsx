@@ -9,11 +9,13 @@ const PublicShell = ({
   lang,
   title,
   noindex,
+  wide,
   children,
 }: {
   lang: string;
   title: string;
   noindex?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }) => {
   useEffect(() => {
@@ -27,7 +29,9 @@ const PublicShell = ({
         {noindex && <meta name="referrer" content="no-referrer" />}
       </Head>
       <main className="min-h-screen bg-slate-50 dark:bg-slate-900 px-4 sm:px-6 py-8">
-        <div className="mx-auto w-full max-w-3xl">{children}</div>
+        <div className={`mx-auto w-full ${wide ? 'max-w-4xl' : 'max-w-3xl'}`}>
+          {children}
+        </div>
       </main>
     </>
   );

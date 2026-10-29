@@ -42,6 +42,7 @@ export const subscriptions: SubscriptionPermissions = {
       dsync: true,
       apiKey: true,
       webhook: true,
+      compliancePortal: true,
     },
     avaliableISO: [
       'mvsp',
@@ -68,6 +69,7 @@ export const subscriptions: SubscriptionPermissions = {
       apiKey: true,
       webhook: true,
       auditLog: true,
+      compliancePortal: true,
     },
     avaliableISO: [
       'mvsp',

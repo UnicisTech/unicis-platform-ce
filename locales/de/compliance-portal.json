@@ -1,0 +1,152 @@
+{
+  "title": "Compliance-Portal",
+  "tab": "Compliance-Portal",
+  "preview-banner": "Vorschau: So sehen Besucher Ihr Portal. Sie ist nur für Ihr Team sichtbar.",
+  "last-updated": "Zuletzt aktualisiert: {{date}}",
+  "contact": "Anfragen zu Sicherheit und Datenschutz:",
+  "sections": "Abschnitte",
+  "nav": {
+    "subprocessors": "Unterauftragsverarbeiter",
+    "controls": "Kontrollstatus",
+    "policies": "Richtlinien",
+    "privacy": "Datenschutz & Datenverarbeitung"
+  },
+  "nothing-published": "Auf diesem Portal ist noch nichts veröffentlicht.",
+  "subprocessors": {
+    "title": "Unterauftragsverarbeiter und Datenübermittlungen",
+    "hint": "Auftragsverarbeiter, die in unserem Auftrag personenbezogene Daten verarbeiten.",
+    "empty": "Es sind keine Unterauftragsverarbeiter aufgeführt.",
+    "third-country": "Übermittlung in ein Drittland",
+    "tia-completed": "Transfer-Folgenabschätzung abgeschlossen",
+    "purpose": "Zweck der Datenverarbeitung",
+    "measures": "Art der Sicherheitsmaßnahmen"
+  },
+  "safeguards": {
+    "ADEQUACY": "Angemessenheitsbeschluss",
+    "SCC": "Standardvertragsklauseln",
+    "BCR": "Verbindliche interne Datenschutzvorschriften",
+    "DEROGATION": "Ausnahme (Art. 49)",
+    "OTHER": "Sonstige Garantie"
+  },
+  "marks": {
+    "OK": "Umgesetzt",
+    "NOT_OK": "Nicht umgesetzt",
+    "NA": "Nicht zutreffend"
+  },
+  "controls": {
+    "title": "Kontrollstatus je Rahmenwerk",
+    "hint": "Zusammenfassung unseres Umsetzungsstands. Nachweise werden nicht veröffentlicht.",
+    "empty": "Es werden keine Rahmenwerke angezeigt.",
+    "show-list": "Alle {{count}} Kontrollen anzeigen",
+    "legend": "Noch nicht bewertete Kontrollen gelten als nicht umgesetzt.",
+    "code": "Code",
+    "control": "Kontrolle",
+    "status": "Status",
+    "legend-title": "Legende",
+    "filter-all": "Alle",
+    "search": "Kontrollen durchsuchen",
+    "showing": "{{shown}} von {{total}} angezeigt",
+    "no-match": "Keine passenden Kontrollen."
+  },
+  "policies": {
+    "title": "Öffentliche Richtlinien",
+    "empty": "Es sind keine öffentlichen Richtlinien veröffentlicht.",
+    "search": "Richtlinien durchsuchen",
+    "no-match": "Keine passenden Richtlinien.",
+    "last-reviewed": "Zuletzt geprüft am {{date}}",
+    "next-review": "Nächste Prüfung {{date}}"
+  },
+  "powered-by": "Powered by",
+  "back": "Zurück zum Portal",
+  "back-to-settings": "Zurück zu den Einstellungen",
+  "locked": {
+    "description": "Das Compliance-Portal ist in den Tarifen Premium und Ultimate verfügbar."
+  },
+  "settings": {
+    "description": "Veröffentlichen Sie eine öffentliche Seite mit Unterauftragsverarbeitern, Kontrollstatus und öffentlichen Richtlinien. Die Inhalte stammen aus RoPA, TIA, CSC und dem Policy Lifecycle Management.",
+    "enable": "Compliance-Portal aktivieren",
+    "read-only": "Nur Eigentümer und Administratoren können diese Einstellungen ändern.",
+    "public-link": "Öffentlicher Link",
+    "open": "Öffnen",
+    "regenerate": "Link neu erzeugen",
+    "disabled-note": "Noch nicht veröffentlicht: Aktivieren Sie oben „Compliance-Portal aktivieren“, damit der Link erreichbar ist. Bis dahin liefert er „nicht gefunden“.",
+    "preview": "Vorschau",
+    "content": "Inhalt",
+    "show-subprocessors": "Unterauftragsverarbeiter und Übermittlungen",
+    "show-controls": "Kontrollstatus",
+    "show-policies": "Öffentliche Richtlinien",
+    "frameworks": "Anzuzeigende Rahmenwerke",
+    "frameworks-hint": "Es können nur in CSC aktivierte Rahmenwerke gewählt werden. Ohne Auswahl wird der Abschnitt Kontrollstatus ausgeblendet.",
+    "contact": "Kontakt-E-Mail",
+    "contact-hint": "Wird öffentlich angezeigt. Verwenden Sie eine Funktionsadresse wie security@example.com, keine persönliche.",
+    "intro": "Einleitungstext",
+    "intro-hint": "Reiner Text, bis zu 500 Zeichen ({{count}}/500).",
+    "show-privacy": "Datenschutz und Datenverarbeitung",
+    "show-privacy-hint": "Standardmäßig aus. Veröffentlicht Datenkategorien, betroffene Personen und Aufbewahrungsfristen, zusammengefasst aus dem Verarbeitungsverzeichnis."
+  },
+  "exclusions": {
+    "title": "Auf dem Portal ausgeblendet",
+    "description": "Alles wird automatisch veröffentlicht. Blenden Sie hier einzelne Unterauftragsverarbeiter oder Richtlinien aus.",
+    "none-subprocessors": "Keine Unterauftragsverarbeiter im RoPA gefunden.",
+    "none-policies": "Keine veröffentlichten öffentlichen Richtlinien.",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "incomplete": "Unvollständige RoPA-Einträge werden nicht öffentlich angezeigt (kein Empfängername):",
+    "record": "RoPA-Eintrag #{{number}}",
+    "review-overdue": "Prüfung überfällig: im Portal ausgeblendet"
+  },
+  "enable-dialog": {
+    "title": "Compliance-Portal veröffentlichen?",
+    "body": "Jeder mit dem Link kann Folgendes ohne Anmeldung sehen. Sie können Einträge ausblenden, Abschnitte abschalten oder das Portal jederzeit deaktivieren.",
+    "subprocessors": "Unterauftragsverarbeiter: {{count}}",
+    "frameworks": "Rahmenwerke mit Kontrollstatus: {{count}}",
+    "policies": "Öffentliche Richtlinien: {{count}}",
+    "confirm": "Veröffentlichen"
+  },
+  "regenerate-dialog": {
+    "title": "Öffentlichen Link neu erzeugen?",
+    "body": "Der aktuelle Link funktioniert sofort nicht mehr und lässt sich nicht wiederherstellen. Geben Sie den neuen Link an alle weiter, die ihn brauchen.",
+    "confirm": "Neu erzeugen"
+  },
+  "toasts": {
+    "enabled": "Das Compliance-Portal ist online.",
+    "disabled": "Compliance-Portal deaktiviert.",
+    "saved": "Einstellungen gespeichert.",
+    "regenerated": "Ein neuer öffentlicher Link wurde erzeugt."
+  },
+  "language": "Sprache",
+  "stats": {
+    "frameworks": "Berichtete Frameworks",
+    "controls": "Kontrollen"
+  },
+  "assurance": {
+    "CERTIFIED": "Zertifiziert",
+    "AUDITED": "Extern geprüft",
+    "SELF_ASSESSED": "Selbstbewertet",
+    "IN_PROGRESS": "In Arbeit",
+    "EXPIRED": "Abgelaufen",
+    "issued-by": "Ausgestellt von {{body}}",
+    "scope": "Geltungsbereich: {{scope}}",
+    "valid-until": "Gültig bis {{date}}",
+    "expired-on": "Abgelaufen am {{date}}",
+    "note": "Selbstbewertet bedeutet eine eigene Prüfung der Kontrollen, keine externe Zertifizierung. Der Geltungsbereich kann je nach Produkt oder Bereitstellung abweichen.",
+    "title": "Status der Frameworks",
+    "description": "Geben Sie an, wie jedes Framework bewertet wurde. Frameworks ohne Eintrag gelten als selbstbewertet. Zertifizierte oder geprüfte Einträge nach Ablauf der Gültigkeit werden als abgelaufen angezeigt.",
+    "status": "Sicherheitsniveau",
+    "valid-until-label": "Gültig bis",
+    "body-label": "Zertifizierungsstelle / Prüfer",
+    "scope-label": "Geltungsbereich (optional)",
+    "saved": "Framework-Status gespeichert.",
+    "reset": "Auf selbstbewertet zurücksetzen"
+  },
+  "privacy": {
+    "title": "Datenschutz und Datenverarbeitung",
+    "hint": "Zusammenfassung aus unserem Verzeichnis von Verarbeitungstätigkeiten. Es werden Datenarten genannt, keine einzelnen Einträge.",
+    "categories": "Kategorien personenbezogener Daten",
+    "subjects": "Kategorien betroffener Personen",
+    "retention": "Aufbewahrungsfristen",
+    "special": "Besondere Kategorien personenbezogener Daten",
+    "no-special": "Keine erfasst.",
+    "empty": "Keine Informationen veröffentlicht."
+  }
+}

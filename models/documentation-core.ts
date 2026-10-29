@@ -9,6 +9,7 @@ import type { NotificationType } from '@/generated/enums';
 import { translateDoc } from '@/lib/documentation/messages';
 import { appendTaskAuditLogs } from '@/lib/properties';
 import { updateTaskPropertiesById } from 'models/properties';
+import { purgeTeamSoon } from '@/lib/compliance-portal/cache';
 
 export class DocumentationError extends Error {
   constructor(
@@ -77,8 +78,10 @@ export const recordDocAudit = async (
     metadata?: Record<string, unknown>;
   },
   tx: Prisma.TransactionClient | typeof prisma = prisma
-) =>
-  tx.documentationAuditEvent.create({
+) => {
+  // Any document change may alter the public Compliance Portal policy list
+  purgeTeamSoon(ctx.teamId);
+  return tx.documentationAuditEvent.create({
     data: {
       teamId: ctx.teamId,
       documentationId: entry.documentationId ?? null,
@@ -92,6 +95,7 @@ export const recordDocAudit = async (
       } as Prisma.InputJsonValue,
     },
   });
+};
 
 export const listDocAudit = (teamId: string, documentationId: string) =>
   prisma.documentationAuditEvent.findMany({
