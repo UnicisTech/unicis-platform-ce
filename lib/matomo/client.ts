@@ -35,6 +35,14 @@ export function setCustomDimension(index: number, value: string) {
   push(['setCustomDimension', index, value]);
 }
 
+// Links visits to a stable internal user id so Matomo reports real users
+// (nb_users) and cross-device journeys. Pass the opaque DB id only — never an
+// email address or name.
+export function setUserId(userId: string) {
+  if (typeof window === 'undefined') return;
+  push(['setUserId', userId]);
+}
+
 // In-app search (e.g. the ⌘K command palette) is client-side only and never
 // hits a URL with a query param, so Matomo's automatic Site Search detection
 // can't see it — track it explicitly instead.

@@ -5,14 +5,14 @@ import { useSession } from 'next-auth/react';
 import Header from './Header';
 import Drawer from './Drawer';
 import useTeam from 'hooks/useTeam';
-import { setCustomDimension } from '@/lib/matomo/client';
+import { setCustomDimension, setUserId } from '@/lib/matomo/client';
 import { getTeamCscIso } from '@/lib/properties';
 
 import AiChat from './AiChat';
 
 export default function AppShell({ children }) {
   const { t } = useTranslation('common');
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const { team } = useTeam();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -20,6 +20,14 @@ export default function AppShell({ children }) {
   // Custom Dimensions 1 (Subscription Tier) and 2 (Frameworks Enabled) must
   // be created in Matomo Admin > Manage Custom Dimensions before this does
   // anything — Matomo silently ignores unset dimension slots.
+  // Custom Dimension 3 (Logged-in State) and the Matomo User ID.
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    setCustomDimension(3, 'logged-in');
+    if (userId) setUserId(userId);
+  }, [status, userId]);
+
   useEffect(() => {
     if (!team) return;
     if (team.subscription?.plan) {

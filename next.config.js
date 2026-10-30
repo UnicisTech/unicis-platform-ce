@@ -13,6 +13,18 @@ const redirects = [
   },
 ];
 
+// matomo.js is loaded from the Matomo instance, so its origin must be allowed
+// in script-src or the CSP silently blocks all tracking.
+const matomoOrigin = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_MATOMO_URL
+      ? new URL(process.env.NEXT_PUBLIC_MATOMO_URL).origin
+      : '';
+  } catch {
+    return '';
+  }
+})();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -70,7 +82,7 @@ const nextConfig = {
               "default-src 'self'",
               // Next.js hydration and reCAPTCHA require inline scripts;
               // dev mode also requires unsafe-eval for HMR
-              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com`,
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com${matomoOrigin ? ` ${matomoOrigin}` : ''}`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               // Matomo (self-hosted), GlitchTip (EU-hosted), AI endpoint (OVH EU), push endpoints
