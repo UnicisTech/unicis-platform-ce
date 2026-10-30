@@ -9,6 +9,7 @@ import {
   actorFromTeamMember,
   type DocContext,
 } from 'models/documentation-core';
+import { captureModuleError, type TrackedModule } from '@/lib/error-tracking';
 import { hasPolicyHub } from '@/lib/subscriptions';
 import { validateApiRequestBody } from '@/lib/api-validation';
 
@@ -76,7 +77,11 @@ export const documentationRoute =
     }
   };
 
-export const sendDocError = (res: NextApiResponse, error: unknown) => {
+export const sendDocError = (
+  res: NextApiResponse,
+  error: unknown,
+  module: TrackedModule = 'policy-hub'
+) => {
   if (res.headersSent) return;
   if (error instanceof DocumentationError) {
     return res.status(error.status).json({
@@ -108,6 +113,7 @@ export const sendDocError = (res: NextApiResponse, error: unknown) => {
       .json({ data: null, error: { message } });
   }
   console.error(error);
+  captureModuleError(module, error);
   return res
     .status(500)
     .json({ data: null, error: { message: 'Internal server error' } });

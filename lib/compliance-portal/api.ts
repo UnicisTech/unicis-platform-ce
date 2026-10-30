@@ -48,7 +48,7 @@ export const portalRoute =
         },
       });
     } catch (error) {
-      return sendDocError(res, error);
+      return sendDocError(res, error, 'compliance-portal');
     }
   };
 

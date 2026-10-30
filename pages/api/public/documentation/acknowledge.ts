@@ -1,3 +1,4 @@
+import { captureModuleError } from '@/lib/error-tracking';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { clientIp } from '@/lib/documentation/request';
 import {
@@ -45,6 +46,7 @@ export default async function handler(
         .json({ data: null, error: { message: 'Sharing unavailable' } });
     }
     console.error(error);
+    captureModuleError('policy-hub', error);
     return res.status(202).json({ data: { accepted: true }, error: null });
   }
 }

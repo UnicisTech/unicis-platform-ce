@@ -3,6 +3,9 @@
  * reaches error tracking (GlitchTip) or any other third party (spec 7.5).
  */
 const TOKEN_PATHS: [RegExp, string][] = [
+  // Public Compliance Portal links are unguessable; keep them out of reports
+  [/\/compliance\/[a-z2-7]{12}(?![a-z0-9])/g, '/compliance/[slug]'],
+  [/\/api\/compliance\/[a-z2-7]{12}(?![a-z0-9])/g, '/api/compliance/[slug]'],
   [/\/d\/confirm\/[A-Za-z0-9_-]+/g, '/d/confirm/[token]'],
   [/\/d\/(?!confirm\/)[A-Za-z0-9_-]+/g, '/d/[token]'],
   [
@@ -41,4 +44,21 @@ export const scrubSentryEvent = <
     if (c.data?.to) c.data.to = scrubTokenUrl(c.data.to);
   });
   return event;
+};
+
+/** Sentry `beforeSendLog` helper: logs must not carry token or portal URLs. */
+export const scrubSentryLog = <
+  L extends { message?: unknown; attributes?: Record<string, unknown> },
+>(
+  log: L
+): L => {
+  if (typeof log.message === 'string') log.message = scrubTokenUrl(log.message);
+  if (log.attributes) {
+    for (const [key, value] of Object.entries(log.attributes)) {
+      if (typeof value === 'string') {
+        log.attributes[key] = scrubTokenUrl(value);
+      }
+    }
+  }
+  return log;
 };

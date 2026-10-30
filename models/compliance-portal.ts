@@ -1,3 +1,4 @@
+import { withErrorTracking } from '@/lib/error-tracking';
 import type { Prisma } from '@/generated/client';
 import { prisma } from '@/lib/prisma';
 import { getCurrentPlan, subscriptions } from '@/lib/subscriptions';
@@ -515,7 +516,7 @@ export const previewPortalView = async (teamId: string, locale = 'en') => {
  * Public resolution. Unknown slug, retired slug, disabled portal and a plan
  * that is not entitled all return null, so the route answers identically.
  */
-export const resolvePublicPortal = async (slug: string, locale = 'en') => {
+const resolvePublicPortalUntracked = async (slug: string, locale = 'en') => {
   if (!isPortalSlug(slug)) return null;
   const portal = await prisma.compliancePortal.findUnique({
     where: { portalSlug: slug },
@@ -538,8 +539,16 @@ export const resolvePublicPortal = async (slug: string, locale = 'en') => {
   return built;
 };
 
+export const resolvePublicPortal = withErrorTracking(
+  'compliance-portal',
+  resolvePublicPortalUntracked
+);
+
 /** Public policy page: same gates as the portal plus the policy must be listed on it. */
-export const getPublicPortalPolicy = async (slug: string, policyId: string) => {
+const getPublicPortalPolicyUntracked = async (
+  slug: string,
+  policyId: string
+) => {
   const resolved = await resolvePublicPortal(slug);
   if (!resolved || !resolved.view.policies?.some((p) => p.id === policyId)) {
     return null;
@@ -574,6 +583,11 @@ export const getPublicPortalPolicy = async (slug: string, policyId: string) => {
     publishedAt: revision.publishedAt?.toISOString() ?? null,
   };
 };
+
+export const getPublicPortalPolicy = withErrorTracking(
+  'compliance-portal',
+  getPublicPortalPolicyUntracked
+);
 
 export const listPortalAudit = (teamId: string) =>
   prisma.compliancePortalAuditEvent.findMany({

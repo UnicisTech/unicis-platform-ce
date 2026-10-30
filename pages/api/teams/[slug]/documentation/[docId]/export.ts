@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import { documentationRoute, queryString } from '@/lib/documentation/api';
 import { exportQuerySchema } from '@/lib/validation/documentation';
 import { exportRevision } from '@/lib/documentation/export';
@@ -38,6 +40,7 @@ export default documentationRoute({
       revisionId,
       metadata: { format: query.format },
     });
+    trackServerEvent(MatomoEvent.PolicyDocExported, query.format);
     res.setHeader('Content-Type', file.contentType);
     res.setHeader(
       'Content-Disposition',

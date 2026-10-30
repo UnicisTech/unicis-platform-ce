@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   body,
@@ -21,11 +23,13 @@ export default documentationRoute(
     POST: async (req, res, ctx) => {
       const input = body(shareLinkSchema, req, res);
       if (!input) return;
-      return ok(
-        res,
-        await createShareLink(ctx, queryString(req.query.docId)!, input),
-        201
+      const link = await createShareLink(
+        ctx,
+        queryString(req.query.docId)!,
+        input
       );
+      trackServerEvent(MatomoEvent.PolicyShareLinkCreated);
+      return ok(res, link, 201);
     },
     DELETE: async (req, res, ctx) => {
       const input = body(revokeShareLinkSchema, req, res);

@@ -591,6 +591,44 @@ Before submitting any new component or page, verify:
 
 ---
 
+## Analytics & Monitoring (Matomo and GlitchTip) — MANDATORY for every new feature
+
+Every new module or feature must decide, before it is merged, what it measures (Matomo) and how its failures are seen (GlitchTip). Treat both like accessibility and translations: part of "done", not a follow-up.
+
+### New-feature checklist
+
+- [ ] **Matomo:** the milestones of the feature have events in `lib/matomo/events.ts` and are fired (see rules below). Page views of authenticated pages are tracked automatically by URL and need no code.
+- [ ] **GlitchTip:** unexpected errors reach GlitchTip with a `module` tag (see below). New API wrappers and public routes do not swallow errors with only `console.error`.
+- [ ] **Privacy:** public or token pages that carry secrets in the URL are not tracked by Matomo and their URLs are scrubbed before reaching GlitchTip (`lib/documentation/scrub.ts`).
+- [ ] **Tests:** the taxonomy test (`__tests__/lib/matomo-events.spec.ts`) and the error-tracking test (`__tests__/lib/error-tracking.spec.ts`) still pass; add cases for new categories, modules or scrub rules.
+- [ ] **Docs:** the module doc under `docs/` lists its events and its error-tracking tag (see `docs/policy-hub.md` and `docs/compliance-portal.md`).
+
+### Matomo (analytics)
+
+Files: `lib/matomo/events.ts` (taxonomy), `lib/matomo/server.ts` (`trackServerEvent`, for API routes), `lib/matomo/client.ts` (`trackEvent`, for browser code).
+
+- **One Action per milestone, unique across the whole taxonomy.** Matomo Goals can match only one dimension, so every Action must be usable as "Action equals X". Category is for grouping only.
+- **Add a Category per module** (`MatomoCategory`), then its events under a comment naming the module. Current modules include `Policy-Hub` and `Compliance-Portal`.
+- **Name and value are enums, counts or buckets only.** Never titles, organisation names, comments, emails or any user-entered text.
+- **Prefer server-side events** in the API route, right after the operation succeeded, so one event equals one real change. Call `trackServerEvent(...)` after the write, never before and never awaited.
+- **Never let tracking fail a request.** Both helpers are fire-and-forget and swallow their own errors.
+- **Do not track** anonymous third-party visitors (public Compliance Portal `/compliance/*`) or token pages (`/d/*`, `/api/public/documentation/*`). Matomo is for authenticated product usage.
+- **What to track:** create, submit, approve, publish, export, share, enable/disable, configuration saved. Not every click.
+
+### GlitchTip (error monitoring)
+
+Files: `sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `lib/error-tracking.ts`, `lib/documentation/scrub.ts`. GlitchTip is reached through `@sentry/nextjs`; the environment tag is `NEXT_PUBLIC_APP_ENV`.
+
+- **Tag errors with the module:** call `captureModuleError('<module>', error)` or wrap an async function with `withErrorTracking('<module>', fn)` from `lib/error-tracking.ts`. Add the new module name to the `TrackedModule` type.
+- **Report unexpected errors only.** Expected outcomes (400 validation, 401, 403, 404, 429) are not reported. The shared `sendDocError` already follows this: it reports only the final 500 path.
+- **Never swallow.** A `catch` that only calls `console.error` hides the failure from GlitchTip. Report it, or rethrow it.
+- **No user content in events.** Pass ids or enums in `extra`, never document text, names or emails.
+- **Scrub secrets from URLs.** Anything that carries a bearer token or an unguessable link in the path must be added to `TOKEN_PATHS` in `lib/documentation/scrub.ts` (today: `/d/*`, share-file links and the public portal slug `/compliance/[slug]`). `beforeSend`, `beforeSendTransaction` and breadcrumbs all use it.
+- **Structured logs:** all three Sentry configs set `enableLogs` from the `GLITCHTIP_ENABLE_LOGS` environment variable (`lib/glitchtip-logs.ts`), and GlitchTip shows them under _Logs_. Logs are on unless it is `false`, `0`, `off` or `no`. Set it in `.env` or in the CapRover app environment variables. Server and edge read it at runtime; the browser bundle gets it at build time through `next.config.js`, so set it before a build (the `Dockerfile` passes it as a build argument). The GlitchTip server has its own switch, `GLITCHTIP_ENABLE_LOGS=False`, which drops logs on ingest. Server `console.warn` and `console.error` are forwarded as logs. For a milestone call `logModuleEvent('<module>', 'Message', { ...ids and enums })` from `lib/error-tracking.ts`; `captureModuleError` writes a log as well. Log messages and attributes pass through `scrubSentryLog`, so the same no-user-content and URL-scrubbing rules apply. Logs are not a substitute for events: use `captureModuleError` for failures.
+- **Known gap:** `instrumentation.ts` has no `onRequestError` hook, so errors thrown while rendering a page or in a route that does not use the helpers are not reported automatically. Wrap new server-side data loaders with `withErrorTracking`.
+
+---
+
 ## Core Design Tokens
 
 ### Card / Panel Container
@@ -1316,7 +1354,7 @@ All Create/Add/primary action buttons use Shadcn `<Button variant="default">`. D
 - **dotenv** — Environment variable management
 - **DOMPurify** — XSS prevention
 - **Matomo Analytics** — Privacy-respecting analytics; page views plus server/client event tracking (`lib/matomo/server.ts`, `lib/matomo/client.ts`, `lib/matomo/events.ts`) — e.g. pricing page content tracking, activation funnel events (first framework selection)
-- **GlitchTip (via `@sentry/nextjs`)** — error tracking across client, server, and edge runtimes (`sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`); events tagged with `NEXT_PUBLIC_APP_ENV` (local/dev/prod) instead of `NODE_ENV` since both deployed environments run in production mode
+- **GlitchTip (via `@sentry/nextjs`)** — error tracking across client, server, and edge runtimes (`sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `lib/error-tracking.ts`); events carry a `module` tag for Policy Hub and Compliance Portal; see _Analytics & Monitoring_; events tagged with `NEXT_PUBLIC_APP_ENV` (local/dev/prod) instead of `NODE_ENV` since both deployed environments run in production mode
 
 ---
 

@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   body,
@@ -15,10 +17,9 @@ export default documentationRoute(
       if (!input) return;
       const docId = queryString(req.query.docId)!;
       const revisionId = queryString(req.query.revisionId)!;
-      return ok(
-        res,
-        serializeForApi(await submitForApproval(ctx, docId, revisionId, input))
-      );
+      const revision = await submitForApproval(ctx, docId, revisionId, input);
+      trackServerEvent(MatomoEvent.PolicyRevisionSubmitted);
+      return ok(res, serializeForApi(revision));
     },
   },
   { permissions: { POST: 'update' } }

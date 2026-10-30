@@ -1,3 +1,6 @@
+import { logModuleEvent } from '@/lib/error-tracking';
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   body,
@@ -20,10 +23,10 @@ export default documentationRoute(
       }
       const docId = queryString(req.query.docId)!;
       const revisionId = queryString(req.query.revisionId)!;
-      return ok(
-        res,
-        serializeForApi(await publishRevision(ctx, docId, revisionId))
-      );
+      const revision = await publishRevision(ctx, docId, revisionId);
+      trackServerEvent(MatomoEvent.PolicyRevisionPublished);
+      logModuleEvent('policy-hub', 'Revision published', { docId });
+      return ok(res, serializeForApi(revision));
     },
   },
   { permissions: { POST: 'update' } }

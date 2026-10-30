@@ -1,3 +1,6 @@
+import { logModuleEvent } from '@/lib/error-tracking';
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   body,
@@ -12,14 +15,16 @@ export default documentationRoute({
   POST: async (req, res, ctx) => {
     const input = body(decisionSchema, req, res);
     if (!input) return;
-    return ok(
-      res,
-      await decideApproval(
-        ctx,
-        queryString(req.query.docId)!,
-        queryString(req.query.revisionId)!,
-        input
-      )
+    const result = await decideApproval(
+      ctx,
+      queryString(req.query.docId)!,
+      queryString(req.query.revisionId)!,
+      input
     );
+    trackServerEvent(MatomoEvent.PolicyApprovalDecided, input.decision);
+    logModuleEvent('policy-hub', 'Approval decided', {
+      decision: input.decision,
+    });
+    return ok(res, result);
   },
 });

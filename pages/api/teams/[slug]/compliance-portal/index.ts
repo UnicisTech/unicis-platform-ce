@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import { portalRoute, body, ok } from '@/lib/compliance-portal/api';
 import { portalSettingsSchema } from '@/lib/compliance-portal/validation';
 import env from '@/lib/env';
@@ -20,7 +22,9 @@ export default portalRoute(
     PUT: async (req, res, ctx) => {
       const input = body(portalSettingsSchema, req, res);
       if (!input) return;
-      return ok(res, await updatePortalSettings(ctx.teamId, ctx.actor, input));
+      const result = await updatePortalSettings(ctx.teamId, ctx.actor, input);
+      trackServerEvent(MatomoEvent.PortalSettingsSaved);
+      return ok(res, result);
     },
   },
   { PUT: 'update' }

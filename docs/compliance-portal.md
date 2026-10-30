@@ -57,6 +57,21 @@ Management, whose published public policies the portal lists, has the same entit
 Not yet available: the admin routes are session-only, are missing from `openapi/openapi.yaml`
 and have no MCP tool. The public `GET /api/compliance/{slug}` is also not in the spec.
 
+## Analytics
+
+Admin actions send Matomo events server-side (`lib/matomo/events.ts`, category `Compliance-Portal`):
+`Portal-Enabled`, `Portal-Disabled`, `Portal-Link-Regenerated`, `Portal-Assurance-Set` (name = status
+enum) and `Portal-Settings-Saved`. Names are enums only. The public `/compliance/*` pages are not
+tracked, as visitors are anonymous third parties. Admin page views are tracked automatically by URL.
+
+## Error tracking (GlitchTip)
+
+Unexpected errors are reported with the tag `module=compliance-portal` through
+`lib/error-tracking.ts`: admin routes (via `sendDocError`) and the public view and policy lookups
+(`resolvePublicPortal`, `getPublicPortalPolicy`). Expected errors (401, 403, 404, 400, 429) are not
+reported. Milestones and unexpected errors are also written as structured logs (`logModuleEvent`, attribute `module`), visible under Logs in GlitchTip. The unguessable portal link is replaced by `[slug]` in URLs before sending
+(`lib/documentation/scrub.ts`).
+
 ## Phone layout
 
 The controls table is `table-fixed` with a `<colgroup>`: Code is `w-20` and Status `w-9` below 640 px (`sm:w-28` and `sm:w-24` above), so the Control title gets the remaining width. The widths sit on the `<col>` elements because the header row is `sr-only` on phones, and `table-fixed` ignores widths on a hidden header.

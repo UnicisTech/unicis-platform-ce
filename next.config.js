@@ -28,6 +28,10 @@ const matomoOrigin = (() => {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // One variable (GLITCHTIP_ENABLE_LOGS) drives logs on server, edge and browser
+  env: {
+    NEXT_PUBLIC_GLITCHTIP_ENABLE_LOGS: process.env.GLITCHTIP_ENABLE_LOGS ?? '',
+  },
   outputFileTracingIncludes: {
     '/api/**': ['./node_modules/openid-client/**', './node_modules/jose/**'],
   },

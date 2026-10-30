@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import { portalRoute, body, ok } from '@/lib/compliance-portal/api';
 import {
   frameworkAssuranceSchema,
@@ -13,7 +15,9 @@ export default portalRoute(
     PUT: async (req, res, ctx) => {
       const input = body(frameworkAssuranceSchema, req, res);
       if (!input) return;
-      return ok(res, await setFrameworkAssurance(ctx.teamId, ctx.actor, input));
+      const result = await setFrameworkAssurance(ctx.teamId, ctx.actor, input);
+      trackServerEvent(MatomoEvent.PortalAssuranceSet, input.status);
+      return ok(res, result);
     },
     DELETE: async (req, res, ctx) => {
       const input = body(frameworkKeySchema, req, res);

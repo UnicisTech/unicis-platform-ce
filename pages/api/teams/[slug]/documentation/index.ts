@@ -1,3 +1,6 @@
+import { logModuleEvent } from '@/lib/error-tracking';
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   body,
@@ -30,6 +33,10 @@ export default documentationRoute(
       const input = body(createDocumentationSchema, req, res);
       if (!input) return;
       const doc = await createDocumentation(ctx, input);
+      trackServerEvent(MatomoEvent.PolicyDocCreated, input.type ?? 'POLICY');
+      logModuleEvent('policy-hub', 'Document created', {
+        type: input.type ?? 'POLICY',
+      });
       return ok(res, serializeForApi(doc), 201);
     },
   },

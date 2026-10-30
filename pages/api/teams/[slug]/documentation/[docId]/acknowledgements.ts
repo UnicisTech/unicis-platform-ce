@@ -1,3 +1,5 @@
+import { trackServerEvent } from '@/lib/matomo/server';
+import { MatomoEvent } from '@/lib/matomo/events';
 import {
   documentationRoute,
   ok,
@@ -40,16 +42,20 @@ export default documentationRoute(
       return ok(res, summary);
     },
     // In-app acknowledgement by a logged-in member (spec 7.9)
-    POST: async (req, res, ctx) =>
-      ok(
-        res,
-        await acknowledgeInApp(ctx, queryString(req.query.docId)!, {
+    POST: async (req, res, ctx) => {
+      const result = await acknowledgeInApp(
+        ctx,
+        queryString(req.query.docId)!,
+        {
           locale:
             typeof req.body?.locale === 'string' ? req.body.locale : undefined,
           ip: clientIp(req),
           userAgent: req.headers['user-agent'] ?? null,
-        })
-      ),
+        }
+      );
+      trackServerEvent(MatomoEvent.PolicyAcknowledged, 'In-App');
+      return ok(res, result);
+    },
   },
   { permissions: { GET: 'view_acknowledgements', POST: 'read' } }
 );
