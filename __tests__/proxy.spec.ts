@@ -2,7 +2,7 @@
 import { getToken } from 'next-auth/jwt';
 import { NextRequest } from 'next/server';
 
-import middleware from '../middleware';
+import proxy from '../proxy';
 
 jest.mock('next-auth/jwt', () => ({ getToken: jest.fn() }));
 
@@ -13,7 +13,7 @@ const request = (pathname: string) =>
     headers: { cookie: 'next-auth.session-token=test-token' },
   });
 
-describe('Middleware route authorization', () => {
+describe('Proxy route authorization', () => {
   let fetchMock: jest.SpyInstance;
 
   beforeEach(() => {
@@ -49,7 +49,7 @@ describe('Middleware route authorization', () => {
     '/api/invitations/token',
     '/terms-condition',
   ])('allows the public route %s without a token', async (pathname) => {
-    const response = await middleware(request(pathname));
+    const response = await proxy(request(pathname));
 
     expect(response.headers.get('x-middleware-next')).toBe('1');
     expect(getToken).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe('Middleware route authorization', () => {
     '/teams/acme/asset-management/packs',
     '/teams/acme/tasks',
   ])('requires a token for %s', async (pathname) => {
-    const response = await middleware(request(pathname));
+    const response = await proxy(request(pathname));
     const redirect = new URL(response.headers.get('location')!);
 
     expect(response.status).toBe(307);
@@ -89,7 +89,7 @@ describe('Middleware route authorization', () => {
   ])('checks the plan for the asset route %s', async (pathname) => {
     (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
 
-    const response = await middleware(request(pathname));
+    const response = await proxy(request(pathname));
 
     expect(response.headers.get('x-middleware-next')).toBe('1');
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -110,7 +110,7 @@ describe('Middleware route authorization', () => {
   ])('does not apply an asset plan check to %s', async (pathname) => {
     (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
 
-    const response = await middleware(request(pathname));
+    const response = await proxy(request(pathname));
 
     expect(response.headers.get('x-middleware-next')).toBe('1');
     expect(fetchMock).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('Middleware route authorization', () => {
       (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
       fetchMock.mockResolvedValue({ ok: false, status } as Response);
 
-      const response = await middleware(request('/teams/acme/asset/node'));
+      const response = await proxy(request('/teams/acme/asset/node'));
 
       expect(response.status).toBe(307);
       expect(new URL(response.headers.get('location')!).pathname).toBe(
@@ -139,7 +139,7 @@ describe('Middleware route authorization', () => {
     fetchMock.mockRejectedValue(new Error('Connection failed'));
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    const response = await middleware(request('/teams/acme/asset/node'));
+    const response = await proxy(request('/teams/acme/asset/node'));
 
     expect(response.status).toBe(307);
     expect(new URL(response.headers.get('location')!).pathname).toBe(
