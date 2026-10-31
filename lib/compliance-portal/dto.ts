@@ -59,6 +59,13 @@ export const portalViewSchema = z
                 scope: z.string().optional(),
                 validUntil: z.string().optional(),
                 expired: z.boolean(),
+                certificate: z
+                  .object({
+                    filename: z.string(),
+                    size: z.number().int().nonnegative(),
+                  })
+                  .strict()
+                  .optional(),
               })
               .strict()
               .optional(),

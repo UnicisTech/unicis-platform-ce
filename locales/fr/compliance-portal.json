@@ -137,7 +137,13 @@
     "body-label": "Organisme de certification / auditeur",
     "scope-label": "Périmètre (facultatif)",
     "saved": "Statut du référentiel enregistré.",
-    "reset": "Revenir à auto-évalué"
+    "reset": "Revenir à auto-évalué",
+    "download-certificate": "Télécharger le certificat",
+    "certificate-label": "Certificat (PDF)",
+    "certificate-hint": "Facultatif. PDF uniquement, jusqu'à 10 Mo. Les visiteurs peuvent le télécharger depuis le portail public tant que le référentiel est certifié ou audité de façon indépendante et non expiré.",
+    "certificate-save-first": "Enregistrez d'abord le référentiel avec ce statut, puis téléversez le certificat ici.",
+    "certificate-remove": "Supprimer",
+    "certificate-hidden": "Un certificat est enregistré mais n'est publié que lorsque le référentiel est certifié ou audité de façon indépendante."
   },
   "privacy": {
     "title": "Confidentialité et traitement des données",

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import toast from 'react-hot-toast';
+import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/shadcn/ui/button';
 import { Input } from '@/components/shadcn/ui/input';
@@ -76,6 +77,21 @@ const STATUSES: AssuranceStatus[] = [
   'AUDITED',
   'CERTIFIED',
 ];
+
+const uploadCertificate = async (
+  slug: string,
+  frameworkKey: string,
+  file: File
+) => {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(
+    `/api/teams/${slug}/compliance-portal/certificate?frameworkKey=${encodeURIComponent(frameworkKey)}`,
+    { method: 'POST', body: form }
+  );
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.error?.message || 'Upload failed');
+};
 
 const FrameworkAssuranceRow = ({
   slug,
@@ -180,6 +196,78 @@ const FrameworkAssuranceRow = ({
           />
         </div>
       </div>
+      {attested && (
+        <div className="space-y-2 rounded-md bg-slate-50 p-3 dark:bg-slate-800/60">
+          <Label htmlFor={`as-cert-${frameworkKey}`}>
+            {t('assurance.certificate-label')}
+          </Label>
+          {saved?.status !== status ? (
+            <p className="text-[12px] text-slate-500 dark:text-slate-400">
+              {t('assurance.certificate-save-first')}
+            </p>
+          ) : (
+            <>
+              {saved.certificate && (
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                  <span className="break-all font-medium">
+                    {saved.certificate.filename}
+                  </span>
+                  <a
+                    className="inline-flex items-center gap-1 text-sky-700 hover:underline dark:text-sky-300"
+                    href={`/api/teams/${slug}/compliance-portal/certificate?frameworkKey=${encodeURIComponent(frameworkKey)}`}
+                  >
+                    <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+                    {t('assurance.download-certificate')}
+                  </a>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="text-red-700 hover:underline dark:text-red-400"
+                      onClick={() =>
+                        submit(() =>
+                          fetch(
+                            `/api/teams/${slug}/compliance-portal/certificate?frameworkKey=${encodeURIComponent(frameworkKey)}`,
+                            { method: 'DELETE' }
+                          ).then((r) => {
+                            if (!r.ok) throw new Error('Request failed');
+                          })
+                        )
+                      }
+                    >
+                      {t('assurance.certificate-remove')}
+                    </button>
+                  )}
+                </p>
+              )}
+              {canEdit && (
+                <input
+                  id={`as-cert-${frameworkKey}`}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  disabled={busy}
+                  className="block w-full text-[13px] file:mr-3 file:min-h-[36px] file:rounded-md file:border file:border-slate-300 file:bg-white file:px-3 file:text-[13px] dark:file:border-slate-600 dark:file:bg-slate-800"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file) {
+                      submit(() => uploadCertificate(slug, frameworkKey, file));
+                    }
+                  }}
+                />
+              )}
+              <p className="text-[12px] text-slate-500 dark:text-slate-400">
+                {t('assurance.certificate-hint')}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+      {!attested && saved?.certificate && (
+        <p className="text-[12px] text-slate-500 dark:text-slate-400">
+          {t('assurance.certificate-hidden')}
+        </p>
+      )}
       {canEdit && (
         <div className="flex justify-end gap-2">
           {saved && (

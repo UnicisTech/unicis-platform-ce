@@ -5,6 +5,10 @@ import { getCurrentPlan, subscriptions } from '@/lib/subscriptions';
 import { getTeamCscIso } from '@/lib/properties';
 import { ApiError } from '@/lib/errors';
 import { generatePortalSlug, isPortalSlug } from '@/lib/compliance-portal/slug';
+import {
+  CertificateError,
+  validateCertificate,
+} from '@/lib/compliance-portal/certificate';
 import { assertPortalView, type PortalView } from '@/lib/compliance-portal/dto';
 import {
   projectSubprocessors,
@@ -53,10 +57,15 @@ const recordAudit = (
     },
   });
 
+/** Certificate metadata only: the file bytes are never loaded with the framework list. */
+const CERT_META = {
+  certificate: { select: { filename: true, size: true, uploadedAt: true } },
+} as const;
+
 export const getPortal = (teamId: string) =>
   prisma.compliancePortal.findUnique({
     where: { teamId },
-    include: { exclusions: true, frameworks: true },
+    include: { exclusions: true, frameworks: { include: CERT_META } },
   });
 
 /** Unique slug that is neither in use nor retired (retired slugs are never reused). */
@@ -103,6 +112,13 @@ export const getPortalSettingsView = async (teamId: string) => {
             body: f.body,
             scope: f.scope,
             validUntil: f.validUntil?.toISOString() ?? null,
+            certificate: f.certificate
+              ? {
+                  filename: f.certificate.filename,
+                  size: f.certificate.size,
+                  uploadedAt: f.certificate.uploadedAt.toISOString(),
+                }
+              : null,
           })),
           exclusions: portal.exclusions.map((e) => ({
             id: e.id,
@@ -428,7 +444,7 @@ export const buildPortalView = async (
     where: { id: portalId },
     include: {
       exclusions: true,
-      frameworks: true,
+      frameworks: { include: CERT_META },
       team: { select: { name: true, properties: true } },
     },
   });
@@ -595,3 +611,110 @@ export const listPortalAudit = (teamId: string) =>
     orderBy: { createdAt: 'desc' },
     take: 100,
   });
+
+// ─── Certificates (PDF, shown for CERTIFIED and AUDITED frameworks) ───────────────────
+
+export const setFrameworkCertificate = async (
+  teamId: string,
+  actor: PortalActor,
+  frameworkKey: string,
+  file: {
+    filename: string | null | undefined;
+    mimetype?: string | null;
+    data: Buffer;
+  }
+) => {
+  const portal = await ensurePortal(teamId);
+  const framework = await prisma.compliancePortalFramework.findUnique({
+    where: { portalId_frameworkKey: { portalId: portal.id, frameworkKey } },
+  });
+  if (
+    !framework ||
+    (framework.status !== 'CERTIFIED' && framework.status !== 'AUDITED')
+  ) {
+    throw new ApiError(
+      400,
+      'Save the framework as Certified or Independently audited before uploading a certificate'
+    );
+  }
+  const meta = validateCertificate(file);
+  await prisma.$transaction(async (tx) => {
+    const data = {
+      filename: meta.filename,
+      size: meta.size,
+      sha256: meta.sha256,
+      data: new Uint8Array(file.data),
+      uploadedBy: actor.userId,
+      uploadedAt: new Date(),
+    };
+    await tx.compliancePortalCertificate.upsert({
+      where: { frameworkId: framework.id },
+      create: { frameworkId: framework.id, ...data },
+      update: data,
+    });
+    await recordAudit(
+      teamId,
+      actor,
+      'portal.certificate_uploaded',
+      { frameworkKey, size: meta.size, sha256: meta.sha256 },
+      tx
+    );
+  });
+  purgeSlug(portal.portalSlug);
+  purgeTeam(teamId);
+  return getPortalSettingsView(teamId);
+};
+
+export const removeFrameworkCertificate = async (
+  teamId: string,
+  actor: PortalActor,
+  frameworkKey: string
+) => {
+  const portal = await ensurePortal(teamId);
+  await prisma.$transaction(async (tx) => {
+    await tx.compliancePortalCertificate.deleteMany({
+      where: { framework: { portalId: portal.id, frameworkKey } },
+    });
+    await recordAudit(
+      teamId,
+      actor,
+      'portal.certificate_removed',
+      { frameworkKey },
+      tx
+    );
+  });
+  purgeSlug(portal.portalSlug);
+  purgeTeam(teamId);
+  return getPortalSettingsView(teamId);
+};
+
+/** File bytes for the admin download (any status, so admins can check what they stored). */
+export const getFrameworkCertificate = async (
+  teamId: string,
+  frameworkKey: string
+) =>
+  prisma.compliancePortalCertificate.findFirst({
+    where: { framework: { frameworkKey, portal: { teamId } } },
+    select: { filename: true, data: true, size: true },
+  });
+
+const getPublicCertificateUntracked = async (
+  slug: string,
+  frameworkKey: string
+) => {
+  const resolved = await resolvePublicPortal(slug);
+  if (!resolved) return null;
+  // Only what the public view offers can be downloaded: certified, not expired
+  const offered = resolved.view.controlStatus?.some(
+    (f) => f.frameworkKey === frameworkKey && !!f.assurance?.certificate
+  );
+  if (!offered) return null;
+  return getFrameworkCertificate(resolved.teamId, frameworkKey);
+};
+
+export const getPublicCertificate = withErrorTracking(
+  'compliance-portal',
+  getPublicCertificateUntracked
+);
+
+export { CertificateError };

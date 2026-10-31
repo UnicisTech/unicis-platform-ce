@@ -825,17 +825,32 @@ enum PortalAssuranceStatus {
 }
 
 model CompliancePortalFramework {
-  id           String                @id @default(cuid())
+  id           String                       @id @default(cuid())
   portalId     String
-  portal       CompliancePortal      @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  portal       CompliancePortal             @relation(fields: [portalId], references: [id], onDelete: Cascade)
   frameworkKey String
-  status       PortalAssuranceStatus @default(SELF_ASSESSED)
-  body         String?               @db.VarChar(120)
-  scope        String?               @db.VarChar(300)
-  validUntil   DateTime?             @db.Timestamptz
-  updatedAt    DateTime              @updatedAt
+  status       PortalAssuranceStatus        @default(SELF_ASSESSED)
+  body         String?                      @db.VarChar(120)
+  scope        String?                      @db.VarChar(300)
+  validUntil   DateTime?                    @db.Timestamptz
+  updatedAt    DateTime                     @updatedAt
+  certificate  CompliancePortalCertificate?
 
   @@unique([portalId, frameworkKey])
+}
+
+/// PDF certificate offered for download on the public portal. Kept apart from
+/// the framework row so listing frameworks never loads the file bytes.
+model CompliancePortalCertificate {
+  id          String                    @id @default(cuid())
+  frameworkId String                    @unique
+  framework   CompliancePortalFramework @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  filename    String                    @db.VarChar(200)
+  size        Int
+  sha256      String                    @db.VarChar(64)
+  data        Bytes
+  uploadedAt  DateTime                  @default(now()) @db.Timestamptz
+  uploadedBy  String?
 }
 
 model CompliancePortalSlugHistory {

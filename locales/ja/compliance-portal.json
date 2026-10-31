@@ -137,7 +137,13 @@
     "body-label": "認証機関 / 監査人",
     "scope-label": "適用範囲（任意）",
     "saved": "フレームワークの状況を保存しました。",
-    "reset": "自己評価に戻す"
+    "reset": "自己評価に戻す",
+    "download-certificate": "証明書をダウンロード",
+    "certificate-label": "証明書（PDF）",
+    "certificate-hint": "任意。PDFのみ、10 MBまで。フレームワークが認証済みまたは第三者監査済みで有効期限内の間、訪問者は公開ポータルからダウンロードできます。",
+    "certificate-save-first": "まずこのステータスでフレームワークを保存してから、ここで証明書をアップロードしてください。",
+    "certificate-remove": "削除",
+    "certificate-hidden": "証明書は保存されていますが、フレームワークが認証済みまたは第三者監査済みの間のみ公開されます。"
   },
   "privacy": {
     "title": "プライバシーとデータ処理",

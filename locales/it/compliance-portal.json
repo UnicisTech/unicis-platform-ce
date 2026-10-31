@@ -137,7 +137,13 @@
     "body-label": "Ente di certificazione / revisore",
     "scope-label": "Ambito (facoltativo)",
     "saved": "Stato del framework salvato.",
-    "reset": "Ripristina autovalutato"
+    "reset": "Ripristina autovalutato",
+    "download-certificate": "Scarica il certificato",
+    "certificate-label": "Certificato (PDF)",
+    "certificate-hint": "Facoltativo. Solo PDF, fino a 10 MB. I visitatori possono scaricarlo dal portale pubblico finché il framework è certificato o verificato da terzi e non scaduto.",
+    "certificate-save-first": "Salva prima il framework con questo stato, poi carica qui il certificato.",
+    "certificate-remove": "Rimuovi",
+    "certificate-hidden": "Un certificato è salvato ma viene pubblicato solo finché il framework è certificato o verificato da terzi."
   },
   "privacy": {
     "title": "Privacy e trattamento dei dati",

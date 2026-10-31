@@ -29,6 +29,11 @@ export type PortalSettings = {
       body: string | null;
       scope: string | null;
       validUntil: string | null;
+      certificate: {
+        filename: string;
+        size: number;
+        uploadedAt: string;
+      } | null;
     }[];
     exclusions: {
       id: string;

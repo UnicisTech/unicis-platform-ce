@@ -45,6 +45,24 @@ Public: `GET /compliance/{slug}`, `GET /compliance/{slug}/policies/{policyId}`,
 (`compliance_portal` resource in `lib/permissions.ts`). Settings UI:
 Settings → Compliance Portal.
 
+## Certificates
+
+A framework saved as **Certified** or **Independently audited** can carry a PDF certificate (`CompliancePortalCertificate`, stored
+as bytes in a table of its own so listing frameworks never loads files). PDF only, up to 10 MB;
+the extension, the declared type and the `%PDF` signature are all checked
+(`lib/compliance-portal/certificate.ts`). Upload, replace, remove and admin download:
+`/api/teams/{slug}/compliance-portal/certificate?frameworkKey=` (`POST`, `DELETE`, `GET`; changes
+need Owner or Admin). Public download: `GET /api/compliance/{slug}/certificates/{frameworkKey}`.
+
+The public page offers the file only while the framework is **Certified or Independently audited, and not expired**. A
+framework that is not selected, has another status, is expired, or has no file gets the same plain 404 as an
+unknown portal. Changing the status to anything else hides the file but keeps it; resetting the
+framework's status deletes it. The public view carries only the file name and size (never the hash).
+Downloads are `attachment`, `nosniff`, `Content-Security-Policy: sandbox`, rate limited per IP and
+not tracked in Matomo. Admin actions write the audit events `portal.certificate_uploaded` and
+`portal.certificate_removed` and the Matomo events `Portal-Certificate-Uploaded` and
+`Portal-Certificate-Removed`.
+
 ## Plans and billing
 
 The portal is a **Premium and Ultimate** feature (`teamFeatures.compliancePortal`). Policy Lifecycle

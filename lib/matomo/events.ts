@@ -146,6 +146,14 @@ export const MatomoEvent = {
     category: MatomoCategory.CompliancePortal,
     action: 'Portal-Assurance-Set',
   },
+  PortalCertificateUploaded: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Certificate-Uploaded',
+  },
+  PortalCertificateRemoved: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Certificate-Removed',
+  },
   PortalSettingsSaved: {
     category: MatomoCategory.CompliancePortal,
     action: 'Portal-Settings-Saved',

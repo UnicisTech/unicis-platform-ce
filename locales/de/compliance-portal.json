@@ -137,7 +137,13 @@
     "body-label": "Zertifizierungsstelle / Prüfer",
     "scope-label": "Geltungsbereich (optional)",
     "saved": "Framework-Status gespeichert.",
-    "reset": "Auf selbstbewertet zurücksetzen"
+    "reset": "Auf selbstbewertet zurücksetzen",
+    "download-certificate": "Zertifikat herunterladen",
+    "certificate-label": "Zertifikat (PDF)",
+    "certificate-hint": "Optional. Nur PDF, bis 10 MB. Besucher können es im öffentlichen Portal herunterladen, solange das Framework zertifiziert oder unabhängig geprüft und nicht abgelaufen ist.",
+    "certificate-save-first": "Speichern Sie das Framework zuerst mit diesem Status und laden Sie dann hier das Zertifikat hoch.",
+    "certificate-remove": "Entfernen",
+    "certificate-hidden": "Ein Zertifikat ist gespeichert, wird aber nur veröffentlicht, solange das Framework zertifiziert oder unabhängig geprüft ist."
   },
   "privacy": {
     "title": "Datenschutz und Datenverarbeitung",

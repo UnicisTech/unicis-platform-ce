@@ -7,6 +7,7 @@ export type AssuranceRow = {
   body: string | null;
   scope: string | null;
   validUntil: Date | null;
+  certificate?: { filename: string; size: number } | null;
 };
 
 /**
@@ -31,6 +32,10 @@ export const applyAssurance = (
     const body = cleanText(row.body, 120);
     const scope = cleanText(row.scope, 300);
     const attested = row.status === 'CERTIFIED' || row.status === 'AUDITED';
+    const expired = attested && !!row.validUntil && row.validUntil < now;
+    // The certificate is offered only while the framework is certified or
+    // independently audited, and still valid
+    const certificate = attested && !expired ? row.certificate : null;
     return {
       ...framework,
       assurance: {
@@ -38,7 +43,15 @@ export const applyAssurance = (
         ...(body ? { body } : {}),
         ...(scope ? { scope } : {}),
         ...(row.validUntil ? { validUntil: row.validUntil.toISOString() } : {}),
-        expired: attested && !!row.validUntil && row.validUntil < now,
+        expired,
+        ...(certificate
+          ? {
+              certificate: {
+                filename: certificate.filename,
+                size: certificate.size,
+              },
+            }
+          : {}),
       },
     };
   });

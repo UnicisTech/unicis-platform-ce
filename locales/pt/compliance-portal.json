@@ -137,7 +137,13 @@
     "body-label": "Organismo certificador / auditor",
     "scope-label": "Âmbito (opcional)",
     "saved": "Estado do referencial guardado.",
-    "reset": "Repor para autoavaliado"
+    "reset": "Repor para autoavaliado",
+    "download-certificate": "Baixar certificado",
+    "certificate-label": "Certificado (PDF)",
+    "certificate-hint": "Opcional. Somente PDF, até 10 MB. Os visitantes podem baixá-lo no portal público enquanto o framework estiver certificado ou auditado de forma independente e não expirado.",
+    "certificate-save-first": "Salve primeiro o framework com este status e depois envie o certificado aqui.",
+    "certificate-remove": "Remover",
+    "certificate-hidden": "Há um certificado guardado, mas ele só é publicado enquanto o framework estiver certificado ou auditado de forma independente."
   },
   "privacy": {
     "title": "Privacidade e tratamento de dados",

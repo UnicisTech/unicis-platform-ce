@@ -16,6 +16,9 @@ import {
   removeExclusion,
   resolvePublicPortal,
   clearFrameworkAssurance,
+  getPublicCertificate,
+  removeFrameworkCertificate,
+  setFrameworkCertificate,
   setFrameworkAssurance,
   setPortalEnabled,
   updatePortalSettings,
@@ -285,6 +288,87 @@ run('Compliance Portal (database)', () => {
 
     await clearFrameworkAssurance(a.id, actor(), 'iso-2022');
     expect((await status('iso-2022'))!.status).toBe('SELF_ASSESSED');
+  });
+
+  it('certificate: uploadable only when Certified or Audited, public only while attested and valid', async () => {
+    const slug = (await getPortalSettingsView(a.id)).portal!.portalSlug;
+    const pdf = {
+      filename: 'cert.pdf',
+      mimetype: 'application/pdf',
+      data: Buffer.from('%PDF-1.7 integration'),
+    };
+    await clearFrameworkAssurance(a.id, actor(), 'iso-2022');
+    await expect(
+      setFrameworkCertificate(a.id, actor(), 'iso-2022', pdf)
+    ).rejects.toMatchObject({ status: 400 });
+
+    await setFrameworkAssurance(a.id, actor(), {
+      frameworkKey: 'iso-2022',
+      status: 'CERTIFIED',
+      validUntil: '2999-01-01T00:00:00.000Z',
+    });
+    await expect(
+      setFrameworkCertificate(a.id, actor(), 'iso-2022', {
+        ...pdf,
+        data: Buffer.from('not a pdf'),
+      })
+    ).rejects.toMatchObject({ status: 415 });
+    await setFrameworkCertificate(a.id, actor(), 'iso-2022', pdf);
+
+    const offered = async () =>
+      (await resolvePublicPortal(slug))!.view.controlStatus!.find(
+        (f) => f.frameworkKey === 'iso-2022'
+      )!.assurance!.certificate;
+    expect(await offered()).toEqual({
+      filename: 'cert.pdf',
+      size: pdf.data.length,
+    });
+    expect((await getPublicCertificate(slug, 'iso-2022'))!.filename).toBe(
+      'cert.pdf'
+    );
+    // other frameworks and unknown slugs get nothing
+    expect(await getPublicCertificate(slug, 'gdpr')).toBeNull();
+    expect(await getPublicCertificate('aaaaaaaaaaaa', 'iso-2022')).toBeNull();
+
+    // expired: still stored, no longer offered or downloadable
+    await setFrameworkAssurance(a.id, actor(), {
+      frameworkKey: 'iso-2022',
+      status: 'CERTIFIED',
+      validUntil: '2000-01-01T00:00:00.000Z',
+    });
+    expect(await offered()).toEqual(undefined);
+    expect(await getPublicCertificate(slug, 'iso-2022')).toBeNull();
+
+    // Independently audited works like Certified
+    await setFrameworkAssurance(a.id, actor(), {
+      frameworkKey: 'iso-2022',
+      status: 'AUDITED',
+    });
+    expect(await offered()).toBeDefined();
+    expect((await getPublicCertificate(slug, 'iso-2022'))!.filename).toBe(
+      'cert.pdf'
+    );
+
+    // neither: hidden but kept
+    await setFrameworkAssurance(a.id, actor(), {
+      frameworkKey: 'iso-2022',
+      status: 'IN_PROGRESS',
+    });
+    expect(await offered()).toEqual(undefined);
+    expect(await getPublicCertificate(slug, 'iso-2022')).toBeNull();
+    const kept = (await getPortalSettingsView(a.id)).portal!.frameworks.find(
+      (f) => f.frameworkKey === 'iso-2022'
+    );
+    expect(kept!.certificate!.filename).toBe('cert.pdf');
+
+    await setFrameworkAssurance(a.id, actor(), {
+      frameworkKey: 'iso-2022',
+      status: 'CERTIFIED',
+    });
+    expect(await offered()).toBeDefined();
+    await removeFrameworkCertificate(a.id, actor(), 'iso-2022');
+    expect(await offered()).toEqual(undefined);
+    await clearFrameworkAssurance(a.id, actor(), 'iso-2022');
   });
 
   it('privacy summary is opt-in and exposes only aggregated values', async () => {

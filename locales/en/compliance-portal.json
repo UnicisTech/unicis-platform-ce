@@ -137,7 +137,13 @@
     "body-label": "Certification body / auditor",
     "scope-label": "Scope (optional)",
     "saved": "Framework status saved.",
-    "reset": "Reset to self-assessed"
+    "reset": "Reset to self-assessed",
+    "download-certificate": "Download certificate",
+    "certificate-label": "Certificate (PDF)",
+    "certificate-hint": "Optional. PDF only, up to 10 MB. Visitors can download it from the public portal while the framework is Certified or Independently audited and not expired.",
+    "certificate-save-first": "Save the framework with this status first, then upload the certificate here.",
+    "certificate-remove": "Remove",
+    "certificate-hidden": "A certificate is stored but is only published while the framework is Certified or Independently audited."
   },
   "privacy": {
     "title": "Privacy and data processing",

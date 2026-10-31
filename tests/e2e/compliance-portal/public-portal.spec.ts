@@ -77,6 +77,19 @@ test.describe('Public Compliance Portal', () => {
     await expect(learnMore).toHaveAttribute('rel', /noopener/);
   });
 
+  test('certificate downloads are a plain 404 when nothing is offered', async ({
+    request,
+  }) => {
+    const res = await request.get(
+      `/api/compliance/${SLUG}/certificates/not-a-framework`
+    );
+    expect(res.status()).toBe(404);
+    const unknown = await request.get(
+      '/api/compliance/aaaaaaaaaaaa/certificates/mvsp'
+    );
+    expect(unknown.status()).toBe(404);
+  });
+
   test('?lang= switches the language', async ({ page }) => {
     await page.goto(`/compliance/${SLUG}?lang=de`);
     await expect(page.locator('html')).toHaveAttribute('lang', /^de/);

@@ -137,7 +137,13 @@
     "body-label": "Organismo certificador / auditor",
     "scope-label": "Alcance (opcional)",
     "saved": "Estado del marco guardado.",
-    "reset": "Volver a autoevaluado"
+    "reset": "Volver a autoevaluado",
+    "download-certificate": "Descargar certificado",
+    "certificate-label": "Certificado (PDF)",
+    "certificate-hint": "Opcional. Solo PDF, hasta 10 MB. Los visitantes pueden descargarlo del portal público mientras el marco esté certificado o auditado de forma independiente y no haya caducado.",
+    "certificate-save-first": "Guarda primero el marco con este estado y luego sube aquí el certificado.",
+    "certificate-remove": "Quitar",
+    "certificate-hidden": "Hay un certificado guardado, pero solo se publica mientras el marco esté certificado o auditado de forma independiente."
   },
   "privacy": {
     "title": "Privacidad y tratamiento de datos",

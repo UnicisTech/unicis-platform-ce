@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import {
   ChevronDownIcon,
+  ArrowDownTrayIcon,
   CheckCircleIcon,
   MinusCircleIcon,
   XCircleIcon,
@@ -358,6 +359,51 @@ const PolicyList = ({
         </ul>
       )}
     </div>
+  );
+};
+
+const FILE_TYPE = 'PDF';
+
+const formatSize = (bytes: number) =>
+  bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+/** Download link for a framework's certificate; plain text while the portal is unpublished. */
+const CertificateLink = ({
+  href,
+  certificate,
+}: {
+  href?: string;
+  certificate: { filename: string; size: number };
+}) => {
+  const { t } = useTranslation('compliance-portal');
+  const label = t('assurance.download-certificate', {
+    defaultValue: 'Download certificate',
+  });
+  const content = (
+    <>
+      <ArrowDownTrayIcon className="h-4 w-4" aria-hidden />
+      {label}
+      <span className="font-normal text-slate-500 dark:text-slate-400">
+        {`(${FILE_TYPE}, ${formatSize(certificate.size)})`}
+      </span>
+    </>
+  );
+  const classes =
+    'mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium';
+  return href ? (
+    <a
+      href={href}
+      download={certificate.filename}
+      className={`${classes} text-sky-700 hover:underline dark:text-sky-300`}
+    >
+      {content}
+    </a>
+  ) : (
+    <span className={`${classes} text-slate-600 dark:text-slate-300`}>
+      {content}
+    </span>
   );
 };
 
@@ -766,6 +812,16 @@ const PortalPage = ({
                           .join(' · ')}
                       </p>
                     )}
+                  {f.assurance?.certificate && (
+                    <CertificateLink
+                      href={
+                        preview && !live
+                          ? undefined
+                          : `/api/compliance/${slug}/certificates/${f.frameworkKey}`
+                      }
+                      certificate={f.assurance.certificate}
+                    />
+                  )}
                   <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-slate-700 dark:text-slate-300">
                     <span className="inline-flex items-center gap-1">
                       <MarkIcon mark="OK" /> {f.totals.ok}
