@@ -4,6 +4,7 @@ import {
   ExternalHyperlink,
   Footer,
   HeadingLevel,
+  ImageRun,
   Packer,
   Paragraph,
   Table,
@@ -13,6 +14,7 @@ import {
   WidthType,
 } from 'docx';
 import { parseMarkdownBlocks, type Inline } from './markdown-model';
+import type { ExportBranding } from './branding';
 
 const HEADINGS = [
   HeadingLevel.HEADING_1,
@@ -38,10 +40,51 @@ const runs = (items: Inline[]) =>
       : run;
   });
 
+const brandingParagraph = (b: ExportBranding) => {
+  const height = 20;
+  const width = Math.round((height * b.logoSize.width) / b.logoSize.height);
+  const small = { size: 18 };
+  return new Paragraph({
+    alignment: AlignmentType.CENTER,
+    spacing: { before: 80 },
+    children: [
+      new TextRun({ text: `${b.poweredBy} `, ...small }),
+      b.logo
+        ? new ExternalHyperlink({
+            link: b.siteUrl,
+            children: [
+              new ImageRun({
+                type: 'png',
+                data: b.logo,
+                transformation: { width, height },
+                altText: {
+                  title: b.brand,
+                  description: b.brand,
+                  name: b.brand,
+                },
+              }),
+            ],
+          })
+        : new ExternalHyperlink({
+            link: b.siteUrl,
+            children: [new TextRun({ text: b.brand, ...small })],
+          }),
+      new TextRun({ text: ` | ${b.tagline} `, ...small }),
+      new ExternalHyperlink({
+        link: b.platformUrl,
+        children: [
+          new TextRun({ text: b.learnMore, color: '1D4ED8', ...small }),
+        ],
+      }),
+    ],
+  });
+};
+
 export const buildDocx = async (
   title: string,
   markdown: string,
-  footer: string
+  footer: string,
+  branding?: ExportBranding
 ) => {
   const children: (Paragraph | Table)[] = [
     new Paragraph({
@@ -144,6 +187,7 @@ export const buildDocx = async (
                 alignment: AlignmentType.CENTER,
                 children: [new TextRun({ text: footer, size: 18 })],
               }),
+              ...(branding ? [brandingParagraph(branding)] : []),
             ],
           }),
         },

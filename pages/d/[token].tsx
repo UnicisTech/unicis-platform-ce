@@ -52,6 +52,7 @@ const SignerPage = (props: Props) => {
   if (props.state === 'unavailable') {
     return (
       <PublicShell
+        branded
         lang={props.lang}
         title={t('documentation:public.unavailable-title')}
         noindex
@@ -111,6 +112,7 @@ const SignerPage = (props: Props) => {
 
   return (
     <PublicShell
+      branded
       lang={props.lang}
       title={`${props.title} v${props.version}`}
       noindex

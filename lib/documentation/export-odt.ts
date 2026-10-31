@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { parseMarkdownBlocks, type Inline } from './markdown-model';
+import type { ExportBranding } from './branding';
 
 const esc = (value: string) =>
   value
@@ -32,7 +33,8 @@ const inline = (runs: Inline[]) => runs.map(span).join('');
 export const buildOdt = async (
   title: string,
   markdown: string,
-  footer: string
+  footer: string,
+  branding?: ExportBranding
 ) => {
   const body: string[] = [
     `<text:h text:style-name="Title" text:outline-level="1">${esc(title)}</text:h>`,
@@ -84,7 +86,7 @@ export const buildOdt = async (
   }
 
   const ns =
-    'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink"';
+    'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"';
 
   const styles = `<style:style style:name="Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
 <style:style style:name="Italic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
@@ -98,11 +100,23 @@ export const buildOdt = async (
   const content = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content ${ns} office:version="1.2"><office:automatic-styles>${styles}</office:automatic-styles><office:body><office:text>${body.join('\n')}</office:text></office:body></office:document-content>`;
 
+  const heightCm = 0.6;
+  const widthCm = branding
+    ? (heightCm * branding.logoSize.width) / branding.logoSize.height
+    : 0;
+  const brandingXml = branding
+    ? `<text:p text:style-name="FooterCentered">${esc(branding.poweredBy)} ${
+        branding.logo
+          ? `<text:a xlink:type="simple" xlink:href="${esc(branding.siteUrl)}"><draw:frame draw:name="logo" text:anchor-type="as-char" svg:width="${widthCm.toFixed(2)}cm" svg:height="${heightCm}cm"><draw:image xlink:href="Pictures/logo.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></text:a>`
+          : `<text:a xlink:type="simple" xlink:href="${esc(branding.siteUrl)}">${esc(branding.brand)}</text:a>`
+      } | ${esc(branding.tagline)} <text:a xlink:type="simple" xlink:href="${esc(branding.platformUrl)}">${esc(branding.learnMore)}</text:a></text:p>`
+    : '';
+
   const stylesXml = `<?xml version="1.0" encoding="UTF-8"?>
-<office:document-styles ${ns} office:version="1.2"><office:styles/><office:automatic-styles><style:page-layout style:name="pm1"/></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"><style:footer><text:p>${esc(footer)}</text:p></style:footer></style:master-page></office:master-styles></office:document-styles>`;
+<office:document-styles ${ns} office:version="1.2"><office:styles/><office:automatic-styles><style:page-layout style:name="pm1"/><style:style style:name="FooterCentered" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"><style:footer><text:p text:style-name="FooterCentered">${esc(footer)}</text:p>${brandingXml}</style:footer></style:master-page></office:master-styles></office:document-styles>`;
 
   const manifest = `<?xml version="1.0" encoding="UTF-8"?>
-<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/></manifest:manifest>`;
+<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>${branding?.logo ? '<manifest:file-entry manifest:full-path="Pictures/logo.png" manifest:media-type="image/png"/>' : ''}</manifest:manifest>`;
 
   const zip = new JSZip();
   // The mimetype entry must be first and stored uncompressed
@@ -112,5 +126,6 @@ export const buildOdt = async (
   zip.file('content.xml', content);
   zip.file('styles.xml', stylesXml);
   zip.file('META-INF/manifest.xml', manifest);
+  if (branding?.logo) zip.file('Pictures/logo.png', branding.logo);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 };

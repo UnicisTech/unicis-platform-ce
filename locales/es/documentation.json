@@ -597,5 +597,10 @@
     "in-review": "Pendientes de aprobación",
     "overdue": "Revisiones vencidas",
     "due-soon": "Revisiones en 30 días"
+  },
+  "branding": {
+    "powered-by": "Con tecnología de",
+    "tagline": "GRC de código abierto para startups y pymes. Deja de perder acuerdos por la brecha de confianza.",
+    "learn-more": "Más información"
   }
 }

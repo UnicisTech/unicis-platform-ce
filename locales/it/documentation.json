@@ -597,5 +597,10 @@
     "in-review": "In attesa di approvazione",
     "overdue": "Revisioni scadute",
     "due-soon": "Revisioni entro 30 giorni"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "GRC open source per startup e PMI. Smetti di perdere contratti a causa del divario di fiducia.",
+    "learn-more": "Scopri di più"
   }
 }

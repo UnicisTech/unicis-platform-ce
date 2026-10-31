@@ -1,6 +1,8 @@
 /** @jest-environment node */
 import JSZip from 'jszip';
 import { exportFooter, exportRevision } from '@/lib/documentation/export';
+import { getExportBranding } from '@/lib/documentation/branding';
+import { buildPdf } from 'lib/documentation/export-pdf';
 
 // @react-pdf/renderer is ESM-only and cannot load in Jest; its output was
 // verified with a real render (see the Playwright export scenario).
@@ -90,5 +92,85 @@ describe('export (spec 9)', () => {
       expect(text).not.toContain('watermark');
       expect(text).not.toContain('confidential');
     }
+  });
+});
+
+describe('Unicis branding in the footer of every export', () => {
+  const PLATFORM = 'https://www.unicis.tech/platform/';
+
+  it('is translated and carries the logo bytes', () => {
+    const en = getExportBranding('en');
+    expect(en.poweredBy).toBe('Powered by');
+    expect(en.tagline).toContain('Open-Source GRC for Startups & SMEs');
+    expect(en.learnMore).toBe('Learn more');
+    expect(en.platformUrl).toBe(PLATFORM);
+    expect(en.logo!.subarray(1, 4).toString()).toBe('PNG');
+    expect(getExportBranding('de').learnMore).toBe('Mehr erfahren');
+  });
+
+  it('markdown ends with a Powered by line and both links', async () => {
+    const text = (
+      await exportRevision({ ...base, format: 'md' })
+    ).buffer.toString('utf8');
+    expect(text).toContain(
+      'Powered by [Unicis.Tech](https://www.unicis.tech/)'
+    );
+    expect(text).toContain(`[Learn more](${PLATFORM})`);
+  });
+
+  it('html embeds the logo and opens Learn more in a new tab', async () => {
+    const html = (
+      await exportRevision({ ...base, format: 'html' })
+    ).buffer.toString('utf8');
+    expect(html).toContain('src="data:image/png;base64,');
+    expect(html).toContain(
+      `href="${PLATFORM}" target="_blank" rel="noopener noreferrer"`
+    );
+    expect(html).toContain('Open-Source GRC for Startups &amp; SMEs');
+    const de = (
+      await exportRevision({ ...base, language: 'de', format: 'html' })
+    ).buffer.toString('utf8');
+    expect(de).toContain('Mehr erfahren');
+  });
+
+  it('pdf receives the branding to draw in its footer', async () => {
+    await exportRevision({ ...base, format: 'pdf' });
+    expect(buildPdf).toHaveBeenLastCalledWith(
+      'Security Policy',
+      expect.any(String),
+      expect.any(String),
+      expect.objectContaining({ platformUrl: PLATFORM, brand: 'Unicis.Tech' })
+    );
+  });
+
+  it('docx footer has the logo image and both hyperlinks', async () => {
+    const zip = await JSZip.loadAsync(
+      (await exportRevision({ ...base, format: 'docx' })).buffer
+    );
+    const names = Object.keys(zip.files);
+    expect(names.some((n) => /^word\/media\/.+\.png$/.test(n))).toBe(true);
+    const footerName = names.find((n) => /^word\/footer\d*\.xml$/.test(n))!;
+    const footer = await zip.file(footerName)!.async('string');
+    expect(footer).toContain('Powered by');
+    expect(footer).toContain('Learn more');
+    const rels = await zip
+      .file(footerName.replace('word/', 'word/_rels/') + '.rels')!
+      .async('string');
+    expect(rels).toContain('https://www.unicis.tech/platform/');
+    expect(rels).toContain('https://www.unicis.tech/');
+  });
+
+  it('odt footer has the picture, its manifest entry and both links', async () => {
+    const zip = await JSZip.loadAsync(
+      (await exportRevision({ ...base, format: 'odt' })).buffer
+    );
+    expect(Object.keys(zip.files)).toContain('Pictures/logo.png');
+    expect(await zip.file('META-INF/manifest.xml')!.async('string')).toContain(
+      'Pictures/logo.png'
+    );
+    const styles = await zip.file('styles.xml')!.async('string');
+    expect(styles).toContain('Pictures/logo.png');
+    expect(styles).toContain('xlink:href="https://www.unicis.tech/platform/"');
+    expect(styles).toContain('Powered by');
   });
 });

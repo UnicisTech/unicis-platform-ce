@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Document,
+  Image,
   Link,
   Page,
   StyleSheet,
@@ -9,11 +10,12 @@ import {
   renderToBuffer,
 } from '@react-pdf/renderer';
 import { parseMarkdownBlocks, type Inline } from './markdown-model';
+import type { ExportBranding } from './branding';
 
 const styles = StyleSheet.create({
   page: {
     paddingTop: 48,
-    paddingBottom: 64,
+    paddingBottom: 84,
     paddingHorizontal: 48,
     fontSize: 11,
     fontFamily: 'Helvetica',
@@ -34,13 +36,24 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   footer: {
     position: 'absolute',
-    bottom: 28,
+    bottom: 22,
     left: 48,
     right: 48,
     textAlign: 'center',
     fontSize: 9,
     color: '#475569',
   },
+  powered: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+    paddingTop: 6,
+    borderTopWidth: 0.5,
+    borderTopColor: '#cbd5e1',
+  },
+  poweredText: { fontSize: 9, color: '#334155' },
 });
 
 const fontFor = (r: Inline) =>
@@ -83,7 +96,8 @@ const Runs = ({ runs }: { runs: Inline[] }) => (
 export const buildPdf = async (
   title: string,
   markdown: string,
-  footer: string
+  footer: string,
+  branding?: ExportBranding
 ) => {
   const blocks = parseMarkdownBlocks(markdown);
   const doc = (
@@ -175,9 +189,42 @@ export const buildPdf = async (
               return null;
           }
         })}
-        <Text style={styles.footer} fixed>
-          {footer}
-        </Text>
+        <View style={styles.footer} fixed>
+          <Text>{footer}</Text>
+          {branding && (
+            <View style={styles.powered}>
+              <Text style={styles.poweredText}>{branding.poweredBy} </Text>
+              {branding.logo ? (
+                <Link src={branding.siteUrl}>
+                  {/* react-pdf's Image has no alt prop; the link carries the brand */}
+                  {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                  <Image
+                    src={{ data: branding.logo, format: 'png' }}
+                    style={{
+                      height: 18,
+                      width:
+                        (16 * branding.logoSize.width) /
+                        branding.logoSize.height,
+                    }}
+                  />
+                </Link>
+              ) : (
+                <Link src={branding.siteUrl} style={styles.poweredText}>
+                  {branding.brand}
+                </Link>
+              )}
+              <Text style={[styles.poweredText, { marginLeft: 6 }]}>
+                | {branding.tagline}{' '}
+              </Text>
+              <Link
+                src={branding.platformUrl}
+                style={[styles.poweredText, { color: '#1d4ed8' }]}
+              >
+                {branding.learnMore}
+              </Link>
+            </View>
+          )}
+        </View>
       </Page>
     </Document>
   );

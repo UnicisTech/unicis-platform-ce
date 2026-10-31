@@ -597,5 +597,10 @@
     "in-review": "Warten auf Genehmigung",
     "overdue": "Überfällige Prüfungen",
     "due-soon": "Prüfungen in 30 Tagen fällig"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "Open-Source-GRC für Startups und KMU. Verliere keine Deals mehr wegen fehlenden Vertrauens.",
+    "learn-more": "Mehr erfahren"
   }
 }

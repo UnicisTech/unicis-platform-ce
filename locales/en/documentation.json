@@ -597,5 +597,10 @@
     "in-review": "Awaiting approval",
     "overdue": "Reviews overdue",
     "due-soon": "Reviews due in 30 days"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "Open-Source GRC for Startups & SMEs. Stop losing deals to the trust gap.",
+    "learn-more": "Learn more"
   }
 }

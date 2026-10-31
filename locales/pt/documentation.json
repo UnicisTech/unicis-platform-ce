@@ -597,5 +597,10 @@
     "in-review": "A aguardar aprovação",
     "overdue": "Revisões em atraso",
     "due-soon": "Revisões em 30 dias"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "GRC de código aberto para startups e PMEs. Pare de perder negócios por causa da lacuna de confiança.",
+    "learn-more": "Saiba mais"
   }
 }

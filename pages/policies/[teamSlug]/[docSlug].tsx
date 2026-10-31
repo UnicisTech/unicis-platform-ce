@@ -29,7 +29,7 @@ const PublicPolicyPage = ({
 }: Props) => {
   const { t } = useTranslation(['common', 'documentation']);
   return (
-    <PublicShell lang={lang} title={`${title} · ${teamName}`}>
+    <PublicShell branded lang={lang} title={`${title} · ${teamName}`}>
       <PublicCard label={title}>
         <header className="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
           <p className="text-[12px] text-slate-500 dark:text-slate-400">

@@ -597,5 +597,10 @@
     "in-review": "承認待ち",
     "overdue": "期限超過のレビュー",
     "due-soon": "30日以内のレビュー"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "スタートアップと中小企業向けのオープンソースGRC。信頼のギャップで商談を失うのはもう終わりにしましょう。",
+    "learn-more": "詳しく見る"
   }
 }

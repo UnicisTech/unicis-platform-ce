@@ -1,5 +1,22 @@
 import Head from 'next/head';
 import { useEffect } from 'react';
+import { useTranslation } from 'next-i18next';
+import UnicisFooter from '@/components/shared/UnicisFooter';
+
+/** Own component so only branded pages need the documentation namespace. */
+const BrandedFooter = () => {
+  const { t } = useTranslation('documentation');
+  return (
+    <UnicisFooter
+      className="mt-6 rounded-xl"
+      labels={{
+        poweredBy: t('branding.powered-by'),
+        tagline: t('branding.tagline'),
+        learnMore: t('branding.learn-more'),
+      }}
+    />
+  );
+};
 
 /**
  * Standalone page chrome for signers and public readers: not the app shell.
@@ -10,12 +27,15 @@ const PublicShell = ({
   title,
   noindex,
   wide,
+  branded,
   children,
 }: {
   lang: string;
   title: string;
   noindex?: boolean;
   wide?: boolean;
+  /** Adds the "Powered by Unicis Platform" footer (needs the documentation namespace). */
+  branded?: boolean;
   children: React.ReactNode;
 }) => {
   useEffect(() => {
@@ -31,6 +51,7 @@ const PublicShell = ({
       <main className="min-h-screen bg-slate-50 dark:bg-slate-900 px-4 sm:px-6 py-8">
         <div className={`mx-auto w-full ${wide ? 'max-w-4xl' : 'max-w-3xl'}`}>
           {children}
+          {branded && <BrandedFooter />}
         </div>
       </main>
     </>

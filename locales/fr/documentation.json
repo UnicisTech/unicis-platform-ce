@@ -597,5 +597,10 @@
     "in-review": "En attente d'approbation",
     "overdue": "Revues en retard",
     "due-soon": "Revues dues sous 30 jours"
+  },
+  "branding": {
+    "powered-by": "Propulsé par",
+    "tagline": "GRC open source pour startups et PME. Ne perdez plus de contrats à cause du déficit de confiance.",
+    "learn-more": "En savoir plus"
   }
 }
