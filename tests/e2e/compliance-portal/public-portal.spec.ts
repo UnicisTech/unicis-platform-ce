@@ -51,10 +51,30 @@ test.describe('Public Compliance Portal', () => {
     expect(body).not.toMatch(/\bcontrols\.[a-z-]+\b/);
   });
 
-  test('powered-by links to unicis.tech', async ({ page }) => {
+  test('powered-by shows the logo, tagline and a new-tab Learn more link', async ({
+    page,
+  }) => {
     await page.goto(`/compliance/${SLUG}?lang=en`);
-    const link = page.getByRole('link', { name: /Unicis\.Tech/ });
-    await expect(link).toHaveAttribute('href', 'https://www.unicis.tech/');
+    const footer = page.locator('footer');
+    await expect(
+      footer.getByRole('img', { name: 'Unicis.Tech' })
+    ).toBeVisible();
+    await expect(footer.getByText('Powered by')).toBeVisible();
+    await expect(
+      footer.getByRole('link', { name: 'Unicis.Tech' }).first()
+    ).toHaveAttribute('href', 'https://www.unicis.tech/');
+    await expect(
+      footer.getByText(
+        'Open-Source GRC for Startups & SMEs. Stop losing deals to the trust gap.'
+      )
+    ).toBeVisible();
+    const learnMore = footer.getByRole('link', { name: 'Learn more' });
+    await expect(learnMore).toHaveAttribute(
+      'href',
+      'https://www.unicis.tech/platform/'
+    );
+    await expect(learnMore).toHaveAttribute('target', '_blank');
+    await expect(learnMore).toHaveAttribute('rel', /noopener/);
   });
 
   test('?lang= switches the language', async ({ page }) => {

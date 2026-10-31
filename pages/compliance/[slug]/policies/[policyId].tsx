@@ -68,7 +68,7 @@ const PortalPolicy = ({
           <SafeHtml html={html} />
         </div>
       </PublicCard>
-      <PoweredBy className="pt-4" />
+      <PoweredBy className="mt-4" />
     </PublicShell>
   );
 };

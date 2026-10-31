@@ -827,7 +827,7 @@ const PortalPage = ({
         </PublicCard>
       )}
 
-      <PoweredBy className="pt-2" />
+      <PoweredBy className="mt-2" />
     </div>
   );
 };
