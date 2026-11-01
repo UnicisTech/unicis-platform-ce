@@ -160,7 +160,7 @@
         "subprice": "por tenant y > 6 administradores",
         "applications": {
           "0": "Lista de verificación del cuestionario del encargado",
-          "1": "Controles de ciberseguridad: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Controles de ciberseguridad: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestión del inventario de activos",
           "3": "Informe de benchmarking",
           "4": "Lista de verificación de evaluación de proveedores",

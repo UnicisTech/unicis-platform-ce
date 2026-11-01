@@ -160,7 +160,7 @@
         "subprice": "par tenant et > 6 administrateurs",
         "applications": {
           "0": "Liste de vérification du questionnaire du sous-traitant",
-          "1": "Contrôles de cybersécurité : NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Contrôles de cybersécurité : EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestion de l’inventaire des actifs",
           "3": "Rapport de benchmark",
           "4": "Liste de vérification d’évaluation des fournisseurs",

@@ -160,7 +160,7 @@
         "subprice": "pro Mandant und > 6 Admins",
         "applications": {
           "0": "Checkliste für den Auftragsverarbeiter-Fragebogen",
-          "1": "Cybersicherheitskontrollen: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Cybersicherheitskontrollen: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Asset-Inventarverwaltung",
           "3": "Benchmark-Bericht",
           "4": "Checkliste zur Lieferantenbewertung",

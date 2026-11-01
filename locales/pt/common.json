@@ -160,7 +160,7 @@
         "subprice": "por tenant e > 6 administradores",
         "applications": {
           "0": "Checklist de Questionário do Processador",
-          "1": "Controles de Cibersegurança: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Controles de Cibersegurança: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestão de Inventário de Ativos",
           "3": "Relatório de Benchmark",
           "4": "Checklist de Avaliação de Fornecedores",

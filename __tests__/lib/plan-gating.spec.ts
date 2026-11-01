@@ -24,6 +24,20 @@ describe('plan entitlements for Policy Lifecycle Management and Compliance Porta
   });
 });
 
+describe('EU NIS2 Implementing Regulation framework', () => {
+  it('is an Ultimate-only framework', () => {
+    expect(subscriptions.COMMUNITY.avaliableISO).not.toContain(
+      'eunis2_2024_2690'
+    );
+    expect(subscriptions.PREMIUM.avaliableISO).not.toContain(
+      'eunis2_2024_2690'
+    );
+    expect(subscriptions.ULTIMATE.avaliableISO).toContain('eunis2_2024_2690');
+    // the base EU NIS2 framework stays on Premium
+    expect(subscriptions.PREMIUM.avaliableISO).toContain('eunis2');
+  });
+});
+
 describe('billing page lists the modules in every language', () => {
   const locales = ['en', 'de', 'fr', 'es', 'it', 'ja', 'pt'];
   it.each(locales)('%s: Premium names both modules and CyFun', (lng) => {
