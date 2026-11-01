@@ -1286,6 +1286,9 @@ All Create/Add/primary action buttons use Shadcn `<Button variant="default">`. D
 - `risk-management/Dashboard.tsx`
 - `iap/admin/AdminPage.tsx`
 - `shared/ModuleEmptyState.tsx`
+- `shared/UpgradeGate.tsx` (the "Upgrade plan" button)
+
+Toggle switches (`role="switch"`, e.g. Compliance Portal settings) use the same primary colour as the buttons when on: `bg-primary` (`dark:bg-blue-500`), never a different blue such as `sky-*`. Grey (`bg-slate-200 dark:bg-slate-700`) when off.
 
 ---
 

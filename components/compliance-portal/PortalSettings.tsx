@@ -55,9 +55,9 @@ const Switch = ({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
         checked
-          ? 'border-sky-600 bg-sky-600'
+          ? 'border-primary bg-primary dark:border-blue-500 dark:bg-blue-500'
           : 'border-slate-300 bg-slate-200 dark:border-slate-600 dark:bg-slate-700'
       }`}
     >

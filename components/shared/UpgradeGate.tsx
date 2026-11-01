@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lock } from 'lucide-react';
 import { useTranslation } from 'next-i18next';
+import { Button } from '@/components/shadcn/ui/button';
 
 export interface UpgradeGateProps {
   featureName: string;
@@ -32,12 +33,14 @@ export function UpgradeGate({
             {description}
           </p>
         </div>
-        <button
+        <Button
+          type="button"
+          size="sm"
           onClick={onUpgrade}
-          className="btn btn-primary btn-sm text-[12px] flex-shrink-0"
+          className="flex-shrink-0"
         >
           {t('upgrade-gate.upgrade-plan')}
-        </button>
+        </Button>
       </div>
     </div>
   );
