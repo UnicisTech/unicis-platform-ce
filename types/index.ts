@@ -8,4 +8,5 @@ export * from './fleet';
 export * from './iap';
 export * from './pia';
 export * from './rm';
+export * from './incident';
 export * from './notifications';

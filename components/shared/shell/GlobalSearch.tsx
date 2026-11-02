@@ -157,6 +157,7 @@ const TASK_MODULE_LABELS: Record<TaskModuleKey, string> = {
   pia_risk: 'pia',
   csc_controls: 'csc',
   rm_risk: 'rm',
+  incident_report: 'incident',
 };
 
 export function getTaskModuleKeys(properties: unknown): string[] {

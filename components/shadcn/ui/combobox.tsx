@@ -21,7 +21,8 @@ export interface ComboboxOption {
   disabled?: boolean;
 }
 
-export interface ComboboxProps {
+export interface ComboboxProps
+  extends Omit<React.ComponentPropsWithoutRef<'button'>, 'value' | 'onChange'> {
   options: ComboboxOption[];
   value?: string | null;
   onValueChange: (value: string | null) => void;
@@ -47,6 +48,7 @@ export const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       className,
       buttonClassName,
       popoverClassName,
+      ...triggerProps
     },
     ref
   ) => {
@@ -57,6 +59,8 @@ export const Combobox = React.forwardRef<HTMLButtonElement, ComboboxProps>(
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            {...triggerProps}
+            type="button"
             ref={ref}
             variant="outline"
             role="combobox"

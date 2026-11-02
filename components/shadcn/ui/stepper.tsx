@@ -5,9 +5,15 @@ interface StepperProps {
   steps: string[];
   currentStep: number;
   onStepChange?: (step: number) => void;
+  isStepDisabled?: (step: number) => boolean;
 }
 
-export function Stepper({ steps, currentStep, onStepChange }: StepperProps) {
+export function Stepper({
+  steps,
+  currentStep,
+  onStepChange,
+  isStepDisabled,
+}: StepperProps) {
   const progressPct = Math.round(((currentStep + 1) / steps.length) * 100);
 
   return (
@@ -18,11 +24,18 @@ export function Stepper({ steps, currentStep, onStepChange }: StepperProps) {
           <span className="text-[12px] font-semibold text-blue-600 dark:text-blue-400 leading-tight">
             {steps[currentStep]}
           </span>
-          <span className="text-[11px] text-slate-400 flex-shrink-0 ml-2">
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 flex-shrink-0 ml-2">
             {currentStep + 1}&thinsp;/&thinsp;{steps.length}
           </span>
         </div>
-        <div className="h-1 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div
+          role="progressbar"
+          aria-label={steps[currentStep]}
+          aria-valuenow={currentStep + 1}
+          aria-valuemin={0}
+          aria-valuemax={steps.length}
+          className="h-1 w-full bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden"
+        >
           <div
             className="h-full bg-blue-500 dark:bg-blue-400 rounded-full transition-all duration-300"
             style={{ width: `${progressPct}%` }}
@@ -37,20 +50,25 @@ export function Stepper({ steps, currentStep, onStepChange }: StepperProps) {
           const isCompleted = index < currentStep;
           const isClickable = !!onStepChange;
           const isLast = index === steps.length - 1;
+          const Step = isClickable ? 'button' : 'div';
 
           return (
             <React.Fragment key={index}>
               {/* Step */}
-              <div
+              <Step
+                type={isClickable ? 'button' : undefined}
+                disabled={isClickable ? isStepDisabled?.(index) : undefined}
+                aria-current={isActive ? 'step' : undefined}
                 className={cn(
                   'flex min-w-0 flex-col items-center text-center',
-                  isClickable && 'cursor-pointer group'
+                  isClickable && 'cursor-pointer group disabled:cursor-default'
                 )}
                 onClick={isClickable ? () => onStepChange(index) : undefined}
                 style={{ flex: '0 0 auto', maxWidth: '6rem' }}
               >
                 {/* Dot */}
                 <div
+                  aria-hidden="true"
                   className={cn(
                     'w-2.5 h-2.5 rounded-full mb-1.5 transition-all shrink-0',
                     isActive &&
@@ -67,21 +85,28 @@ export function Stepper({ steps, currentStep, onStepChange }: StepperProps) {
                 {/* Label */}
                 <div
                   className={cn(
-                    'text-[10px] leading-tight break-words whitespace-normal [overflow-wrap:anywhere] transition-colors px-0.5',
+                    'text-[11px] leading-tight break-words whitespace-normal [overflow-wrap:anywhere] transition-colors px-0.5',
                     isActive &&
                       'text-blue-600 dark:text-blue-400 font-semibold',
-                    isCompleted && 'text-blue-500 font-medium',
-                    !isActive && !isCompleted && 'text-slate-400',
-                    isClickable && 'group-hover:text-blue-500'
+                    isCompleted &&
+                      'text-blue-600 dark:text-blue-400 font-medium',
+                    !isActive &&
+                      !isCompleted &&
+                      'text-slate-500 dark:text-slate-400',
+                    isClickable &&
+                      'group-hover:text-blue-600 dark:group-hover:text-blue-400'
                   )}
                 >
                   {step}
                 </div>
-              </div>
+              </Step>
 
               {/* Connector line between steps */}
               {!isLast && (
-                <div className="flex-1 flex items-start pt-[5px] mx-1 min-w-0">
+                <div
+                  aria-hidden="true"
+                  className="flex-1 flex items-start pt-[5px] mx-1 min-w-0"
+                >
                   <div
                     className={cn(
                       'h-[2px] w-full rounded-full transition-colors',

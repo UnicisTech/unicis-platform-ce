@@ -1,11 +1,17 @@
 import { z } from 'zod';
 import { cscStatusSchema, isoSchema } from './csc';
+import { incidentReportWriteSchema } from './incident';
 import { piaRiskSchema } from './pia';
 import { rmRiskSchema } from './rm';
 import { rpaProcedureSchema } from './rpa';
 import { tiaProcedureSchema } from './tia';
 
 const emptyPreviousValueSchema = z.tuple([]);
+
+// Previous state and audit metadata are exclusively server-owned.
+export const incidentWriteRequestSchema = z
+  .object({ nextReport: incidentReportWriteSchema })
+  .strict();
 
 export const taskMetadataWriteRequestSchema = z.object({
   data: z.record(z.unknown()).superRefine((data, context) => {
