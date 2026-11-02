@@ -4,6 +4,7 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
+  FormDescription,
 } from '@/components/shadcn/ui/form';
 import { Combobox } from '@/components/shadcn/ui/combobox';
 import { Control } from 'react-hook-form';
@@ -14,9 +15,15 @@ interface Props {
   control: Control<{ task: Task }>;
   name: 'task';
   tasks: Task[];
+  requiredMessage?: string;
 }
 
-export default function TaskPicker({ control, name, tasks }: Props) {
+export default function TaskPicker({
+  control,
+  name,
+  tasks,
+  requiredMessage,
+}: Props) {
   const { t } = useTranslation('common');
 
   const options = tasks.map((task) => ({
@@ -29,12 +36,18 @@ export default function TaskPicker({ control, name, tasks }: Props) {
     <FormField
       control={control}
       name={name}
-      rules={{ required: 'Please select a task.' }}
+      rules={{ required: requiredMessage ?? 'Please select a task.' }}
       render={({ field }) => (
         <FormItem>
           <FormLabel>{t('task')}</FormLabel>
+          <FormDescription className="sr-only">
+            {t('select-task', { defaultValue: 'Select a task' })}
+          </FormDescription>
           <FormControl>
             <Combobox
+              ref={field.ref}
+              onBlur={field.onBlur}
+              aria-required="true"
               options={options}
               value={field.value?.id ? String(field.value.id) : null}
               onValueChange={(taskId) => {
@@ -51,7 +64,7 @@ export default function TaskPicker({ control, name, tasks }: Props) {
               })}
             />
           </FormControl>
-          <FormMessage />
+          <FormMessage role="alert" />
         </FormItem>
       )}
     />

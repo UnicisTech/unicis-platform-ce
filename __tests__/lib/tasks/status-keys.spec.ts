@@ -13,6 +13,7 @@ import {
   taskModuleKeys,
   getTaskModules,
 } from 'lib/tasks';
+import { incidentReportFixture } from '../../helpers/incident';
 
 const validRpaProcedure = [
   { reviewDate: '', controller: '', dpo: '' },
@@ -113,6 +114,21 @@ describe('task priority helpers', () => {
 });
 
 describe('task module key helpers', () => {
+  it('detects only valid incident reports', () => {
+    expect(taskModuleKeys).toContain('incident_report');
+    expect(
+      hasTaskModule(
+        { incident_report: incidentReportFixture },
+        'incident_report'
+      )
+    ).toBe(true);
+    expect(getTaskModules({ incident_report: incidentReportFixture })).toEqual([
+      'incident_report',
+    ]);
+    expect(hasTaskModule({ incident_report: {} }, 'incident_report')).toBe(
+      false
+    );
+  });
   it('isTaskModuleKey accepts valid module keys', () => {
     for (const key of taskModuleKeys) {
       expect(isTaskModuleKey(key)).toBe(true);

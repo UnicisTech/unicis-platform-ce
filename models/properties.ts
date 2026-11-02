@@ -2,8 +2,9 @@ import type { Prisma } from '@/generated/client';
 import { runSerializableTransaction } from '@/lib/prisma-transaction';
 
 type PropertiesMutation = (
-  properties: Prisma.JsonValue
-) => Prisma.InputJsonValue;
+  properties: Prisma.JsonValue,
+  tx: Prisma.TransactionClient
+) => Prisma.InputJsonValue | Promise<Prisma.InputJsonValue>;
 
 export const updateTaskPropertiesBySlugAndNumber = async ({
   slug,
@@ -32,7 +33,7 @@ export const updateTaskPropertiesBySlugAndNumber = async ({
 
     return tx.task.update({
       where: { id: task.id },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
   });
 
@@ -55,7 +56,7 @@ export const updateTaskPropertiesById = async ({
 
     return tx.task.update({
       where: { id: taskId },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
   });
 

@@ -8,6 +8,7 @@ const moduleLabels: Record<(typeof taskModuleKeys)[number], string> = {
   pia_risk: 'PIA',
   rm_risk: 'RM',
   csc_controls: 'CSC',
+  incident_report: 'INC',
 };
 
 type Props = {

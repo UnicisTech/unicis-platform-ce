@@ -7,6 +7,7 @@ export type TaskAuditPropertyKey =
   | 'tia_audit_logs'
   | 'pia_audit_logs'
   | 'rm_audit_logs'
+  | 'incident_audit_logs'
   | 'csc_audit_logs';
 
 type TaskAuditPropertyValues = Required<

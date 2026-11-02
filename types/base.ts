@@ -6,6 +6,7 @@ import type { TaskRpaProperties } from './rpa';
 import type { TaskPiaProperties } from './pia';
 import { TeamIapProperties } from './iap';
 import type { TaskRmProperties } from './rm';
+import type { TaskIncidentProperties } from './incident';
 import type { Session } from 'next-auth';
 
 export const componentStatuses = [
@@ -207,6 +208,7 @@ export type TaskProperties = TaskTiaProperties &
   TaskRpaProperties &
   TaskPiaProperties &
   TaskRmProperties &
+  TaskIncidentProperties &
   TaskAuditLogProperties;
 
 /** @deprecated Use TaskComment instead. */

@@ -1704,5 +1704,8 @@
   "only-numbers-allowed": "Only numbers allowed",
   "pair": "Pair",
   "asset-name": "Asset Name",
-  "query-failed": "Query failed"
+  "query-failed": "Query failed",
+  "incident-report": "Incident Report",
+  "incident-created": "Incident report created",
+  "incident-updated": "Incident report updated"
 }
