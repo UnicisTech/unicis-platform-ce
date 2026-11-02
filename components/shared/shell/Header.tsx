@@ -23,6 +23,7 @@ import {
   hasRmRisk,
   hasRpaProcedure,
   hasTiaProcedure,
+  hasIncidentReport,
 } from '@/lib/properties';
 
 // ── Route → display title + record count ─────────────────────────────────────
@@ -59,20 +60,36 @@ function useModuleTitle(): ModuleTitle {
   const { tag } = useGetTagId(fleetTeamId, tagId);
 
   // Total items per module — mirrors the counts each module's own table shows.
-  const { rpaCount, tiaCount, piaCount, rmCount } = useMemo(() => {
-    if (!tasks) return { rpaCount: 0, tiaCount: 0, piaCount: 0, rmCount: 0 };
-    let rpa = 0;
-    let tia = 0;
-    let pia = 0;
-    let rm = 0;
-    for (const task of tasks) {
-      if (hasRpaProcedure(task.properties)) rpa++;
-      if (hasTiaProcedure(task.properties)) tia++;
-      if (hasPiaRisk(task.properties)) pia++;
-      if (hasRmRisk(task.properties)) rm++;
-    }
-    return { rpaCount: rpa, tiaCount: tia, piaCount: pia, rmCount: rm };
-  }, [tasks]);
+  const { rpaCount, tiaCount, piaCount, rmCount, incidentCount } =
+    useMemo(() => {
+      if (!tasks)
+        return {
+          rpaCount: 0,
+          tiaCount: 0,
+          piaCount: 0,
+          rmCount: 0,
+          incidentCount: 0,
+        };
+      let rpa = 0;
+      let tia = 0;
+      let pia = 0;
+      let rm = 0;
+      let incidents = 0;
+      for (const task of tasks) {
+        if (hasRpaProcedure(task.properties)) rpa++;
+        if (hasTiaProcedure(task.properties)) tia++;
+        if (hasPiaRisk(task.properties)) pia++;
+        if (hasRmRisk(task.properties)) rm++;
+        if (hasIncidentReport(task.properties)) incidents++;
+      }
+      return {
+        rpaCount: rpa,
+        tiaCount: tia,
+        piaCount: pia,
+        rmCount: rm,
+        incidentCount: incidents,
+      };
+    }, [tasks]);
 
   // Count controls in the currently selected framework tab only — the tab
   // itself lives in ?framework= (set by Dashboards.tsx) since it's local UI
@@ -164,6 +181,8 @@ function useModuleTitle(): ModuleTitle {
       return { title: t('iap'), count: iapCount };
     if (relative.startsWith('/risk-management'))
       return { title: t('rm'), count: rmCount };
+    if (relative.startsWith('/incident-management'))
+      return { title: t('incident-management'), count: incidentCount };
     const assetDetailMatch = relative.match(/^\/assets\/([^/]+)/);
     if (assetDetailMatch) {
       return {
@@ -251,6 +270,7 @@ function useModuleTitle(): ModuleTitle {
     tiaCount,
     piaCount,
     rmCount,
+    incidentCount,
     cscCount,
     iapCount,
     assetSubTitle,

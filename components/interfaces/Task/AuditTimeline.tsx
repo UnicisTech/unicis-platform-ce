@@ -137,8 +137,8 @@ export function AuditTimeline<T extends TimelineLog>({
         {current.map((log, idx) => {
           // Resolve actor name
           const actorName =
-            (log.actor?.id ? membersById?.get(log.actor.id) : undefined) ??
-            log.actor?.name ??
+            (log.actor?.id ? membersById?.get(log.actor.id) : undefined) ||
+            log.actor?.name ||
             t('unknown-user');
 
           // Event label
@@ -182,7 +182,7 @@ export function AuditTimeline<T extends TimelineLog>({
                       </>
                     )}
                   </span>
-                  <span className="text-[11px] text-slate-400 ml-auto">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-auto">
                     {relativeTime(log.date)}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export function AuditTimeline<T extends TimelineLog>({
                   ))}
 
                 {/* Absolute timestamp */}
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {new Date(log.date).toLocaleString()}
                 </p>
               </div>

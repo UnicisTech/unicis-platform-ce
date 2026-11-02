@@ -1707,5 +1707,9 @@
   "query-failed": "Query failed",
   "incident-report": "Incident Report",
   "incident-created": "Incident report created",
-  "incident-updated": "Incident report updated"
+  "incident-updated": "Incident report updated",
+  "incident-management": "Incident Management",
+  "incident-deleted": "Incident report deleted",
+  "incident-has-not-been-created-for-this-task": "No incident report has been created for this task",
+  "incident-audit-logs": "Incident history"
 }

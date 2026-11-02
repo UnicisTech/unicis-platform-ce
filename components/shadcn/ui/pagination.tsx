@@ -21,7 +21,7 @@ const PaginationContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ul
     ref={ref}
-    className={cn('flex flex-row items-center gap-1', className)}
+    className={cn('flex flex-row flex-wrap items-center gap-1', className)}
     {...props}
   />
 ));
@@ -68,6 +68,7 @@ const PaginationPrevious = ({
 
   return (
     <PaginationLink
+      href="#"
       aria-label="Go to previous page"
       size="default"
       className={cn('gap-1 pl-2.5', className)}
@@ -88,6 +89,7 @@ const PaginationNext = ({
 
   return (
     <PaginationLink
+      href="#"
       aria-label="Go to next page"
       size="default"
       className={cn('gap-1 pr-2.5', className)}

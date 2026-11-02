@@ -72,6 +72,10 @@ export const taskNavigations = (activeTab: string) => {
       name: 'Risk Management',
       active: activeTab === 'Risk Management',
     },
+    {
+      name: 'Incident Management',
+      active: activeTab === 'Incident Management',
+    },
   ];
 };
 

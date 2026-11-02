@@ -110,7 +110,41 @@
     "invalid-value": "Enter a valid value",
     "server-field": "Please check {{field}} and try again"
   },
+  "loading": "Loading incidents…",
+  "loading-reporter": "Loading reporter…",
+  "table": {
+    "caption": "Incident reports",
+    "id": "ID",
+    "name": "Incident name",
+    "status": "Status",
+    "classification": "Classification",
+    "attack-type": "Attack type",
+    "severity": "Severity",
+    "asset-name": "Asset",
+    "reporter": "Reporter",
+    "date-of-detection": "Detected",
+    "open": "Open {{id}}: {{name}}"
+  },
+  "actions": {
+    "edit": "Edit {{id}}: {{name}}",
+    "delete": "Delete {{id}}: {{name}}",
+    "retry": "Retry"
+  },
+  "panel": { "tabs-label": "Incident report sections" },
+  "empty-state": {
+    "title": "No incidents reported yet",
+    "description": "Track security and privacy incidents against your tasks — status, severity, root cause, and remediation."
+  },
+  "delete": {
+    "title": "Delete incident report?",
+    "description": "This removes the report from the task. The task, its attachments, other module data and incident history are kept.",
+    "deleting": "Deleting…"
+  },
+  "audit": { "unset": "Not set" },
   "errors": {
+    "tasks-load": "Incidents could not be loaded. Retry to load the task list.",
+    "members-display": "Team members could not be loaded. Some names may be unavailable.",
+    "delete-refresh-failed": "The report was deleted, but the view could not be refreshed. Reload the page.",
     "members-load": "Reporters could not be loaded. Retry before continuing.",
     "validation": "Some details could not be saved. Review the highlighted fields and try again.",
     "session-expired": "Your session has expired. Sign in again before saving.",

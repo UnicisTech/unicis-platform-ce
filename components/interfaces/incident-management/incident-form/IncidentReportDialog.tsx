@@ -406,7 +406,7 @@ function IncidentReportSession({
               {membersError && (
                 <div
                   role="alert"
-                  className="space-y-2 text-sm text-destructive"
+                  className="space-y-2 text-sm text-red-700 dark:text-red-400"
                 >
                   <p>{t('incident:errors.members-load')}</p>
                   <Button
@@ -421,7 +421,10 @@ function IncidentReportSession({
                 </div>
               )}
               {!permissionsLoading && (permissionsError || !canWrite) && (
-                <p role="alert" className="text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="text-sm text-red-700 dark:text-red-400"
+                >
                   {t('errors.forbiddenResource')}
                 </p>
               )}
@@ -430,7 +433,7 @@ function IncidentReportSession({
                   ref={errorRef}
                   tabIndex={-1}
                   role="alert"
-                  className="text-sm text-destructive"
+                  className="text-sm text-red-700 dark:text-red-400"
                 >
                   {rootError}
                 </p>
