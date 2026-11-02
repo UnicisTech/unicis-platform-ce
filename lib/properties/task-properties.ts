@@ -6,7 +6,6 @@ import {
   auditLogSchema,
   cscAuditLogSchema,
   cscControlsSchema,
-  incidentReportSchema,
   piaRiskSchema,
   rmRiskSchema,
   rpaProcedureSchema,
@@ -24,7 +23,6 @@ const knownTaskPropertySchemas = {
   pia_risk: piaRiskSchema,
   rm_risk: rmRiskSchema,
   csc_controls: cscControlsSchema,
-  incident_report: incidentReportSchema,
 } as const;
 
 const auditLogPropertySchemas = {
@@ -34,7 +32,6 @@ const auditLogPropertySchemas = {
   pia_audit_logs: auditLogSchema,
   rm_audit_logs: auditLogSchema,
   csc_audit_logs: cscAuditLogSchema,
-  incident_audit_logs: auditLogSchema,
 } as const;
 
 const parseAuditLogProperty = (

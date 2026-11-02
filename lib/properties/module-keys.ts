@@ -4,7 +4,6 @@ export const taskModuleKeys = [
   'pia_risk',
   'rm_risk',
   'csc_controls',
-  'incident_report',
 ] as const;
 
 export type TaskModuleKey = (typeof taskModuleKeys)[number];
