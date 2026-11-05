@@ -8,7 +8,6 @@ import {
 import { QueueListIcon, ChartBarIcon } from '@heroicons/react/24/solid';
 import { useTranslation } from 'next-i18next';
 import { useMemo } from 'react';
-import { ShieldAlert } from 'lucide-react';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeamTasks from 'hooks/useTeamTasks';
 import useTeam from 'hooks/useTeam';
@@ -218,7 +217,11 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       ? {
           name: t('incident-management'),
           href: `/teams/${slug}/incident-management`,
-          icon: ShieldAlert,
+          icon: () => (
+            <span aria-hidden="true">
+              <Icon src="/unicis-incident-logo.svg" />
+            </span>
+          ),
           active: activePathname === `/teams/${slug}/incident-management`,
           badge:
             openIncidentCount > 0

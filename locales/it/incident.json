@@ -156,5 +156,10 @@
     "refresh-failed": "Il rapporto è stato salvato, ma non è stato possibile aggiornare la vista. Ricarica la pagina.",
     "report-exists": "Esiste già una segnalazione di incidente per questa attività. Ricarica la pagina per modificarla.",
     "report-not-found": "Questa segnalazione di incidente non esiste più. Ricarica la pagina prima di crearne un’altra."
+  },
+  "list": {
+    "severity-filter": "Filtra per gravità",
+    "classification-filter": "Filtra per classificazione",
+    "no-results": "Nessun incidente corrisponde ai filtri selezionati."
   }
 }

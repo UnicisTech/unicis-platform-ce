@@ -156,5 +156,10 @@
     "refresh-failed": "The report was saved, but the view could not be refreshed. Reload the page.",
     "report-exists": "An incident report already exists for this task. Reload the page to edit it.",
     "report-not-found": "This incident report no longer exists. Reload the page before creating another report."
+  },
+  "list": {
+    "severity-filter": "Filter by severity",
+    "classification-filter": "Filter by classification",
+    "no-results": "No incidents match the selected filters."
   }
 }

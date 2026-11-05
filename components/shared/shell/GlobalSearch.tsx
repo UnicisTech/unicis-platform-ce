@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import Image from 'next/image';
-import { Search, ShieldAlert } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { ChartBarIcon, QueueListIcon } from '@heroicons/react/24/solid';
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 import {
@@ -111,12 +111,7 @@ const MODULE_ITEMS: {
   {
     labelKey: 'incident-management',
     path: '/incident-management',
-    Icon: () => (
-      <ShieldAlert
-        className="w-4 h-4 text-orange-700 dark:text-orange-400 flex-shrink-0"
-        aria-hidden="true"
-      />
-    ),
+    Icon: () => <LogoIcon src="/unicis-incident-logo.svg" />,
   },
 ];
 
@@ -340,10 +335,7 @@ function TaskRow({ task }: { task: Task }) {
           <LogoIcon src="/unicis-risk-logo.png" />
         )}
         {moduleKeys.length === 1 && moduleKeys[0] === 'incident' && (
-          <ShieldAlert
-            className="w-4 h-4 text-orange-700 dark:text-orange-400"
-            aria-hidden="true"
-          />
+          <LogoIcon src="/unicis-incident-logo.svg" />
         )}
         {(moduleKeys.length === 0 || moduleKeys.length > 1) && (
           <QueueListIcon className="w-4 h-4 fill-blue-600" />

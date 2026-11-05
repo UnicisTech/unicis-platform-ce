@@ -156,5 +156,10 @@
     "refresh-failed": "El informe se guardó, pero no se pudo actualizar la vista. Recargue la página.",
     "report-exists": "Ya existe un informe de incidente para esta tarea. Recarga la página para editarlo.",
     "report-not-found": "Este informe de incidente ya no existe. Recarga la página antes de crear otro."
+  },
+  "list": {
+    "severity-filter": "Filtrar por gravedad",
+    "classification-filter": "Filtrar por clasificación",
+    "no-results": "Ningún incidente coincide con los filtros seleccionados."
   }
 }

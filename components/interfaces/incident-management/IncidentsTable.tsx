@@ -1,3 +1,4 @@
+import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { Pencil, Trash2 } from 'lucide-react';
@@ -6,6 +7,10 @@ import useCanAccess from 'hooks/useCanAccess';
 import usePagination from 'hooks/usePagination';
 import useTeamMembersMap from 'hooks/useTeamMembersMap';
 import { formatIncidentDate } from '@/lib/incident/helpers';
+import {
+  filterIncidentTasks,
+  type IncidentListFilters,
+} from '@/lib/incident/list';
 import { Button } from '@/components/shadcn/ui/button';
 import PaginationControls from '@/components/shadcn/ui/audit-pagination';
 import {
@@ -14,6 +19,8 @@ import {
 } from '@/components/shared/ManagementCard';
 import IncidentStatusBadge from '@/components/shared/IncidentStatusBadge';
 import IncidentSeverityBadge from '@/components/shared/IncidentSeverityBadge';
+import IncidentTableToolbar from './IncidentTableToolbar';
+import IncidentExportMenu from './IncidentExportMenu';
 
 const TH =
   'px-3 py-2 text-left text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide whitespace-nowrap';
@@ -22,13 +29,17 @@ const TD = 'px-3 py-2 text-[12px] text-slate-700 dark:text-slate-200';
 export default function IncidentsTable({
   slug,
   tasks,
-  perPage = 10,
+  perPage: initialPerPage = 10,
   editHandler,
   deleteHandler,
+  actions,
+  teamName = 'Team',
 }: {
   slug: string;
   tasks: TaskWithIncidentReport[];
   perPage?: number;
+  actions?: ReactNode;
+  teamName?: string;
   editHandler: (task: TaskWithIncidentReport) => void;
   deleteHandler: (task: TaskWithIncidentReport) => void;
 }) {
@@ -36,10 +47,42 @@ export default function IncidentsTable({
   const { canAccess } = useCanAccess(slug);
   const canWrite = canAccess('task', ['update']);
   const { membersById, isLoading, isError } = useTeamMembersMap(slug);
-  const pagination = usePagination(tasks, perPage);
   const locale = i18n.resolvedLanguage || i18n.language || 'en';
+  const [filters, setFilters] = useState<IncidentListFilters>({
+    statuses: [],
+    severities: [],
+    classifications: [],
+  });
+  const [perPage, setPerPage] = useState(initialPerPage);
+  const selectedTasks = useMemo(
+    () => filterIncidentTasks(tasks, filters),
+    [tasks, filters]
+  );
+  const pagination = usePagination(selectedTasks, perPage);
   return (
     <div className="min-w-0 space-y-3">
+      <IncidentTableToolbar
+        filters={filters}
+        onFiltersChange={(value) => {
+          setFilters(value);
+          pagination.goToPage(1);
+        }}
+        perPage={perPage}
+        onPerPageChange={(value) => {
+          setPerPage(value);
+          pagination.goToPage(1);
+        }}
+        actions={
+          <>
+            <IncidentExportMenu
+              tasks={tasks}
+              teamName={teamName}
+              membersById={membersById}
+            />
+            {actions}
+          </>
+        }
+      />
       {isError && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {t('incident:errors.members-display')}
@@ -74,6 +117,16 @@ export default function IncidentsTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+              {selectedTasks.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={canWrite ? 10 : 9}
+                    className={`${TD} py-10 text-center`}
+                  >
+                    {t('incident:list.no-results')}
+                  </td>
+                </tr>
+              )}
               {pagination.pageData.map((task) => {
                 const report = task.properties.incident_report;
                 const id = `INC-${task.taskNumber}`;

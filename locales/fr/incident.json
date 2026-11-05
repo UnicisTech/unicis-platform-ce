@@ -156,5 +156,10 @@
     "refresh-failed": "Le rapport a été enregistré, mais la vue n’a pas pu être actualisée. Rechargez la page.",
     "report-exists": "Un rapport d’incident existe déjà pour cette tâche. Rechargez la page pour le modifier.",
     "report-not-found": "Ce rapport d’incident n’existe plus. Rechargez la page avant d’en créer un autre."
+  },
+  "list": {
+    "severity-filter": "Filtrer par gravité",
+    "classification-filter": "Filtrer par classification",
+    "no-results": "Aucun incident ne correspond aux filtres sélectionnés."
   }
 }

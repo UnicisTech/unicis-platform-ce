@@ -156,5 +156,10 @@
     "refresh-failed": "Der Bericht wurde gespeichert, aber die Ansicht konnte nicht aktualisiert werden. Laden Sie die Seite neu.",
     "report-exists": "Für diese Aufgabe existiert bereits ein Vorfallsbericht. Laden Sie die Seite neu, um ihn zu bearbeiten.",
     "report-not-found": "Dieser Vorfallsbericht existiert nicht mehr. Laden Sie die Seite neu, bevor Sie einen weiteren Bericht erstellen."
+  },
+  "list": {
+    "severity-filter": "Nach Schweregrad filtern",
+    "classification-filter": "Nach Klassifizierung filtern",
+    "no-results": "Keine Vorfälle entsprechen den ausgewählten Filtern."
   }
 }

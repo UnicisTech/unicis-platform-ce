@@ -32,6 +32,11 @@ const mockClose = jest.fn();
 const mockSuccess = jest.fn();
 const mockToastError = jest.fn();
 const mockFetch = jest.fn();
+const mockExportXlsx = jest.fn();
+const mockExportOds = jest.fn();
+const mockExportCsv = jest.fn();
+const mockExportHtml = jest.fn();
+const mockExportPdf = jest.fn();
 let mockCanRead = true;
 let mockCanWrite = true;
 let mockAccessLoading = false;
@@ -52,6 +57,17 @@ jest.mock('hooks/useCanAccess', () => ({
     isLoading: mockAccessLoading,
     isError: false,
   }),
+}));
+jest.mock('hooks/useTeam', () => ({
+  __esModule: true,
+  default: () => ({ team: { name: 'Test team' } }),
+}));
+jest.mock('lib/incident/export', () => ({
+  exportIncidentsXlsx: (...args: unknown[]) => mockExportXlsx(...args),
+  exportIncidentsOds: (...args: unknown[]) => mockExportOds(...args),
+  exportIncidentsCsv: (...args: unknown[]) => mockExportCsv(...args),
+  exportIncidentsHtml: (...args: unknown[]) => mockExportHtml(...args),
+  exportIncidentsPdf: (...args: unknown[]) => mockExportPdf(...args),
 }));
 jest.mock('hooks/useTeamTasks', () => ({
   __esModule: true,
@@ -199,7 +215,9 @@ describe('incident table and badges', () => {
       />
     );
     expect(screen.getAllByRole('columnheader')).toHaveLength(9);
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^(Create|Edit|Delete) / })
+    ).not.toBeInTheDocument();
     expect(screen.getByText('Not found')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Team members could not be loaded'
@@ -508,6 +526,48 @@ describe('incident deletion', () => {
 });
 
 describe('incident dashboard integration', () => {
+  it.each([
+    ['Excel (.xlsx)', mockExportXlsx],
+    ['OpenDocument (.ods)', mockExportOds],
+    ['CSV (.csv)', mockExportCsv],
+    ['HTML', mockExportHtml],
+    ['PDF', mockExportPdf],
+  ] as const)(
+    'exports the incident table using %s',
+    async (format, exporter) => {
+      mount(<Dashboard />);
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Export' }), {
+        key: 'ArrowDown',
+      });
+      fireEvent.click(await screen.findByRole('menuitem', { name: format }));
+      await waitFor(() =>
+        expect(exporter).toHaveBeenCalledWith(
+          [reported],
+          'Test team',
+          expect.any(Function),
+          mockNames
+        )
+      );
+      expect(mockFetch).not.toHaveBeenCalled();
+    }
+  );
+
+  it('reports export failure and keeps the list available for retry', async () => {
+    mockExportCsv.mockRejectedValueOnce(new Error('Export failed'));
+    mount(<Dashboard />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Export' }), {
+      key: 'ArrowDown',
+    });
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'CSV (.csv)' })
+    );
+    await waitFor(() =>
+      expect(mockToastError).toHaveBeenCalledWith(common.errors.requestFailed)
+    );
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
+  });
+
   it('shows loading and failed-load states instead of a misleading empty module', () => {
     mockLoading = true;
     mockTasks = undefined;
@@ -579,7 +639,9 @@ describe('incident dashboard integration', () => {
     mockCanWrite = false;
     const view = mount(<Dashboard />);
     expect(screen.getByRole('table')).toBeInTheDocument();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^(Create|Edit|Delete) / })
+    ).not.toBeInTheDocument();
     mockCanRead = false;
     view.rerender(<Dashboard />);
     expect(screen.getByRole('alert')).toHaveTextContent(

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
-import { ShieldAlert } from 'lucide-react';
 import type { Task } from 'types';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeamTasks from 'hooks/useTeamTasks';
+import useTeam from 'hooks/useTeam';
 import { taskHasIncidentReport } from '@/lib/properties/selectors';
 import { ModuleEmptyState } from '@/components/shared/ModuleEmptyState';
 import { Button } from '@/components/shadcn/ui/button';
@@ -16,6 +16,7 @@ export default function IncidentManagementDashboard() {
   const { t } = useTranslation(['common', 'incident']);
   const { query } = useRouter();
   const slug = typeof query.slug === 'string' ? query.slug : '';
+  const { team } = useTeam(slug || undefined);
   const { tasks, isLoading, isError, mutateTasks } = useTeamTasks(
     slug || undefined
   );
@@ -62,18 +63,21 @@ export default function IncidentManagementDashboard() {
     setEditTask(undefined);
     setFormOpen(true);
   };
+  const createButton = canWrite ? (
+    <Button type="button" onClick={create}>
+      {t('incident:dialog.create-title')}
+    </Button>
+  ) : null;
   return (
     <section aria-label={t('incident-management')} className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-        {canWrite && (
-          <Button type="button" onClick={create}>
-            {t('incident:dialog.create-title')}
-          </Button>
-        )}
-      </div>
+      {incidents.length === 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+          {createButton}
+        </div>
+      )}
       {incidents.length === 0 ? (
         <ModuleEmptyState
-          icon={ShieldAlert}
+          icon="/unicis-incident-logo.svg"
           title={t('incident:empty-state.title')}
           description={t('incident:empty-state.description')}
           ctaLabel={canWrite ? t('incident:dialog.create-title') : undefined}
@@ -83,6 +87,8 @@ export default function IncidentManagementDashboard() {
         <IncidentsTable
           slug={slug}
           tasks={incidents}
+          teamName={team?.name}
+          actions={createButton}
           editHandler={(task) => {
             setEditTask(task);
             setFormOpen(true);
