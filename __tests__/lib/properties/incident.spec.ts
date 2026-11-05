@@ -6,6 +6,8 @@ import {
   hasIncidentReport,
   hasTaskModule,
   incidentReportSchema,
+  incidentReportPatchSchema,
+  incidentPatchRequestSchema,
   incidentWriteRequestSchema,
   isTaskModuleKey,
   parseTaskProperties,
@@ -195,6 +197,39 @@ describe('incident validation and property boundaries', () => {
         false
       );
     }
+  });
+
+  it('keeps patches partial, preserving explicit clears and excluding undefined values', () => {
+    expect(incidentReportPatchSchema.parse({})).toEqual({});
+    expect(
+      incidentReportPatchSchema.parse({
+        AssetName: '  New asset  ',
+        SuspectedUnlawfulAct: undefined,
+      })
+    ).toEqual({ AssetName: 'New asset' });
+    expect(
+      incidentReportPatchSchema.parse({
+        AssetName: '  ',
+        HandlingDate: '',
+        CrossBorderImpact: false,
+      })
+    ).toEqual({ AssetName: '', HandlingDate: '', CrossBorderImpact: false });
+    // Cross-field rules require the current DB report and are checked after merge.
+    expect(
+      incidentReportPatchSchema.safeParse({ CrossBorderImpact: true }).success
+    ).toBe(true);
+  });
+
+  it.each([
+    { changes: null },
+    { changes: [] },
+    { changes: { Status: 'unknown' } },
+    { changes: { Description: '' } },
+    { changes: { AssetName: null } },
+    { changes: { incident_audit_logs: [] } },
+    { changes: {}, prevReport: incidentReportFixture },
+  ])('rejects invalid or forged partial request %j', (input) => {
+    expect(incidentPatchRequestSchema.safeParse(input).success).toBe(false);
   });
 
   it('reads stored reports without time-dependent or membership-dependent validation', () => {

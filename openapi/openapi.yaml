@@ -614,11 +614,98 @@ components:
     IncidentWriteRequest:
       type: object
       additionalProperties: false
-      description: Full-report upsert. Previous report, actor, and audit logs are server-owned and must not be supplied.
+      description: Create a complete report on a task with no existing report. Previous report, actor, and audit logs are server-owned and must not be supplied.
       required: [nextReport]
       properties:
         nextReport:
           $ref: '#/components/schemas/IncidentReport'
+
+    IncidentReportChanges:
+      type: object
+      additionalProperties: false
+      description: |
+        Only the fields to change. All fields are optional here; required report
+        fields must remain valid after merging with the stored report. Omitted
+        fields and flags are preserved. Empty optional strings clear a field.
+        No boolean defaults are applied to a patch. Null values are not accepted.
+      properties:
+        Status:
+          type: string
+          enum: [pending, start, declared, stable, active, resolved, completed]
+        Classification:
+          type: string
+          enum:
+            [
+              general,
+              confidentiality,
+              integrity,
+              availability,
+              access_control,
+              vulnerabilities,
+              technical_failure,
+              theft_or_loss,
+            ]
+        AttackType:
+          type: string
+          enum: [denial_of_service, unauthorised_access, malware, abuse, others]
+        Severity:
+          type: string
+          enum: [low, medium, high, critical]
+        AssetName:
+          type: string
+          maxLength: 200
+        ReporterId:
+          type: string
+          minLength: 1
+          description: User.id (not TeamMember.id) of a current member of the task's team. Membership is checked when saving, not when reading history.
+        DateOfDetection:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Valid YYYY-MM-DD calendar date, no later than today in UTC when saving.
+        HandlingDate:
+          type: string
+          description: Optional YYYY-MM-DD date on or after DateOfDetection. Empty string is treated as absent; future handling dates are allowed.
+          pattern: '^$|^\d{4}-\d{2}-\d{2}$'
+        Description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        Scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        RootCause:
+          type: string
+          maxLength: 2000
+        CorrectiveActions:
+          type: string
+          maxLength: 2000
+        PreventiveActions:
+          type: string
+          maxLength: 2000
+        SuspectedUnlawfulAct:
+          type: boolean
+        UnlawfulActDescription:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when SuspectedUnlawfulAct is true.
+        CrossBorderImpact:
+          type: boolean
+        CrossBorderImpactDetails:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when CrossBorderImpact is true.
+    IncidentPatchRequest:
+      type: object
+      additionalProperties: false
+      required: [changes]
+      properties:
+        changes:
+          $ref: '#/components/schemas/IncidentReportChanges'
+      example:
+        changes:
+          AssetName: Updated asset
 
     IncidentValidationError:
       type: object
@@ -1282,16 +1369,16 @@ paths:
           minimum: 1
           maximum: 9007199254740991
     post:
-      operationId: saveIncidentReport
+      operationId: createIncidentReport
       tags: [Incident Management]
-      summary: Create or replace a task's incident report
+      summary: Create a task's incident report
       description: |
         Requires team access and task:update (OWNER, ADMIN, MEMBER; AUDITOR is read-only).
         Use the existing task GET endpoint with task:read to retrieve the report and
         incident_audit_logs. GET on this endpoint returns 405.
         Report and audit changes commit together in a Serializable transaction.
-        Concurrent full-report saves use last-write-wins; audit diffs reflect stored state.
-        No-op saves add no audit or analytics event. Other task properties are preserved.
+        Only creates a report when none exists; returns 409 for duplicate creation.
+        Other task properties are preserved; clients never supply audit metadata.
       security:
         - bearerAuth: []
         - cookieAuth: []
@@ -1303,7 +1390,73 @@ paths:
               $ref: '#/components/schemas/IncidentWriteRequest'
       responses:
         '200':
-          description: Report saved, including its audit history
+          description: Report created, including its audit history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      task:
+                        $ref: '#/components/schemas/Task'
+                  error:
+                    nullable: true
+        '400':
+          description: Invalid task parameters, report fields, or reporter membership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: An incident report already exists; use PATCH to update it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          description: Write failed; no success event is emitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: updateIncidentReport
+      tags: [Incident Management]
+      summary: Partially update a task's incident report
+      description: |
+        Requires team access and task:update (OWNER, ADMIN, MEMBER; AUDITOR is read-only).
+        Use the existing task GET endpoint with task:read to retrieve the report and
+        incident_audit_logs. GET on this endpoint returns 405.
+        Report and audit changes commit together in a Serializable transaction.
+        Requires an existing incident report; returns 404 if the task or report is missing.
+        Merges supplied fields with the latest database report inside the transaction,
+        then validates the full result and current reporter membership.
+        Omitted fields and flags stay unchanged; empty optional strings clear a field.
+        Required fields cannot be cleared. Concurrent changes to different fields are
+        preserved; concurrent changes to the same field use the last committed value.
+        No-op updates add no audit or analytics event. Other properties are preserved.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentPatchRequest'
+      responses:
+        '200':
+          description: Report updated, including its audit history
           content:
             application/json:
               schema:

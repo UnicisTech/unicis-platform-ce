@@ -130,7 +130,9 @@
     "delete": "Delete {{id}}: {{name}}",
     "retry": "Retry"
   },
-  "panel": { "tabs-label": "Incident report sections" },
+  "panel": {
+    "tabs-label": "Incident report sections"
+  },
   "empty-state": {
     "title": "No incidents reported yet",
     "description": "Track security and privacy incidents against your tasks — status, severity, root cause, and remediation."
@@ -140,7 +142,9 @@
     "description": "This removes the report from the task. The task, its attachments, other module data and incident history are kept.",
     "deleting": "Deleting…"
   },
-  "audit": { "unset": "Not set" },
+  "audit": {
+    "unset": "Not set"
+  },
   "errors": {
     "tasks-load": "Incidents could not be loaded. Retry to load the task list.",
     "members-display": "Team members could not be loaded. Some names may be unavailable.",
@@ -149,6 +153,8 @@
     "validation": "Some details could not be saved. Review the highlighted fields and try again.",
     "session-expired": "Your session has expired. Sign in again before saving.",
     "task-not-found": "This task is no longer available. Your changes have not been saved.",
-    "refresh-failed": "The report was saved, but the view could not be refreshed. Reload the page."
+    "refresh-failed": "The report was saved, but the view could not be refreshed. Reload the page.",
+    "report-exists": "An incident report already exists for this task. Reload the page to edit it.",
+    "report-not-found": "This incident report no longer exists. Reload the page before creating another report."
   }
 }

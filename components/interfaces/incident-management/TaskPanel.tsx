@@ -128,7 +128,7 @@ function ReportDetails({
             tabIndex={index === activeTab ? 0 : -1}
             onClick={() => setActiveTab(index)}
             onKeyDown={(event) => changeTabByKey(event, index)}
-            className={`px-3 py-[6px] text-[12px] font-medium rounded-md whitespace-nowrap ${index === activeTab ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+            className={`max-w-full px-3 py-[6px] text-[12px] font-medium rounded-md whitespace-normal break-words [overflow-wrap:anywhere] ${index === activeTab ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
           >
             {t(`incident:steps.${step}`)}
           </button>

@@ -104,6 +104,9 @@ interface AuditTimelineProps<T extends TimelineLog> {
   translateEvent?: (event: string) => string;
   /** Translate the field name (e.g. 'category' → 'Category') */
   translateField?: (field: string) => string;
+  /** Optional localized timestamps; existing callers retain their formatting. */
+  formatRelativeTime?: (timestamp: number) => string;
+  formatTimestamp?: (timestamp: number) => string;
 }
 
 export function AuditTimeline<T extends TimelineLog>({
@@ -112,6 +115,8 @@ export function AuditTimeline<T extends TimelineLog>({
   renderDiff,
   translateEvent,
   translateField,
+  formatRelativeTime = relativeTime,
+  formatTimestamp = (timestamp) => new Date(timestamp).toLocaleString(),
 }: AuditTimelineProps<T>) {
   const { t } = useTranslation('common');
   const [page, setPage] = useState(1);
@@ -183,7 +188,7 @@ export function AuditTimeline<T extends TimelineLog>({
                     )}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 ml-auto">
-                    {relativeTime(log.date)}
+                    {formatRelativeTime(log.date)}
                   </span>
                 </div>
 
@@ -200,7 +205,7 @@ export function AuditTimeline<T extends TimelineLog>({
 
                 {/* Absolute timestamp */}
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  {new Date(log.date).toLocaleString()}
+                  {formatTimestamp(log.date)}
                 </p>
               </div>
             </li>

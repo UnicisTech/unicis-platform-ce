@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-incident-e2e/types/**/*.ts",
+    ".next-incident-e2e/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "src/mcp-server"]
+}

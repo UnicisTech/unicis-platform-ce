@@ -120,3 +120,16 @@ export const incidentReportWriteSchema = z
     }
   })
   .transform(normalizeReport);
+
+// No defaults or empty-field normalization here: omitted fields stay unchanged,
+// while an explicit empty optional string clears that field after merging.
+export const incidentReportPatchSchema = z
+  .object(incidentFields)
+  .partial()
+  .strict()
+  .transform(
+    (changes) =>
+      Object.fromEntries(
+        Object.entries(changes).filter(([, value]) => value !== undefined)
+      ) as Partial<IncidentReportInterface>
+  );

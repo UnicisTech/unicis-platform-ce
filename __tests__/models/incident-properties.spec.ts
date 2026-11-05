@@ -7,11 +7,14 @@ jest.mock('lib/prisma', () => ({
 }));
 
 import { prisma } from 'lib/prisma';
+import { z } from 'zod';
+import type { IncidentReportInterface } from 'types';
 import {
   deleteIncidentReport,
   getDiff,
   IncidentReporterError,
-  saveIncidentReport,
+  createIncidentReport,
+  updateIncidentReport,
 } from 'models/incident';
 import { getIncidentAuditLogs, getIncidentReport } from '@/lib/properties';
 import {
@@ -26,7 +29,9 @@ const taskMock = prisma.task as unknown as {
 const reporterMock = prisma.teamMember.findFirst as jest.Mock;
 const transactionMock = prisma.$transaction as jest.Mock;
 const save = (nextReport = report) =>
-  saveIncidentReport({ user, slug: 'team', taskNumber: 7, nextReport });
+  createIncidentReport({ user, slug: 'team', taskNumber: 7, nextReport });
+const patch = (changes: Partial<IncidentReportInterface> = {}) =>
+  updateIncidentReport({ user, slug: 'team', taskNumber: 7, changes });
 const remove = () =>
   deleteIncidentReport({ user, slug: 'team', taskNumber: 7 });
 
@@ -104,6 +109,7 @@ describe('incident properties transactions', () => {
   it('returns null without a membership query or write when the team-scoped task is missing', async () => {
     taskMock.findFirst.mockResolvedValue(null);
     await expect(save()).resolves.toBeNull();
+    await expect(patch()).resolves.toBeNull();
     await expect(remove()).resolves.toBeNull();
     expect(reporterMock).not.toHaveBeenCalled();
     expect(taskMock.update).not.toHaveBeenCalled();
@@ -122,7 +128,14 @@ describe('incident properties transactions', () => {
       custom: 'preserved',
     });
     taskMock.findFirst.mockResolvedValue({ id: 1, properties });
-    const result = await save({ ...report, Severity: 'critical' });
+    const result = await patch({
+      Severity: 'critical',
+      RootCause: '',
+      SuspectedUnlawfulAct: false,
+    });
+    expect(
+      getIncidentReport(result?.task.properties)?.UnlawfulActDescription
+    ).toBe('Investigation');
     const nextProperties = result?.task.properties;
     expect(result?.event).toBe('updated');
     expect(taskMock.update).toHaveBeenCalledTimes(1);
@@ -167,7 +180,7 @@ describe('incident properties transactions', () => {
       id: 1,
       properties: { incident_report: report, incident_audit_logs: logs },
     });
-    const result = await save();
+    const result = await patch();
     expect(result?.event).toBeNull();
     expect(result?.task.properties).toHaveProperty('incident_audit_logs', logs);
     expect(getDiff(report, report)).toEqual([]);
@@ -218,11 +231,15 @@ describe('incident properties transactions', () => {
 
   it('rebuilds properties, audit diffs and analytics classification after a concurrent write conflict', async () => {
     taskMock.findFirst
-      .mockResolvedValueOnce({ id: 1, properties: {} })
+      .mockResolvedValueOnce({ id: 1, properties: { incident_report: report } })
       .mockResolvedValueOnce({
         id: 1,
         properties: {
-          incident_report: { ...report, Severity: 'low' },
+          incident_report: {
+            ...report,
+            Severity: 'low',
+            AssetName: 'Concurrent asset',
+          },
           concurrent_module: { preserved: true },
           incident_audit_logs: [{ legacy: true }],
         },
@@ -233,7 +250,8 @@ describe('incident properties transactions', () => {
       if (++attempt === 1) throw { code: 'P2034' };
       return result;
     });
-    const result = await save();
+    const result = await patch({ AssetName: 'New asset' });
+    expect(getIncidentReport(result?.task.properties)?.Severity).toBe('low');
     expect(transactionMock).toHaveBeenCalledTimes(2);
     expect(reporterMock).toHaveBeenCalledTimes(2);
     expect(result?.event).toBe('updated');
@@ -243,9 +261,123 @@ describe('incident properties transactions', () => {
     expect(getIncidentAuditLogs(result?.task.properties)).toEqual([
       expect.objectContaining({
         event: 'updated',
-        diff: { field: 'Severity', prevValue: 'low', nextValue: 'high' },
+        diff: {
+          field: 'AssetName',
+          prevValue: 'Concurrent asset',
+          nextValue: 'New asset',
+        },
       }),
     ]);
+  });
+
+  it('refuses duplicate creation and never implicitly creates on update', async () => {
+    taskMock.findFirst.mockResolvedValue({
+      id: 1,
+      properties: { incident_report: report },
+    });
+    await expect(save()).rejects.toMatchObject({ status: 409 });
+    taskMock.findFirst.mockResolvedValue({ id: 1, properties: {} });
+    await expect(patch({ AssetName: 'New asset' })).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(taskMock.update).not.toHaveBeenCalled();
+    expect(reporterMock).not.toHaveBeenCalled();
+  });
+
+  it('preserves omitted fields and true flags while changing only the asset', async () => {
+    const previous = {
+      ...report,
+      CrossBorderImpact: true,
+      CrossBorderImpactDetails: 'Two countries',
+      HandlingDate: '2026-02-01',
+    };
+    taskMock.findFirst.mockResolvedValue({
+      id: 1,
+      properties: { incident_report: previous },
+    });
+    const result = await patch({ AssetName: '  New asset  ' });
+    expect(getIncidentReport(result?.task.properties)).toEqual({
+      ...previous,
+      AssetName: 'New asset',
+    });
+    expect(getIncidentAuditLogs(result?.task.properties)).toEqual([
+      expect.objectContaining({
+        diff: {
+          field: 'AssetName',
+          prevValue: report.AssetName,
+          nextValue: 'New asset',
+        },
+      }),
+    ]);
+    const cleared = await patch({ AssetName: '', HandlingDate: '' });
+    expect(getIncidentReport(cleared?.task.properties)).toEqual({
+      ...report,
+      AssetName: undefined,
+      CrossBorderImpact: true,
+      CrossBorderImpactDetails: 'Two countries',
+    });
+  });
+
+  it.each([
+    { CrossBorderImpact: true },
+    { SuspectedUnlawfulAct: true },
+    { DateOfDetection: '2999-01-01' },
+    { DateOfDetection: '2026-02-02' },
+    { HandlingDate: '2026-01-14' },
+    { Description: '' },
+  ])(
+    'validates the complete merged report before writing: %j',
+    async (changes) => {
+      taskMock.findFirst.mockResolvedValue({
+        id: 1,
+        properties: {
+          incident_report: { ...report, HandlingDate: '2026-02-01' },
+        },
+      });
+      await expect(patch(changes)).rejects.toBeInstanceOf(z.ZodError);
+      expect(taskMock.update).not.toHaveBeenCalled();
+    }
+  );
+
+  it('validates conditional details against retained fields and permits clearing after disabling the flag', async () => {
+    const previous = {
+      ...report,
+      CrossBorderImpact: true,
+      CrossBorderImpactDetails: 'Two countries',
+    };
+    taskMock.findFirst.mockResolvedValue({
+      id: 1,
+      properties: { incident_report: previous },
+    });
+    await expect(
+      patch({ CrossBorderImpactDetails: '' })
+    ).rejects.toBeInstanceOf(z.ZodError);
+    expect(taskMock.update).not.toHaveBeenCalled();
+    const result = await patch({
+      CrossBorderImpact: false,
+      CrossBorderImpactDetails: '',
+    });
+    expect(getIncidentReport(result?.task.properties)).toEqual(report);
+    reporterMock.mockResolvedValue(null);
+    await expect(
+      patch({ AssetName: 'Different asset' })
+    ).rejects.toBeInstanceOf(IncidentReporterError);
+  });
+
+  it('rejects creation if another transaction creates the report before a retry', async () => {
+    taskMock.findFirst
+      .mockResolvedValueOnce({ id: 1, properties: {} })
+      .mockResolvedValueOnce({
+        id: 1,
+        properties: { incident_report: report },
+      });
+    transactionMock.mockImplementation(async (operation) => {
+      await operation(prisma);
+      throw { code: 'P2034' };
+    });
+    await expect(save()).rejects.toMatchObject({ status: 409 });
+    expect(taskMock.update).toHaveBeenCalledTimes(1);
+    expect(transactionMock).toHaveBeenCalledTimes(2);
   });
 
   it('does not attempt a separate audit write when the atomic update fails', async () => {

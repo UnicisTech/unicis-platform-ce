@@ -1711,5 +1711,12 @@
   "incident-management": "Incident Management",
   "incident-deleted": "Incident report deleted",
   "incident-has-not-been-created-for-this-task": "No incident report has been created for this task",
-  "incident-audit-logs": "Incident history"
+  "incident-audit-logs": "Incident history",
+  "incident": "Incident",
+  "view-incident-management": "View incident report",
+  "dashboard.banner.open-incidents_one": "{{count}} open incident",
+  "dashboard.banner.open-incidents_other": "{{count}} open incidents",
+  "pagination.label": "pagination",
+  "pagination.previous": "Go to previous page",
+  "pagination.next": "Go to next page"
 }

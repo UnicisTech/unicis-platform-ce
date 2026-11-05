@@ -184,7 +184,7 @@ function IncidentReportSession({
       if (
         !isJsonObject(issue) ||
         !Array.isArray(issue.path) ||
-        issue.path[0] !== 'nextReport'
+        (issue.path[0] !== 'nextReport' && issue.path[0] !== 'changes')
       )
         continue;
       const fieldName = issue.path[1];
@@ -206,11 +206,17 @@ function IncidentReportSession({
         ? t('incident:errors.session-expired')
         : status === 403
           ? t('errors.forbiddenResource')
-          : status === 404
-            ? t('incident:errors.task-not-found')
-            : status === 400
-              ? t('incident:errors.validation')
-              : t('errors.requestFailed');
+          : status === 409
+            ? t('incident:errors.report-exists')
+            : status === 404
+              ? t(
+                  apiError?.message === 'Incident report not found'
+                    ? 'incident:errors.report-not-found'
+                    : 'incident:errors.task-not-found'
+                )
+              : status === 400
+                ? t('incident:errors.validation')
+                : t('errors.requestFailed');
     form.setError('root.server', { message });
     focusRootError.current = !firstField;
     if (firstField) focusField(firstField);
@@ -224,12 +230,19 @@ function IncidentReportSession({
     let committed = false;
     try {
       const nextReport = incidentReportWriteSchema.parse(values);
+      const nextValues = getIncidentFormDefaults(nextReport);
+      const previousValues = getIncidentFormDefaults(initialReport);
+      const changes = Object.fromEntries(
+        incidentAuditFields
+          .filter((field) => nextValues[field] !== previousValues[field])
+          .map((field) => [field, nextValues[field]])
+      );
       const response = await fetch(
         `/api/teams/${slug}/tasks/${task.taskNumber}/incident`,
         {
-          method: 'POST',
+          method: initialReport ? 'PATCH' : 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nextReport }),
+          body: JSON.stringify(initialReport ? { changes } : { nextReport }),
         }
       );
       const payload: unknown = await response.json();

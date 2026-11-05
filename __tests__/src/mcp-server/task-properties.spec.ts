@@ -6,6 +6,12 @@ import {
   hasTiaProcedure,
 } from '@/src/mcp-server/src/task-properties';
 
+jest.mock(
+  '../../../src/mcp-server/src/incident-schema.js',
+  () => jest.requireActual('src/mcp-server/src/incident-schema'),
+  { virtual: true }
+);
+
 describe('MCP task properties adapter', () => {
   it('reads dynamic and legacy CSC controls without hardcoded frameworks', () => {
     expect(

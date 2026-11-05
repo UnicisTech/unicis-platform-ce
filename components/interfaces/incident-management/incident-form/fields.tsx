@@ -58,6 +58,7 @@ export function IncidentTextField({
             {multiline ? (
               <Textarea
                 {...field}
+                className="resize-y max-h-[20vh]"
                 rows={4}
                 maxLength={maxLength}
                 placeholder={placeholder}

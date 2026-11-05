@@ -8,6 +8,11 @@ import {
   setTaskProperty,
 } from '@/lib/properties';
 import { updateTaskPropertiesBySlugAndNumber } from 'models/properties';
+import {
+  incidentReportPatchSchema,
+  incidentReportWriteSchema,
+} from '@/lib/properties/schemas/incident';
+import { ApiError } from '@/lib/errors';
 
 export class IncidentReporterError extends Error {
   constructor() {
@@ -58,29 +63,44 @@ const createAuditLogs = (
   }));
 };
 
-export const saveIncidentReport = async ({
+type IncidentWrite =
+  | { operation: 'create'; nextReport: IncidentReportInterface }
+  | { operation: 'update'; changes: Partial<IncidentReportInterface> };
+
+const writeIncidentReport = async ({
   user,
   taskNumber,
   slug,
-  nextReport,
+  write,
 }: {
   user: Session['user'];
   taskNumber: number;
   slug: string;
-  nextReport: IncidentReportInterface;
+  write: IncidentWrite;
 }) => {
   const outcome: { event: IncidentSaveEvent | null } = { event: null };
   const task = await updateTaskPropertiesBySlugAndNumber({
     slug,
     taskNumber,
     mutate: async (properties, tx) => {
+      const previous = getIncidentReport(properties);
+      if (write.operation === 'create' && previous)
+        throw new ApiError(409, 'Incident report already exists');
+      if (write.operation === 'update' && !previous)
+        throw new ApiError(404, 'Incident report not found');
+      // Re-read, merge and validate on every transaction attempt. Never merge a
+      // client snapshot outside the transaction or default omitted patch flags.
+      const nextReport = incidentReportWriteSchema.parse(
+        write.operation === 'create'
+          ? write.nextReport
+          : { ...previous, ...incidentReportPatchSchema.parse(write.changes) }
+      );
       const reporter = await tx.teamMember.findFirst({
         where: { userId: nextReport.ReporterId, team: { slug } },
         select: { id: true },
       });
       if (!reporter) throw new IncidentReporterError();
 
-      const previous = getIncidentReport(properties);
       const logs = createAuditLogs(user, previous, nextReport);
       // Reassigned on every retry; analytics only use the committed attempt.
       outcome.event =
@@ -98,6 +118,31 @@ export const saveIncidentReport = async ({
 
   return task ? { task, event: outcome.event } : null;
 };
+
+type IncidentTarget = {
+  user: Session['user'];
+  taskNumber: number;
+  slug: string;
+};
+
+export const createIncidentReport = ({
+  nextReport,
+  ...target
+}: IncidentTarget & {
+  nextReport: IncidentReportInterface;
+}) =>
+  writeIncidentReport({
+    ...target,
+    write: { operation: 'create', nextReport },
+  });
+
+export const updateIncidentReport = ({
+  changes,
+  ...target
+}: IncidentTarget & {
+  changes: Partial<IncidentReportInterface>;
+}) =>
+  writeIncidentReport({ ...target, write: { operation: 'update', changes } });
 
 export const deleteIncidentReport = async ({
   user,

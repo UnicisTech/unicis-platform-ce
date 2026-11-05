@@ -11,6 +11,10 @@ const moduleLabels: Record<(typeof taskModuleKeys)[number], string> = {
   incident_report: 'INC',
 };
 
+// Long translated placeholders must shrink inside a wrapping filter toolbar.
+const filterClassName =
+  'min-w-0 [&>div]:min-w-0 [&>div>span]:min-w-0 [&>div>span]:truncate [&>div>svg]:shrink-0';
+
 type Props = {
   selectedStatuses: string[];
   setSelectedStatuses: (val: string[]) => void;
@@ -54,6 +58,8 @@ const TaskFilters = ({
           defaultValue={selectedStatuses}
           onValueChange={setSelectedStatuses}
           placeholder={t('filter-by-status')}
+          title={t('filter-by-status')}
+          className={filterClassName}
           maxCount={3}
         />
       </div>
@@ -64,6 +70,8 @@ const TaskFilters = ({
           defaultValue={selectedPriorities}
           onValueChange={setSelectedPriorities}
           placeholder={t('filter-by-priority')}
+          title={t('filter-by-priority')}
+          className={filterClassName}
           maxCount={3}
         />
       </div>
@@ -74,6 +82,8 @@ const TaskFilters = ({
           defaultValue={selectedModules}
           onValueChange={setSelectedModules}
           placeholder={t('filter-by-module')}
+          title={t('filter-by-module')}
+          className={filterClassName}
           maxCount={3}
         />
       </div>

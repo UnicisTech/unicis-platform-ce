@@ -163,6 +163,37 @@ The Risk Management module maintains an asset-level risk register. Each task can
 
 ---
 
+### Incident Management
+
+Each task can carry one flat incident report, identified as `INC-{taskNumber}`.
+
+| Tool                     | Description                                                              |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `unicis_get_incident`    | Read a report, or return `report: null` when none is linked              |
+| `unicis_create_incident` | Create a report using the complete `report`; fails if one already exists |
+| `unicis_update_incident` | Update only the fields supplied in `changes`                             |
+| `unicis_delete_incident` | Remove the report while retaining its task and history                   |
+
+All four tools accept `slug` and `taskNumber`. Creation additionally requires `report` with `Status`, `Classification`, `AttackType`, `Severity`, `ReporterId`, `DateOfDetection`, `Description` and `Scope`. Use a current team member's **User ID** as `ReporterId`. Dates use `YYYY-MM-DD`; detection cannot be in the future (UTC), and handling cannot precede detection. Asset names allow 200 characters; description fields allow 2000. Suspected unlawful acts and cross-border impact require details when enabled.
+
+To change only the asset, call `unicis_update_incident` with:
+
+```json
+{
+  "slug": "your-team",
+  "taskNumber": 1,
+  "changes": { "AssetName": "Updated asset" }
+}
+```
+
+Omitted fields and boolean flags remain unchanged. Send an empty string to clear an optional text or handling-date field. Required fields cannot be cleared. `changes: {}` is a validated no-op that adds no audit entry.
+
+Both operations use `/api/teams/{slug}/tasks/{taskNumber}/incident`: `POST` accepts `{ "nextReport": { ... } }` for creation only (409 if a report exists), while `PATCH` accepts `{ "changes": { ... } }` for update only (404 if no report exists). The API merges a patch with the current database report inside its transaction, validates the complete result and current reporter membership, and builds audit history from persisted state. Concurrent edits to different fields are preserved; concurrent edits to the same field use the last committed value. Clients do not supply previous values or audit metadata. Repeated unchanged updates and deletions do not duplicate history.
+
+The previous `unicis_set_incident` tool has been replaced by the separate create/update tools. Rebuild the standalone MCP package and restart the client/server process to refresh the tool list.
+
+---
+
 ### API Keys
 
 | Tool                    | Description                                                                             |
@@ -277,8 +308,11 @@ npm install
 npm run build
 
 # Inspect tools interactively with the MCP Inspector
-API_BEARER_TOKEN=your-key API_BASE_URL=https://platform.unicis.tech \
-  npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector \
+  -e API_BASE_URL=https://platform.unicis.tech \
+  -e API_BEARER_TOKEN=your-key \
+  -e TRANSPORT=stdio \
+  node dist/index.js
 ```
 
 ### Project structure
@@ -287,12 +321,13 @@ API_BEARER_TOKEN=your-key API_BASE_URL=https://platform.unicis.tech \
 src/
 ├── index.ts              # Server entry point — registers all tools, sets up transports
 ├── services/
-│   └── api.ts            # Typed API client (apiGet / apiPost / apiPut / apiDelete)
+│   └── api.ts            # Typed API client (apiGet / apiPost / apiPut / apiPatch / apiDelete)
 └── tools/
     ├── tasks.ts           # Task CRUD, comments, attachments, controls
     ├── compliance.ts      # CSC statuses, API key management
     ├── privacy.ts         # RoPA, TIA, PIA tools
-    └── risk.ts            # Risk management tools
+    ├── risk.ts            # Risk management tools
+    └── incidents.ts       # Incident create, partial update, read and delete
 ```
 
 ---

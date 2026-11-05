@@ -13,6 +13,7 @@
 
 # next.js
 /.next/
+/.next-incident-e2e/
 /out/
 /next-env.d.ts
 

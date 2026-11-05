@@ -8,6 +8,7 @@ import {
 import { QueueListIcon, ChartBarIcon } from '@heroicons/react/24/solid';
 import { useTranslation } from 'next-i18next';
 import { useMemo } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeamTasks from 'hooks/useTeamTasks';
 import useTeam from 'hooks/useTeam';
@@ -16,6 +17,7 @@ import { useAuditorStats } from 'hooks/fleets/distributors/useAuditorStats';
 import NavigationItems from './NavigationItems';
 import type { NavigationProps, MenuItem } from './NavigationItems';
 import Icon from '../Icon';
+import { getOpenIncidentSummary } from '@/lib/incident/summary';
 import { useAssetModuleAccess } from '@/hooks/fleets/useAssetModuleAccess';
 import {
   hasCscControls,
@@ -49,6 +51,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
     overdueCount,
     openCscCount,
     openRmCount,
+    openIncidentCount,
     rpaCount,
     tiaCount,
     piaCount,
@@ -58,6 +61,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
         overdueCount: 0,
         openCscCount: 0,
         openRmCount: 0,
+        openIncidentCount: 0,
         rpaCount: 0,
         tiaCount: 0,
         piaCount: 0,
@@ -83,6 +87,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       overdueCount: overdue,
       openCscCount: csc,
       openRmCount: rm,
+      openIncidentCount: getOpenIncidentSummary(tasks).count,
       rpaCount: rpa,
       tiaCount: tia,
       piaCount: pia,
@@ -206,6 +211,18 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
           badge:
             openRmCount > 0
               ? { count: openRmCount, variant: 'red' }
+              : undefined,
+        }
+      : null,
+    canAccess('task', ['read'])
+      ? {
+          name: t('incident-management'),
+          href: `/teams/${slug}/incident-management`,
+          icon: ShieldAlert,
+          active: activePathname === `/teams/${slug}/incident-management`,
+          badge:
+            openIncidentCount > 0
+              ? { count: openIncidentCount, variant: 'orange' }
               : undefined,
         }
       : null,

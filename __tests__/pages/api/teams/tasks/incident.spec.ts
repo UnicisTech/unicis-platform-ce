@@ -19,7 +19,8 @@ jest.mock('models/subscription', () => ({ addSubscription: jest.fn() }));
 jest.mock('lib/matomo/server', () => ({ trackServerEvent: jest.fn() }));
 jest.mock('models/incident', () => ({
   ...jest.requireActual('models/incident'),
-  saveIncidentReport: jest.fn(),
+  createIncidentReport: jest.fn(),
+  updateIncidentReport: jest.fn(),
   deleteIncidentReport: jest.fn(),
 }));
 
@@ -55,7 +56,8 @@ const prismaMock = prisma as unknown as {
 };
 
 let handler: (req: NextApiRequest, res: NextApiResponse) => Promise<unknown>;
-let saveMock: jest.Mock;
+let createMock: jest.Mock;
+let updateMock: jest.Mock;
 let deleteMock: jest.Mock;
 let ReporterError: typeof import('models/incident').IncidentReporterError;
 let ApiError: typeof import('lib/errors').ApiError;
@@ -88,7 +90,8 @@ describe('incident API with shared authentication and real role permissions', ()
       '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/incident'
     ));
     const model = await import('models/incident');
-    saveMock = model.saveIncidentReport as jest.Mock;
+    createMock = model.createIncidentReport as jest.Mock;
+    updateMock = model.updateIncidentReport as jest.Mock;
     deleteMock = model.deleteIncidentReport as jest.Mock;
     ReporterError = model.IncidentReporterError;
     ({ ApiError } = await import('lib/errors'));
@@ -103,7 +106,9 @@ describe('incident API with shared authentication and real role permissions', ()
       apiKey: { id: 'key-1', teamId: team.id },
       admin: { ...member, role: 'ADMIN', user },
     });
-    saveMock.mockResolvedValue({ task, event: 'created' });
+    createMock.mockReset().mockResolvedValue({ task, event: 'created' });
+    updateMock.mockReset().mockResolvedValue({ task, event: 'updated' });
+    deleteMock.mockReset();
     deleteMock.mockResolvedValue(task);
   });
 
@@ -115,16 +120,26 @@ describe('incident API with shared authentication and real role permissions', ()
         role,
       });
       for (const event of ['created', 'updated']) {
-        saveMock.mockResolvedValue({ task, event });
+        const updating = event === 'updated';
         const res = response();
-        await handler(request(), res);
+        await handler(
+          request({
+            method: updating ? 'PATCH' : 'POST',
+            body: updating
+              ? { changes: { AssetName: 'New asset' } }
+              : { nextReport: report },
+          }),
+          res
+        );
         expect(res._getStatusCode()).toBe(200);
         expect(res._getBody()).toEqual({ data: { task }, error: null });
-        expect(saveMock).toHaveBeenLastCalledWith({
+        expect(updating ? updateMock : createMock).toHaveBeenLastCalledWith({
           user,
           slug: team.slug,
           taskNumber: 5,
-          nextReport: report,
+          ...(updating
+            ? { changes: { AssetName: 'New asset' } }
+            : { nextReport: report }),
         });
         expect(trackServerEvent).toHaveBeenLastCalledWith(
           event === 'created'
@@ -148,7 +163,7 @@ describe('incident API with shared authentication and real role permissions', ()
     }
   );
 
-  it.each(['POST', 'DELETE'])(
+  it.each(['POST', 'PATCH', 'DELETE'])(
     'denies AUDITOR %s without a model call',
     async (method) => {
       prismaMock.teamMember.findFirstOrThrow.mockResolvedValue({
@@ -158,7 +173,8 @@ describe('incident API with shared authentication and real role permissions', ()
       const res = response();
       await handler(request({ method }), res);
       expect(res._getStatusCode()).toBe(403);
-      expect(saveMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
       expect(deleteMock).not.toHaveBeenCalled();
     }
   );
@@ -168,7 +184,8 @@ describe('incident API with shared authentication and real role permissions', ()
     const res = response();
     await handler(request(), res);
     expect(res._getStatusCode()).toBe(401);
-    expect(saveMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
     expect(prismaMock.teamMember.findFirstOrThrow).not.toHaveBeenCalled();
   });
 
@@ -185,7 +202,8 @@ describe('incident API with shared authentication and real role permissions', ()
         }),
       })
     );
-    expect(saveMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
   });
 
   it('supports team-scoped Bearer authentication without a session and uses the API actor', async () => {
@@ -197,7 +215,7 @@ describe('incident API with shared authentication and real role permissions', ()
     expect(res._getStatusCode()).toBe(200);
     expect(verifyApiKey).toHaveBeenCalledWith('test-key', team.slug);
     expect(getSession).not.toHaveBeenCalled();
-    expect(saveMock).toHaveBeenCalledWith(
+    expect(createMock).toHaveBeenCalledWith(
       expect.objectContaining({
         user: expect.objectContaining({
           id: user.id,
@@ -225,17 +243,25 @@ describe('incident API with shared authentication and real role permissions', ()
       expect(res._getStatusCode()).toBe(status);
       expect(res._getBody().error.message).toBe(message);
       expect(res.json).toHaveBeenCalledTimes(1);
-      expect(saveMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
     }
   );
 
-  it.each(['POST', 'DELETE'])(
+  it.each(['POST', 'PATCH', 'DELETE'])(
     'returns 404 for a missing team-scoped task on %s',
     async (method) => {
-      saveMock.mockResolvedValue(null);
+      createMock.mockResolvedValue(null);
+      updateMock.mockResolvedValue(null);
       deleteMock.mockResolvedValue(null);
       const res = response();
-      await handler(request({ method }), res);
+      await handler(
+        request({
+          method,
+          body: method === 'PATCH' ? { changes: {} } : { nextReport: report },
+        }),
+        res
+      );
       expect(res._getStatusCode()).toBe(404);
       expect(res._getBody().error.message).toBe('Task not found');
       expect(trackServerEvent).not.toHaveBeenCalled();
@@ -260,7 +286,8 @@ describe('incident API with shared authentication and real role permissions', ()
       await handler(request({ query: { slug: team.slug, taskNumber } }), res);
       expect(res._getStatusCode()).toBe(400);
       expect(getSession).not.toHaveBeenCalled();
-      expect(saveMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
     }
   );
 
@@ -270,7 +297,8 @@ describe('incident API with shared authentication and real role permissions', ()
       const res = response();
       await handler(request({ query: { slug, taskNumber: '5' } }), res);
       expect(res._getStatusCode()).toBe(400);
-      expect(saveMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
     }
   );
 
@@ -293,12 +321,13 @@ describe('incident API with shared authentication and real role permissions', ()
       data: null,
       error: { message: 'Invalid request body', issues: expect.any(Array) },
     });
-    expect(saveMock).not.toHaveBeenCalled();
+    expect(createMock).not.toHaveBeenCalled();
+    expect(updateMock).not.toHaveBeenCalled();
     expect(trackServerEvent).not.toHaveBeenCalled();
   });
 
   it('returns a field error for an invalid reporter without tracking a save', async () => {
-    saveMock.mockRejectedValue(new ReporterError());
+    createMock.mockRejectedValue(new ReporterError());
     const res = response();
     await handler(request(), res);
     expect(res._getStatusCode()).toBe(400);
@@ -328,15 +357,127 @@ describe('incident API with shared authentication and real role permissions', ()
       res
     );
     expect(res._getStatusCode()).toBe(200);
-    expect(saveMock).toHaveBeenCalledWith(
+    expect(createMock).toHaveBeenCalledWith(
       expect.objectContaining({ nextReport: { ...report, Scope: 'Scope' } })
     );
   });
 
-  it('does not track an unchanged report', async () => {
-    saveMock.mockResolvedValue({ task, event: null });
+  it('accepts a single-field PATCH without inserting defaults or previous state', async () => {
     const res = response();
-    await handler(request(), res);
+    await handler(
+      request({
+        method: 'PATCH',
+        body: { changes: { AssetName: '  New asset  ' } },
+      }),
+      res
+    );
+    expect(res._getStatusCode()).toBe(200);
+    expect(updateMock).toHaveBeenCalledWith({
+      user,
+      slug: team.slug,
+      taskNumber: 5,
+      changes: { AssetName: 'New asset' },
+    });
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {},
+    { changes: null },
+    { changes: [] },
+    { changes: { Severity: 'urgent' } },
+    { changes: { Description: ' ' } },
+    { changes: { AssetName: null } },
+    { changes: { actor: user } },
+    { changes: {}, prevReport: report },
+  ])('rejects malformed PATCH payload %j', async (body) => {
+    const res = response();
+    await handler(request({ method: 'PATCH', body }), res);
+    expect(res._getStatusCode()).toBe(400);
+    expect(updateMock).not.toHaveBeenCalled();
+    expect(trackServerEvent).not.toHaveBeenCalled();
+  });
+
+  it.each(['POST', 'PATCH'])(
+    'maps reporter errors to the correct %s body field',
+    async (method) => {
+      (method === 'POST' ? createMock : updateMock).mockRejectedValue(
+        new ReporterError()
+      );
+      const res = response();
+      await handler(
+        request({
+          method,
+          body:
+            method === 'POST'
+              ? { nextReport: report }
+              : { changes: { ReporterId: 'outsider' } },
+        }),
+        res
+      );
+      expect(res._getStatusCode()).toBe(400);
+      expect(res._getBody().error.issues[0].path).toEqual([
+        method === 'POST' ? 'nextReport' : 'changes',
+        'ReporterId',
+      ]);
+      expect(trackServerEvent).not.toHaveBeenCalled();
+    }
+  );
+
+  it('returns merged-report validation errors from the update transaction as field errors', async () => {
+    const { z } = await import('zod');
+    updateMock.mockRejectedValue(
+      new z.ZodError([
+        {
+          code: 'custom',
+          path: ['CrossBorderImpactDetails'],
+          message: 'Provide cross-border impact details',
+        },
+      ])
+    );
+    const res = response();
+    await handler(
+      request({
+        method: 'PATCH',
+        body: { changes: { CrossBorderImpact: true } },
+      }),
+      res
+    );
+    expect(res._getStatusCode()).toBe(400);
+    expect(res._getBody().error.issues[0].path).toEqual([
+      'changes',
+      'CrossBorderImpactDetails',
+    ]);
+    expect(trackServerEvent).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['POST', 409, 'Incident report already exists'],
+    ['PATCH', 404, 'Incident report not found'],
+  ] as const)(
+    'preserves %s resource errors without tracking success',
+    async (method, status, message) => {
+      (method === 'POST' ? createMock : updateMock).mockRejectedValue(
+        new ApiError(status, message)
+      );
+      const res = response();
+      await handler(
+        request({
+          method,
+          body: method === 'POST' ? { nextReport: report } : { changes: {} },
+        }),
+        res
+      );
+      expect(res._getStatusCode()).toBe(status);
+      expect(res._getBody().error.message).toBe(message);
+      expect(trackServerEvent).not.toHaveBeenCalled();
+    }
+  );
+
+  it('does not track an unchanged report', async () => {
+    updateMock.mockResolvedValue({ task, event: null });
+    const res = response();
+    await handler(request({ method: 'PATCH', body: { changes: {} } }), res);
     expect(res._getStatusCode()).toBe(200);
     expect(trackServerEvent).not.toHaveBeenCalled();
   });
@@ -344,7 +485,7 @@ describe('incident API with shared authentication and real role permissions', ()
   it('returns a generic error after a failed write without leaking internals or tracking success', async () => {
     const errorLog = jest.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      saveMock.mockRejectedValue(new Error('private database details'));
+      createMock.mockRejectedValue(new Error('private database details'));
       const res = response();
       await handler(request(), res);
       expect(res._getStatusCode()).toBe(500);
@@ -357,15 +498,16 @@ describe('incident API with shared authentication and real role permissions', ()
     }
   });
 
-  it.each(['GET', 'PUT', 'PATCH', 'OPTIONS'])(
+  it.each(['GET', 'PUT', 'OPTIONS'])(
     'returns 405 with allowed methods for %s',
     async (method) => {
       const res = response();
       await handler(request({ method }), res);
       expect(res._getStatusCode()).toBe(405);
-      expect(res._getHeaders().Allow).toEqual(['POST', 'DELETE']);
+      expect(res._getHeaders().Allow).toEqual(['POST', 'PATCH', 'DELETE']);
       expect(getSession).not.toHaveBeenCalled();
-      expect(saveMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
     }
   );
 });

@@ -309,8 +309,31 @@ describe('incident report dialog', () => {
     await waitFor(() =>
       expect(mockSuccess).toHaveBeenCalledWith('Incident report updated')
     );
+    expect(mockFetch.mock.calls[0][1].method).toBe('PATCH');
     expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
-      nextReport: { ...incidentReportFixture, Severity: 'critical' },
+      changes: { Severity: 'critical' },
+    });
+  });
+
+  it('clears an optional field without resending unchanged report fields', async () => {
+    renderDialog({ selectedTask: incidentTaskFixture });
+    fireEvent.change(input('Asset name'), { target: { value: '' } });
+    await jumpToLegal();
+    await clickAction('Save');
+    await waitFor(() => expect(mockClose).toHaveBeenCalledWith(false));
+    expect(mockFetch.mock.calls[0][1].method).toBe('PATCH');
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+      changes: { AssetName: '' },
+    });
+  });
+
+  it('sends an empty patch for an unchanged report', async () => {
+    renderDialog({ selectedTask: incidentTaskFixture });
+    await jumpToLegal();
+    await clickAction('Save');
+    await waitFor(() => expect(mockClose).toHaveBeenCalledWith(false));
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+      changes: {},
     });
   });
 
@@ -413,10 +436,7 @@ describe('incident report dialog', () => {
     );
     await clickAction('Save');
     await waitFor(() => expect(mockClose).toHaveBeenCalledWith(false));
-    expect(
-      JSON.parse(mockFetch.mock.calls[0][1].body).nextReport
-    ).toMatchObject({
-      SuspectedUnlawfulAct: false,
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body).changes).toMatchObject({
       UnlawfulActDescription: 'Investigation details',
       CrossBorderImpact: true,
       CrossBorderImpactDetails: 'Two jurisdictions',
@@ -446,7 +466,7 @@ describe('incident report dialog', () => {
         error: {
           issues: [
             {
-              path: ['nextReport', 'ReporterId'],
+              path: ['changes', 'ReporterId'],
               message: 'Reporter must be a member of this team',
             },
           ],

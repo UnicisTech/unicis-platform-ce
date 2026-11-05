@@ -319,6 +319,16 @@ npm run test:e2e
 
 _Note: HTML test report is generated inside the `report` folder. Currently supported browsers for test execution `chromium` and `firefox`_
 
+##### Incident Management regression tests
+
+The isolated incident suite covers REST permissions, concurrent module updates, the incident UI lifecycle, MCP/REST consistency, and the existing RM/RPA/TIA/PIA forms on desktop and mobile. It requires Google Chrome, the standalone MCP dependencies (`npm ci --prefix src/mcp-server`), and a disposable local PostgreSQL database whose name starts with `unicis_incident_e2e_`.
+
+```bash
+INCIDENT_E2E_DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/unicis_incident_e2e_local' npm run test:e2e:incidents
+```
+
+The suite rejects other database names and remote hosts. It applies the existing Prisma schema only to this database, creates synthetic accounts and sessions, and starts its own server on port 4109 with a separate Next.js cache. It never falls back to `DATABASE_URL`. The disposable database can be dropped after the run. Artifacts and sessions are stored in the OS temporary directory; set `INCIDENT_E2E_STATE_DIR` to choose their location. This suite runs separately from `npm run test:e2e`.
+
 #### 11. Generate SBOM
 
 We use [syft](https://github.com/anchore/syft) tool for generating SBOM

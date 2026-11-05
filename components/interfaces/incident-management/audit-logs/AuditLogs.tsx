@@ -38,6 +38,23 @@ export default function IncidentAuditLogs({
         key={task.id}
         logs={logs}
         membersById={membersById}
+        formatTimestamp={(timestamp) =>
+          new Date(timestamp).toLocaleString(locale)
+        }
+        formatRelativeTime={(timestamp) => {
+          const seconds = (timestamp - Date.now()) / 1000;
+          const [divisor, unit]: [number, Intl.RelativeTimeFormatUnit] =
+            Math.abs(seconds) < 60
+              ? [1, 'second']
+              : Math.abs(seconds) < 3600
+                ? [60, 'minute']
+                : Math.abs(seconds) < 86400
+                  ? [3600, 'hour']
+                  : [86400, 'day'];
+          return new Intl.RelativeTimeFormat(locale, {
+            numeric: 'auto',
+          }).format(Math.round(seconds / divisor), unit);
+        }}
         translateEvent={(event) => t(event)}
         translateField={(field) =>
           incidentAuditFields.some((name) => name === field)

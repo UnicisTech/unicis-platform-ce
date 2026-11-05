@@ -16,6 +16,12 @@ const redirects = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  ...(process.env.INCIDENT_E2E === 'true'
+    ? {
+        distDir: '.next-incident-e2e',
+        typescript: { tsconfigPath: 'tsconfig.incident-e2e.json' },
+      }
+    : {}),
   outputFileTracingIncludes: {
     '/api/**': ['./node_modules/openid-client/**', './node_modules/jose/**'],
   },

@@ -1,4 +1,8 @@
 import type { RmRisk } from './services/api.js';
+import {
+  incidentReportSchema,
+  type IncidentReport,
+} from './incident-schema.js';
 
 type PropertyObject = Record<string, unknown>;
 
@@ -60,6 +64,22 @@ export const getRmRisk = (
   if (!isPropertyObject(properties)) return undefined;
   const value = getObjectTuple(properties.rm_risk, [2]);
   return value ? (value as [RmRisk, RmRisk]) : undefined;
+};
+
+export const getIncidentReport = (
+  properties: unknown
+): IncidentReport | undefined => {
+  // Task API responses may contain legacy JSON-encoded property objects.
+  if (typeof properties === 'string') {
+    try {
+      properties = JSON.parse(properties);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!isPropertyObject(properties)) return undefined;
+  const result = incidentReportSchema.safeParse(properties.incident_report);
+  return result.success ? result.data : undefined;
 };
 
 export const hasRpaProcedure = (properties: unknown): boolean =>

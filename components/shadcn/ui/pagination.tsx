@@ -5,14 +5,17 @@ import { useTranslation } from 'next-i18next';
 import { cn } from '@/components/shadcn/lib/utils';
 import { ButtonProps, buttonVariants } from '@/components/shadcn/ui/button';
 
-const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => (
-  <nav
-    role="navigation"
-    aria-label="pagination"
-    className={cn('mx-auto flex w-full justify-center', className)}
-    {...props}
-  />
-);
+const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
+  const { t } = useTranslation('common');
+  return (
+    <nav
+      role="navigation"
+      aria-label={t('pagination.label', { defaultValue: 'pagination' })}
+      className={cn('mx-auto flex w-full justify-center', className)}
+      {...props}
+    />
+  );
+};
 Pagination.displayName = 'Pagination';
 
 const PaginationContent = React.forwardRef<
@@ -69,12 +72,14 @@ const PaginationPrevious = ({
   return (
     <PaginationLink
       href="#"
-      aria-label="Go to previous page"
+      aria-label={t('pagination.previous', {
+        defaultValue: 'Go to previous page',
+      })}
       size="default"
       className={cn('gap-1 pl-2.5', className)}
       {...props}
     >
-      <ChevronLeft className="h-4 w-4" />
+      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       <span>{t('previous')}</span>
     </PaginationLink>
   );
@@ -90,13 +95,13 @@ const PaginationNext = ({
   return (
     <PaginationLink
       href="#"
-      aria-label="Go to next page"
+      aria-label={t('pagination.next', { defaultValue: 'Go to next page' })}
       size="default"
       className={cn('gap-1 pr-2.5', className)}
       {...props}
     >
       <span>{t('next')}</span>
-      <ChevronRight className="h-4 w-4" />
+      <ChevronRight className="h-4 w-4" aria-hidden="true" />
     </PaginationLink>
   );
 };

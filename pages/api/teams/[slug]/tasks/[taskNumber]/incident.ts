@@ -5,10 +5,15 @@ import { throwIfNotAllowed } from 'models/user';
 import {
   deleteIncidentReport,
   IncidentReporterError,
-  saveIncidentReport,
+  createIncidentReport,
+  updateIncidentReport,
 } from 'models/incident';
 import { validateApiInput, validateApiRequestBody } from '@/lib/api-validation';
-import { incidentWriteRequestSchema } from '@/lib/properties';
+import {
+  getIncidentReport,
+  incidentWriteRequestSchema,
+  incidentPatchRequestSchema,
+} from '@/lib/properties';
 import { ApiError } from '@/lib/errors';
 import { serializeForApi } from '@/lib/serialize';
 import { trackServerEvent } from '@/lib/matomo/server';
@@ -27,8 +32,8 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  if (req.method !== 'POST' && req.method !== 'DELETE') {
-    res.setHeader('Allow', ['POST', 'DELETE']);
+  if (!['POST', 'PATCH', 'DELETE'].includes(req.method ?? '')) {
+    res.setHeader('Allow', ['POST', 'PATCH', 'DELETE']);
     return res.status(405).json({
       data: null,
       error: { message: `Method ${req.method} Not Allowed` },
@@ -49,20 +54,32 @@ export default async function handler(
     throwIfNotAllowed(teamMember, 'task', 'update');
     const { slug, taskNumber } = parameters;
 
-    if (req.method === 'POST') {
-      const body = validateApiRequestBody(
-        incidentWriteRequestSchema,
-        req.body,
-        res
-      );
-      if (!body) return;
-
-      const result = await saveIncidentReport({
-        user: teamMember.user,
-        slug,
-        taskNumber,
-        nextReport: body.nextReport,
-      });
+    if (req.method === 'POST' || req.method === 'PATCH') {
+      const target = { user: teamMember.user, slug, taskNumber };
+      let result;
+      if (req.method === 'POST') {
+        const body = validateApiRequestBody(
+          incidentWriteRequestSchema,
+          req.body,
+          res
+        );
+        if (!body) return;
+        result = await createIncidentReport({
+          ...target,
+          nextReport: body.nextReport,
+        });
+      } else {
+        const body = validateApiRequestBody(
+          incidentPatchRequestSchema,
+          req.body,
+          res
+        );
+        if (!body) return;
+        result = await updateIncidentReport({
+          ...target,
+          changes: body.changes,
+        });
+      }
       if (!result) {
         return res.status(404).json({
           data: null,
@@ -75,7 +92,7 @@ export default async function handler(
           result.event === 'created'
             ? MatomoEvent.IncidentCreated
             : MatomoEvent.IncidentUpdated,
-          body.nextReport.Severity
+          getIncidentReport(result.task.properties)?.Severity
         );
       }
       return res.status(200).json({
@@ -105,8 +122,26 @@ export default async function handler(
         error: {
           message: 'Invalid request body',
           issues: [
-            { path: ['nextReport', 'ReporterId'], message: error.message },
+            {
+              path: [
+                req.method === 'PATCH' ? 'changes' : 'nextReport',
+                'ReporterId',
+              ],
+              message: error.message,
+            },
           ],
+        },
+      });
+    }
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        data: null,
+        error: {
+          message: 'Invalid request body',
+          issues: error.issues.map(({ path, message }) => ({
+            path: [req.method === 'PATCH' ? 'changes' : 'nextReport', ...path],
+            message,
+          })),
         },
       });
     }
