@@ -44,12 +44,13 @@ describe('EU NIS2 Implementing Regulation framework', () => {
 
 describe('billing page lists the modules in every language', () => {
   const locales = ['en', 'de', 'fr', 'es', 'it', 'ja', 'pt'];
-  it.each(locales)('%s: Premium names both modules and CyFun', (lng) => {
+  it.each(locales)('%s: Premium names the paid modules and CyFun', (lng) => {
     const file = path.join(process.cwd(), 'locales', lng, 'common.json');
     const apps = JSON.parse(fs.readFileSync(file, 'utf8')).billing.plans.premium
       .applications;
     expect(apps['4']).toBeTruthy();
     expect(apps['5']).toBeTruthy();
+    expect(apps['6']).toBeTruthy();
     expect(apps['2']).toContain('CyFun');
   });
 });

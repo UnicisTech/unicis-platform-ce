@@ -144,7 +144,8 @@
           "2": "Contrôles de cybersécurité : ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
           "3": "Gestion des risques de cybersécurité",
           "4": "Gestion du cycle de vie des politiques",
-          "5": "Portail de conformité (Trust Center)"
+          "5": "Portail de conformité (Trust Center)",
+          "6": "Gestion des incidents"
         },
         "featuresLabel": "À partir de Communauté",
         "features": {

@@ -34,7 +34,7 @@ const team = {
   id: 'team-1',
   slug: 'test-team',
   name: 'Test Team',
-  subscription: null,
+  subscription: { plan: 'PREMIUM', status: 'ACTIVE' },
 };
 const member = {
   id: 'membership-1',
@@ -173,6 +173,26 @@ describe('incident API with shared authentication and real role permissions', ()
       const res = response();
       await handler(request({ method }), res);
       expect(res._getStatusCode()).toBe(403);
+      expect(createMock).not.toHaveBeenCalled();
+      expect(updateMock).not.toHaveBeenCalled();
+      expect(deleteMock).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['POST', 'PATCH', 'DELETE'])(
+    'denies %s on the Community plan without a model call',
+    async (method) => {
+      prismaMock.teamMember.findFirstOrThrow.mockResolvedValue({
+        ...member,
+        team: { ...team, subscription: null },
+      });
+      const res = response();
+      await handler(request({ method }), res);
+      expect(res._getStatusCode()).toBe(403);
+      expect(res.json).toHaveBeenCalledWith({
+        data: null,
+        error: { message: expect.stringMatching(/not included/) },
+      });
       expect(createMock).not.toHaveBeenCalled();
       expect(updateMock).not.toHaveBeenCalled();
       expect(deleteMock).not.toHaveBeenCalled();

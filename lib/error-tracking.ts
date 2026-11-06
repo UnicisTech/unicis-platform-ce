@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 
-export type TrackedModule = 'policy-hub' | 'compliance-portal';
+export type TrackedModule = 'policy-hub' | 'compliance-portal' | 'incident';
 
 /**
  * Report an unexpected error to GlitchTip, tagged with the module so the

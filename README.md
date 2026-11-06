@@ -125,6 +125,12 @@ Full setup guide → [Getting Started](#-getting-started)
 
 ## ✨ What's New
 
+**Incident Management** — record a security or privacy incident against any task: status, classification, attack type, severity, reporter, detection and handling dates, root cause, corrective and preventive actions, and legal and cross-border flags. Each report is referenced as `INC-{taskNumber}`, has its own audit history, and appears in the incident list (filters, pagination, CSV and Excel export), the task overview (INC badge), global search, and an incident panel on the Cybersecurity & compliance dashboard tab. Available through the REST API and MCP server. Premium and Ultimate plans.
+
+**Policy Lifecycle Management** — controlled documents (policies, procedures, plans, registers) with immutable revisions, minor and major versions, approvals, periodic review, links to tasks, share links, and acknowledgement tracking. Export to Markdown, HTML, PDF, DOCX, and ODT. Available through the REST API and MCP server. Premium and Ultimate plans.
+
+**Compliance Portal (Trust Center)** — publish a public page with your sub-processors, control status per framework, assurance level and certificates, and public policies, drawn from RoPA, TIA, CSC, and Policy Lifecycle Management. Seven languages, light and dark themes, a regenerable public link, and per-item hiding. Premium and Ultimate plans.
+
 **New Compliance Frameworks** — EU NIS2 Commission Implementing Regulation (EU) 2024/2690 with ENISA Technical Implementation Guidance, and the CCB CyberFundamentals Framework (CyFun) 2023-03-01. Both ship with control guidance, cross-framework mappings, and are available through the REST API and MCP server.
 
 **PeerTube in Awareness Courses** — the Interactive Awareness Program now supports PeerTube embedded videos alongside existing video sources, so self-hosted and privacy-friendly video can be used in training courses.
@@ -159,6 +165,8 @@ The [Unicis MCP Server](src/mcp-server) is an open-source [Model Context Protoco
 - Privacy — RoPA (Article 30), Transfer Impact Assessment (TIA), Privacy Impact Assessment (PIA/DPIA)
 - Cybersecurity Controls (CSC) — read and update maturity status across all supported frameworks
 - Risk Management — create and manage risk records with Probability × Impact scoring
+- Incident Management — read, create, update, and delete the incident report of a task (Premium and Ultimate)
+- Policy Lifecycle Management — documents, revisions, approvals, task links, share links, acknowledgements, and export (Premium and Ultimate)
 - API Key management
 
 > **Get started:** [src/mcp-server](src/mcp-server)
@@ -345,6 +353,9 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - [Privacy Impact Assessment](https://www.unicis.tech/solutions/privacy/pia?mtm_campaign=GitHub)
 - [Cybersecurity Controls](https://www.unicis.tech/solutions/cybersecurity/controls?mtm_campaign=GitHub) — including export/import of Statement of Applicability (SoA) in HTML, PDF, and Excel
 - [Cybersecurity Risk Management](https://www.unicis.tech/solutions/cybersecurity/risk-management?mtm_campaign=GitHub)
+- [Incident Management](https://www.unicis.tech/solutions/cybersecurity/incident-management/?mtm_campaign=GitHub) — task-linked incident reports with audit history, filters, and export (Premium and Ultimate plans)
+- [Policy Lifecycle Management](https://www.unicis.tech/solutions/compliance/policy-lifecycle/?mtm_campaign=GitHub) — versioned policies and procedures with approvals, reviews, and acknowledgements (Premium and Ultimate plans)
+- [Compliance Portal](https://www.unicis.tech/solutions/compliance/portal/?mtm_campaign=GitHub) — public trust page with sub-processors, control status, and policies (Premium and Ultimate plans)
 - [Interactive Awareness Program](https://www.unicis.tech/solutions/compliance/awareness?mtm_campaign=GitHub) — including PeerTube embedded videos in courses
 - [REST API](https://www.unicis.tech/docs/platform/introduction?mtm_campaign=GitHub) — OpenAPI 3.0 spec with Swagger UI at `/api-docs`
 - [Notifications](https://www.unicis.tech/docs/platform/settings/?mtm_campaign=GitHub#notifications) — In-app, email, and web push
@@ -356,10 +367,8 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - Right to Erasure Request Form
 - Processor Questionnaire Checklist
 - Vendor Assessment Checklist
-- Benchmark Report — Trust Center as a public compliance page
+- Benchmark Report
 - Vendor Report
-- Incident Management
-- Document Management / Policy Lifecycle
 - KPI sparklines — trend charts on compliance score and open-risk KPI cards
 
 ## 🥇 Features
@@ -389,6 +398,9 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - REST API — OpenAPI 3.0 spec, Swagger UI at `/api-docs`
 - API Key Bearer Token authentication
 - Direction B Design System — unified card shell, panel headers, table typography, and tab bar across all modules
+- Incident Management — incident reports per task with severity, classification, audit history, filters, and export (Premium and Ultimate)
+- Policy Lifecycle Management — document revisions, approvals, periodic reviews, share links, and acknowledgements (Premium and Ultimate)
+- Compliance Portal — public trust page for sub-processors, control status, and policies (Premium and Ultimate)
 - Live Domain Health Row — real-time Data Protection, Cybersecurity, and Risk Management status on the dashboard
 - WCAG 2.1 AA Accessibility — keyboard navigation, ARIA roles, focus management, screen-reader support, 4.5:1 colour contrast
 - Fully responsive — tested at 375 px, 768 px, and 1280 px across every module and dialog
@@ -429,7 +441,10 @@ locales/
     ├── rpa.json      # Record of Processing Activities labels
     ├── tia.json      # Transfer Impact Assessment labels
     ├── pia.json      # Privacy Impact Assessment fields and risk descriptions
-    └── iap.json      # Interactive Awareness Program dashboard labels
+    ├── iap.json      # Interactive Awareness Program dashboard labels
+    ├── incident.json # Incident Management form, table, and dashboard labels
+    ├── documentation.json  # Policy Lifecycle Management labels
+    └── compliance-portal.json  # Compliance Portal settings and public page labels
 ```
 
 #### Adding a new language

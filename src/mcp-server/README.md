@@ -19,6 +19,8 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that 
 
 ## ✨ Available Tools
 
+> **Plans.** Incident Management and Policy Lifecycle Management require the Premium or Ultimate plan; on Community the platform API answers 403 and the tools report that the module is not included in the plan. The Compliance Portal (also Premium and Ultimate) has no MCP tools yet. The server sends these rules to the client as MCP `instructions` (`SERVER_INSTRUCTIONS` in `src/index.ts`), so keep both in sync.
+
 ### Tasks
 
 Tasks are the core unit of work in Unicis. Each task can carry compliance data (cybersecurity controls, RoPA, TIA, PIA, Risk) as embedded properties.

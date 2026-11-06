@@ -24,5 +24,7 @@ export default portalRoute(
       return ok(res, result);
     },
   },
-  { POST: 'update' }
+  { POST: 'update' },
+  // Switching off must keep working after a downgrade; enabling is checked in the model
+  { allowWhenUnentitled: true }
 );

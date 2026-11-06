@@ -286,7 +286,7 @@ Top-to-bottom, each module item is conditionally rendered behind its own `canAcc
 1. Dashboard
 2. All Tasks (overdue badge)
 3. Asset Management (Ultimate plan + `asset_dashboard` permission — see Asset Management module notes; **note:** this sidebar item only checks plan/permission, not live Fleet connection — the connection prompt lives on the Asset Management page itself)
-4. RPA → TIA → PIA → CSC (open-controls badge) → IAP → Risk Management (open-risks badge)
+4. RPA → TIA → PIA → CSC (open-controls badge) → IAP → Risk Management (open-risks badge) → Incident Management (open-incidents badge; Premium and Ultimate plan + `incident` permission)
 5. _divider_
 6. REST API Docs (`/api-docs`, internal route, opens in a new tab) → Documentation → Knowledge Base → Feedback → Support (all external links)
 7. Settings (pinned to the sidebar footer, outside this list)
@@ -701,13 +701,15 @@ className =
 
 Self-contained, no DaisyUI dependency. Used in the All Tasks table and the dashboard Task Overview matrix.
 
-| Module | Background      | Text              | Key             |
-| ------ | --------------- | ----------------- | --------------- |
-| RPA    | `bg-red-600`    | `text-red-100`    | `rpa_procedure` |
-| TIA    | `bg-blue-600`   | `text-blue-100`   | `tia_procedure` |
-| PIA    | `bg-yellow-500` | `text-yellow-950` | `pia_risk`      |
-| RM     | `bg-green-600`  | `text-green-100`  | `rm_risk`       |
-| CSC    | `bg-slate-500`  | `text-slate-100`  | `csc_controls`  |
+| Module | Background      | Text              | Key                                |
+| ------ | --------------- | ----------------- | ---------------------------------- |
+| RPA    | `bg-red-600`    | `text-red-100`    | `rpa_procedure`                    |
+| TIA    | `bg-blue-600`   | `text-blue-100`   | `tia_procedure`                    |
+| PIA    | `bg-yellow-500` | `text-yellow-950` | `pia_risk`                         |
+| RM     | `bg-green-600`  | `text-green-100`  | `rm_risk`                          |
+| CSC    | `bg-slate-500`  | `text-slate-100`  | `csc_controls`                     |
+| PLM    | `bg-sky-600`    | `text-sky-100`    | `plm` (tasks linked to a document) |
+| INC    | `bg-orange-700` | `text-orange-100` | `incident_report`                  |
 
 Base badge class:
 
@@ -1248,6 +1250,18 @@ The gate logic lives in one place — `hooks/fleets/useAssetModuleAccess.ts` —
 - Task integration: "Linked Documents" subsection in the task Attachments tab (`LinkedDocumentsSection`, `LinkDocumentModal`), document count badge on task rows and Kanban cards (`TaskDocumentBadge`). System links (approval, review) show a lock and no unlink button.
 - Public pages (`/d/[token]`, `/d/confirm/[confirmToken]`, `/policies/[team]/[doc]`) are standalone: same card shell and dark tokens, `<html lang>` follows the page locale, `px-4 sm:px-6`, readable maximum width, results in `role="status"` / `role="alert"`. Token pages send `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` and are excluded from Matomo and scrubbed from GlitchTip.
 - Version labels ("v3") come from `versionLabel()` — identifiers, not translated text. All other strings live in `locales/<locale>/documentation.json` (7 locales); components use `useTranslation(['common', 'documentation'])` and every team page lists the namespace in `serverSideTranslations`.
+
+### Incident Management (INC)
+
+**Files:** `components/interfaces/incident-management/`, `pages/teams/[slug]/incident-management.tsx`, `pages/api/teams/[slug]/tasks/[taskNumber]/incident.ts`, `models/incident.ts`, `lib/incident/`, `src/mcp-server/src/tools/incidents.ts`. **Spec:** `docs/incident-management-implementation-spec.md`.
+
+- **Plan and RBAC:** Premium and Ultimate only (`teamFeatures.incidentManagement`, `hasIncidentManagement()`). RBAC resource `incident` (Owner, Admin, Member `*`; Auditor `read`), removed from `GET /api/teams/[slug]/permissions` on Community, so `canAccess('incident', ['read'])` hides the sidebar entry, global search, task tab, audit log and dashboard panel. The page 404s and the API answers 403 `Incident Management is not included in your plan`.
+- One flat report per task (`Task.properties.incident_report`), reference `INC-{taskNumber}`, name = task title. Task badge: **INC**.
+- Module page: `ModuleEmptyState`, toolbar with `flex-wrap`, table inside `ManagementCardContent scrollable`, create/edit in a 4-step `Stepper` dialog with the sticky-footer pattern and `TaskPicker`.
+- Dashboard: "Task overview by module" has an INC row; the Cybersecurity & compliance tab shows `IncidentStatistics` right after the framework analysis (open, critical, high, closed).
+- Translations: `locales/<locale>/incident.json` in all 7 locales; pages that can show it list `incident` in `serverSideTranslations`.
+- Analytics and monitoring: Matomo `Incident-Created` / `Incident-Updated` (server-side, value = severity); unexpected API failures go to GlitchTip through `captureModuleError('incident', …)`.
+- API and MCP: documented in `openapi/openapi.yaml` (tag Incident Management); MCP tools `unicis_get/create/update/delete_incident`.
 
 ### Dashboard
 

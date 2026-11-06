@@ -4,7 +4,7 @@ import { ApiError } from '@/lib/errors';
 import { isAllowed } from 'models/user';
 import type { Action } from '@/lib/permissions';
 import { ok, sendDocError, body } from '@/lib/documentation/api';
-import type { PortalActor } from 'models/compliance-portal';
+import { isPlanEntitled, type PortalActor } from 'models/compliance-portal';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -18,7 +18,8 @@ export type PortalHandler = (
 export const portalRoute =
   (
     handlers: Partial<Record<Method, PortalHandler>>,
-    permissions: Partial<Record<Method, Action>> = {}
+    permissions: Partial<Record<Method, Action>> = {},
+    options: { allowWhenUnentitled?: boolean } = {}
   ) =>
   async (req: NextApiRequest, res: NextApiResponse) => {
     const method = req.method as Method;
@@ -32,6 +33,19 @@ export const portalRoute =
     }
     try {
       const member = await throwIfNoTeamAccess(req, res);
+      // Premium and Ultimate only. Reads stay open so the settings page can show
+      // its upgrade notice, and the toggle route may still switch a portal off
+      // after a downgrade.
+      if (
+        method !== 'GET' &&
+        !options.allowWhenUnentitled &&
+        !isPlanEntitled(member.team.subscription)
+      ) {
+        throw new ApiError(
+          403,
+          'Compliance Portal is not included in your plan'
+        );
+      }
       const action = permissions[method] ?? 'read';
       if (!isAllowed(member.role, 'compliance_portal', action)) {
         throw new ApiError(
