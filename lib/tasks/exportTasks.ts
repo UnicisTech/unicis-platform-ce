@@ -4,6 +4,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { format } from 'date-fns';
 import type { Task } from 'types';
+import { getIncidentReport } from '@/lib/properties/selectors';
 import {
   DEFAULT_TASK_PRIORITY,
   getTaskModules,
@@ -19,6 +20,7 @@ const MODULE_LABELS: Record<string, string> = {
   pia_risk: 'PIA',
   rm_risk: 'RM',
   csc_controls: 'CSC',
+  incident_report: 'INC',
 };
 
 // Status colors from tailwind.config.js task palette
@@ -260,8 +262,16 @@ export async function exportTasksXlsx(
 
 // ── CSV Export ─────────────────────────────────────────────────────────────────
 
-export function exportTasksCsv(tasks: Task[], teamName: string): void {
-  const csvEsc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+export function exportTasksCsv(
+  tasks: Task[],
+  teamName: string,
+  membersById: ReadonlyMap<string, string> = new Map()
+): void {
+  const csvEsc = (value: string) => {
+    // Quoting handles delimiters; the prefix also prevents spreadsheet formulas.
+    const text = /^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? `'${value}` : value;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
   const headers = [
     'Task ID',
     'Title',
@@ -269,17 +279,39 @@ export function exportTasksCsv(tasks: Task[], teamName: string): void {
     'Status',
     'Priority',
     'Due Date',
+    'Incident ID',
+    'Incident Status',
+    'Incident Severity',
+    'Incident Classification',
+    'Incident Attack Type',
+    'Incident Asset Name',
+    'Incident Reporter',
+    'Incident Date of Detection',
   ];
-  const rows = tasks.map((task) =>
-    [
+  const rows = tasks.map((task) => {
+    const report = getIncidentReport(task.properties);
+    const incidentValues = report
+      ? [
+          `INC-${task.taskNumber}`,
+          report.Status,
+          report.Severity,
+          report.Classification,
+          report.AttackType,
+          report.AssetName ?? '',
+          membersById.get(report.ReporterId) || report.ReporterId,
+          report.DateOfDetection,
+        ]
+      : Array<string>(8).fill('');
+    return [
       task.taskNumber,
       csvEsc(task.title),
       csvEsc(getModulesLabel(task.properties)),
       task.status,
       getPriorityValue(task.priority),
       csvEsc(formatDueDate(task.duedate)),
-    ].join(',')
-  );
+      ...incidentValues.map(csvEsc),
+    ].join(',');
+  });
 
   const csv = [headers.join(','), ...rows].join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });

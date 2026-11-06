@@ -1734,5 +1734,19 @@
   "opens-in-new-tab": "(新しいタブで開きます)",
   "asset-name": "Asset Name",
   "query-failed": "Query failed",
-  "risk-deleted": "Risk deleted."
+  "risk-deleted": "Risk deleted.",
+  "incident-management": "インシデント管理",
+  "incident": "インシデント",
+  "incident-report": "インシデント報告",
+  "incident-created": "インシデント報告を作成しました",
+  "incident-updated": "インシデント報告を更新しました",
+  "incident-deleted": "インシデント報告を削除しました",
+  "incident-has-not-been-created-for-this-task": "このタスクのインシデント報告はまだ作成されていません",
+  "view-incident-management": "インシデント報告を表示",
+  "incident-audit-logs": "インシデント履歴",
+  "dashboard.banner.open-incidents_one": "未解決のインシデント{{count}}件",
+  "dashboard.banner.open-incidents_other": "未解決のインシデント{{count}}件",
+  "pagination.label": "ページ切り替え",
+  "pagination.previous": "前のページへ",
+  "pagination.next": "次のページへ"
 }

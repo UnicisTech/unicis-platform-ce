@@ -72,6 +72,14 @@ export const MatomoEvent = {
   RopaSaved: { category: MatomoCategory.Assessment, action: 'RoPA-Saved' },
   TiaSaved: { category: MatomoCategory.Assessment, action: 'TIA-Saved' },
   PiaSaved: { category: MatomoCategory.Assessment, action: 'PIA-Saved' },
+  IncidentCreated: {
+    category: MatomoCategory.Assessment,
+    action: 'Incident-Created',
+  },
+  IncidentUpdated: {
+    category: MatomoCategory.Assessment,
+    action: 'Incident-Updated',
+  },
 
   // Risk management
   RiskCreated: { category: MatomoCategory.Risk, action: 'Risk-Created' },

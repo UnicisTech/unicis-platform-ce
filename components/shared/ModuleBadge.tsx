@@ -6,6 +6,7 @@ const colorMap: Record<string, string> = {
   rm_risk: 'bg-green-600 text-green-100',
   csc_controls: 'bg-slate-500 text-slate-100',
   plm: 'bg-sky-600 text-sky-100',
+  incident_report: 'bg-orange-700 text-orange-100',
 };
 
 const labelMap: Record<string, string> = {
@@ -15,6 +16,7 @@ const labelMap: Record<string, string> = {
   rm_risk: 'RM',
   csc_controls: 'CSC',
   plm: 'PLM',
+  incident_report: 'INC',
 };
 
 const ModuleBadge = ({ propName }: { propName: string }) => {

@@ -1,0 +1,165 @@
+{
+  "fields": {
+    "Status": "ステータス",
+    "Classification": "分類",
+    "AttackType": "攻撃の種類",
+    "Severity": "重大度",
+    "AssetName": "資産名",
+    "ReporterId": "報告者",
+    "DateOfDetection": "検知日",
+    "HandlingDate": "対応開始日",
+    "Description": "説明",
+    "Scope": "影響範囲",
+    "RootCause": "根本原因",
+    "CorrectiveActions": "是正措置",
+    "PreventiveActions": "予防措置",
+    "SuspectedUnlawfulAct": "違法行為の疑い",
+    "UnlawfulActDescription": "疑われる違法行為の説明",
+    "CrossBorderImpact": "国境を越える影響",
+    "CrossBorderImpactDetails": "国境を越える影響の詳細"
+  },
+  "status": {
+    "pending": "保留中",
+    "start": "開始済み",
+    "declared": "宣言済み",
+    "stable": "安定",
+    "active": "対応中",
+    "resolved": "解決済み",
+    "completed": "完了"
+  },
+  "classification": {
+    "general": "一般",
+    "confidentiality": "機密性",
+    "integrity": "完全性",
+    "availability": "可用性",
+    "access_control": "アクセス制御",
+    "vulnerabilities": "脆弱性",
+    "technical_failure": "技術的障害",
+    "theft_or_loss": "盗難または紛失"
+  },
+  "attack-type": {
+    "denial_of_service": "サービス拒否",
+    "unauthorised_access": "不正アクセス",
+    "malware": "マルウェア",
+    "abuse": "悪用",
+    "others": "その他"
+  },
+  "severity": {
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "critical": "重大"
+  },
+  "steps": {
+    "incidentDetails": "インシデントの詳細",
+    "descriptionAndScope": "説明と影響範囲",
+    "responseAndRemediation": "対応と復旧",
+    "legalAndCrossBorder": "法的事項と越境影響"
+  },
+  "groups": {
+    "legal": "法的事項",
+    "crossBorder": "国境を越える影響"
+  },
+  "dialog": {
+    "create-title": "インシデント報告を作成",
+    "edit-title": "インシデント報告を編集",
+    "description": "既存のタスクに関連するインシデントを報告します。タスクの名前と参照番号を使用します。",
+    "choose-task": "タスクを選択",
+    "no-tasks": "利用できるタスクがありません。先にタスクを作成するか、既存のインシデント報告を編集してください。",
+    "loading": "チームのアクセス権限と報告者を読み込み中…",
+    "retry-members": "報告者の読み込みを再試行",
+    "unavailable-reporter": "報告者は現在このチームのメンバーではありません"
+  },
+  "descriptions": {
+    "optional": "任意",
+    "assetName": "必要に応じて影響を受ける資産、システム、サービスを指定してください。最大200文字です。",
+    "dateOfDetection": "このインシデントを最初に検知した日を指定してください。UTCの今日より後の日付は指定できません。",
+    "handlingDate": "対応の開始日を指定してください。検知日以降である必要があります。予定日として将来の日付も指定できます。",
+    "description": "発生した内容を説明してください。最大2,000文字です。",
+    "scope": "影響を受けるシステム、データ、人物を説明してください。最大2,000文字です。",
+    "rootCause": "根本原因が判明している場合は説明してください。最大2,000文字です。",
+    "correctiveActions": "インシデントの封じ込めと解決のために実施した措置を説明してください。最大2,000文字です。",
+    "preventiveActions": "再発を防止するための措置を説明してください。最大2,000文字です。",
+    "unlawfulAct": "違法行為が疑われる場合に選択してください。以下に2,000文字以内で詳細を入力してください。",
+    "crossBorderImpact": "複数の法域に影響がある場合に選択してください。以下に2,000文字以内で詳細を入力してください。"
+  },
+  "placeholders": {
+    "select": "選択してください",
+    "assetName": "例：本番データベース、顧客ポータル、従業員のノートパソコン",
+    "description": "インシデントを説明してください",
+    "scope": "影響範囲を説明してください"
+  },
+  "validation": {
+    "task-required": "タスクを選択してください",
+    "task-unavailable": "このタスクは利用できなくなりました。別のタスクを選択してください。",
+    "status-required": "ステータスを選択してください",
+    "classification-required": "分類を選択してください",
+    "attack-type-required": "攻撃の種類を選択してください",
+    "severity-required": "重大度を選択してください",
+    "reporter-required": "報告者を選択してください",
+    "reporter-invalid": "このチームの現在のメンバーを報告者に選択してください",
+    "date-of-detection-required": "検知日を入力してください",
+    "date-invalid": "YYYY-MM-DD形式で有効な日付を入力してください",
+    "date-cannot-be-future": "検知日はUTCの今日より後にできません",
+    "handling-date-invalid": "対応開始日は検知日より前にできません",
+    "description-required": "インシデントを説明してください",
+    "scope-required": "影響範囲を説明してください",
+    "unlawful-act-description-required": "疑われる違法行為を説明してください",
+    "cross-border-details-required": "国境を越える影響の詳細を入力してください",
+    "max-length": "{{count}}文字以内で入力してください",
+    "invalid-value": "有効な値を入力してください",
+    "server-field": "{{field}}を確認して、もう一度お試しください"
+  },
+  "loading": "インシデントを読み込み中…",
+  "loading-reporter": "報告者を読み込み中…",
+  "table": {
+    "caption": "インシデント報告",
+    "id": "ID",
+    "name": "インシデント名",
+    "status": "ステータス",
+    "classification": "分類",
+    "attack-type": "攻撃の種類",
+    "severity": "重大度",
+    "asset-name": "資産",
+    "reporter": "報告者",
+    "date-of-detection": "検知日",
+    "open": "{{id}}を開く：{{name}}"
+  },
+  "actions": {
+    "edit": "{{id}}を編集：{{name}}",
+    "delete": "{{id}}を削除：{{name}}",
+    "retry": "再試行"
+  },
+  "panel": {
+    "tabs-label": "インシデント報告のセクション"
+  },
+  "empty-state": {
+    "title": "報告されたインシデントはありません",
+    "description": "タスクに関連するセキュリティおよびプライバシーのインシデントについて、ステータス、重大度、根本原因、対応措置を管理できます。"
+  },
+  "delete": {
+    "title": "インシデント報告を削除しますか？",
+    "description": "タスクから報告を削除します。タスク、添付ファイル、他のモジュールのデータ、インシデント履歴は保持されます。",
+    "deleting": "削除中…"
+  },
+  "audit": {
+    "unset": "未設定"
+  },
+  "errors": {
+    "tasks-load": "インシデントを読み込めませんでした。タスク一覧の読み込みを再試行してください。",
+    "members-display": "チームメンバーを読み込めませんでした。一部の名前を表示できない可能性があります。",
+    "delete-refresh-failed": "報告は削除されましたが、表示を更新できませんでした。ページを再読み込みしてください。",
+    "members-load": "報告者を読み込めませんでした。再試行してから続行してください。",
+    "validation": "一部の情報を保存できませんでした。強調表示された項目を確認して再試行してください。",
+    "session-expired": "セッションの有効期限が切れました。保存する前に再度ログインしてください。",
+    "task-not-found": "このタスクは利用できなくなりました。変更は保存されていません。",
+    "refresh-failed": "報告は保存されましたが、表示を更新できませんでした。ページを再読み込みしてください。",
+    "report-exists": "このタスクには既にインシデント報告があります。ページを再読み込みして編集してください。",
+    "report-not-found": "このインシデント報告は削除されています。別の報告を作成する前にページを再読み込みしてください。"
+  },
+  "list": {
+    "severity-filter": "重大度で絞り込む",
+    "classification-filter": "分類で絞り込む",
+    "no-results": "選択したフィルターに一致するインシデントはありません。"
+  }
+}

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { ApiError } from '@/lib/errors';
 import { getCscStatusesProp } from '@/lib/csc';
 import type { CscStatus } from '@/lib/csc/csc-statuses';
 import frameworks from '@/lib/csc/frameworks';
@@ -279,16 +280,26 @@ export const throwIfNoTeamAccess = async (
   const session = await getSession(req, res);
 
   if (!session) {
-    throw new Error('Unauthorized');
+    throw new ApiError(401, 'Unauthorized');
   }
 
   const teamMember = await getTeamMember(
     session.user.id,
     req.query.slug as string
-  );
+  ).catch((error: unknown) => {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2025'
+    ) {
+      throw new ApiError(403, 'You do not have access to this team');
+    }
+    throw error;
+  });
 
   if (!teamMember) {
-    throw new Error('You do not have access to this team');
+    throw new ApiError(403, 'You do not have access to this team');
   }
 
   return {

@@ -14,7 +14,7 @@ export interface MenuItem {
   active?: boolean;
   items?: Omit<MenuItem, 'icon' | 'items'>[];
   /** Optional count badge shown on the nav item (only rendered when count > 0) */
-  badge?: { count: number; variant: 'red' | 'amber' | 'neutral' };
+  badge?: { count: number; variant: 'red' | 'amber' | 'neutral' | 'orange' };
 }
 
 export interface NavigationProps {
@@ -99,11 +99,13 @@ const NavigationItem: React.FC<NavigationItemProps> = ({ menu }) => {
         <span
           className={classNames(
             'ml-auto flex-shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md min-w-[20px] text-center leading-none',
-            menu.badge.variant === 'red'
-              ? 'bg-red-100 text-red-700 dark:text-red-400'
-              : menu.badge.variant === 'amber'
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
+            menu.badge.variant === 'orange'
+              ? 'bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-400'
+              : menu.badge.variant === 'red'
+                ? 'bg-red-100 text-red-700 dark:text-red-400'
+                : menu.badge.variant === 'amber'
+                  ? 'bg-amber-100 text-amber-700'
+                  : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
           )}
         >
           {menu.badge.count > 99 ? '99+' : menu.badge.count}

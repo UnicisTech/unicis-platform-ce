@@ -3,8 +3,9 @@ import { runSerializableTransaction } from '@/lib/prisma-transaction';
 import { purgeTeam } from '@/lib/compliance-portal/cache';
 
 type PropertiesMutation = (
-  properties: Prisma.JsonValue
-) => Prisma.InputJsonValue;
+  properties: Prisma.JsonValue,
+  tx: Prisma.TransactionClient
+) => Prisma.InputJsonValue | Promise<Prisma.InputJsonValue>;
 
 export const updateTaskPropertiesBySlugAndNumber = async ({
   slug,
@@ -33,7 +34,7 @@ export const updateTaskPropertiesBySlugAndNumber = async ({
 
     const updated = await tx.task.update({
       where: { id: task.id },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
     // RoPA/TIA data feeds the public Compliance Portal
     purgeTeam(updated.teamId);
@@ -59,7 +60,7 @@ export const updateTaskPropertiesById = async ({
 
     const updated = await tx.task.update({
       where: { id: taskId },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
     purgeTeam(updated.teamId);
     return updated;

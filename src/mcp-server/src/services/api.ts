@@ -1,4 +1,8 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
+export type {
+  IncidentReport,
+  IncidentReportChanges,
+} from '../incident-schema.js';
 
 export interface ApiResponse<T> {
   data: T;
@@ -167,6 +171,16 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
 export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   try {
     const res = await getClient().put<ApiResponse<T>>(path, body);
+    if (res.data.error) throw new Error(res.data.error.message);
+    return res.data.data;
+  } catch (err) {
+    throw formatError(err);
+  }
+}
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  try {
+    const res = await getClient().patch<ApiResponse<T>>(path, body);
     if (res.data.error) throw new Error(res.data.error.message);
     return res.data.data;
   } catch (err) {

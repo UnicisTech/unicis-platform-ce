@@ -1734,5 +1734,19 @@
   "opens-in-new-tab": "(se abre en una nueva pestaña)",
   "asset-name": "Asset Name",
   "query-failed": "Query failed",
-  "risk-deleted": "Risk deleted."
+  "risk-deleted": "Risk deleted.",
+  "incident-management": "Gestión de incidentes",
+  "incident": "Incidente",
+  "incident-report": "Informe de incidente",
+  "incident-created": "Informe de incidente creado",
+  "incident-updated": "Informe de incidente actualizado",
+  "incident-deleted": "Informe de incidente eliminado",
+  "incident-has-not-been-created-for-this-task": "No se ha creado ningún informe de incidente para esta tarea",
+  "view-incident-management": "Ver informe de incidente",
+  "incident-audit-logs": "Historial del incidente",
+  "dashboard.banner.open-incidents_one": "{{count}} incidente abierto",
+  "dashboard.banner.open-incidents_other": "{{count}} incidentes abiertos",
+  "pagination.label": "Paginación",
+  "pagination.previous": "Ir a la página anterior",
+  "pagination.next": "Ir a la página siguiente"
 }

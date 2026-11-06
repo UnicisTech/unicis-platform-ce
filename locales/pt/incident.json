@@ -1,0 +1,165 @@
+{
+  "fields": {
+    "Status": "Estado",
+    "Classification": "Classificação",
+    "AttackType": "Tipo de ataque",
+    "Severity": "Gravidade",
+    "AssetName": "Nome do ativo",
+    "ReporterId": "Relator",
+    "DateOfDetection": "Data de detecção",
+    "HandlingDate": "Data de início do tratamento",
+    "Description": "Descrição",
+    "Scope": "Escopo",
+    "RootCause": "Causa raiz",
+    "CorrectiveActions": "Ações corretivas",
+    "PreventiveActions": "Ações preventivas",
+    "SuspectedUnlawfulAct": "Suspeita de ato ilícito",
+    "UnlawfulActDescription": "Descreva o suposto ato ilícito",
+    "CrossBorderImpact": "Impacto transfronteiriço",
+    "CrossBorderImpactDetails": "Detalhes do impacto transfronteiriço"
+  },
+  "status": {
+    "pending": "Pendente",
+    "start": "Iniciado",
+    "declared": "Declarado",
+    "stable": "Estável",
+    "active": "Ativo",
+    "resolved": "Resolvido",
+    "completed": "Concluído"
+  },
+  "classification": {
+    "general": "Geral",
+    "confidentiality": "Confidencialidade",
+    "integrity": "Integridade",
+    "availability": "Disponibilidade",
+    "access_control": "Controle de acesso",
+    "vulnerabilities": "Vulnerabilidades",
+    "technical_failure": "Falha técnica",
+    "theft_or_loss": "Roubo ou perda"
+  },
+  "attack-type": {
+    "denial_of_service": "Negação de serviço",
+    "unauthorised_access": "Acesso não autorizado",
+    "malware": "Software malicioso",
+    "abuse": "Abuso",
+    "others": "Outros"
+  },
+  "severity": {
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "critical": "Crítica"
+  },
+  "steps": {
+    "incidentDetails": "Detalhes do incidente",
+    "descriptionAndScope": "Descrição e escopo",
+    "responseAndRemediation": "Resposta e correção",
+    "legalAndCrossBorder": "Aspectos legais e transfronteiriços"
+  },
+  "groups": {
+    "legal": "Considerações legais",
+    "crossBorder": "Impacto transfronteiriço"
+  },
+  "dialog": {
+    "create-title": "Criar relatório de incidente",
+    "edit-title": "Editar relatório de incidente",
+    "description": "Registre um incidente vinculado a uma tarefa existente. A tarefa fornece o nome e o número de referência do incidente.",
+    "choose-task": "Escolher uma tarefa",
+    "no-tasks": "Não há tarefas disponíveis. Crie uma tarefa primeiro ou edite um relatório de incidente existente.",
+    "loading": "Carregando permissões da equipe e relatores…",
+    "retry-members": "Tentar carregar os relatores novamente",
+    "unavailable-reporter": "O relator não faz mais parte da equipe"
+  },
+  "descriptions": {
+    "optional": "Opcional",
+    "assetName": "Se desejar, identifique o ativo, sistema ou serviço afetado. Máximo de 200 caracteres.",
+    "dateOfDetection": "Quando este incidente foi detectado pela primeira vez? A data não pode ser posterior a hoje em UTC.",
+    "handlingDate": "Quando o tratamento começou? A data deve ser igual ou posterior à detecção; uma data futura planejada é permitida.",
+    "description": "Descreva o que aconteceu. Máximo de 2.000 caracteres.",
+    "scope": "Descreva os sistemas, dados ou pessoas afetados. Máximo de 2.000 caracteres.",
+    "rootCause": "Descreva a causa raiz quando ela for conhecida. Máximo de 2.000 caracteres.",
+    "correctiveActions": "Descreva as ações tomadas para conter e resolver o incidente. Máximo de 2.000 caracteres.",
+    "preventiveActions": "Descreva as ações para evitar que o incidente se repita. Máximo de 2.000 caracteres.",
+    "unlawfulAct": "Marque se suspeitar de um ato ilícito. Forneça detalhes abaixo, com até 2.000 caracteres.",
+    "crossBorderImpact": "Marque se mais de uma jurisdição for afetada. Forneça detalhes abaixo, com até 2.000 caracteres."
+  },
+  "placeholders": {
+    "select": "Selecione uma opção",
+    "assetName": "Por exemplo: banco de dados de produção, portal do cliente, notebook de um funcionário",
+    "description": "Descreva o incidente",
+    "scope": "Descreva o escopo afetado"
+  },
+  "validation": {
+    "task-required": "Selecione uma tarefa",
+    "task-unavailable": "Esta tarefa não está mais disponível. Selecione outra.",
+    "status-required": "Selecione um estado",
+    "classification-required": "Selecione uma classificação",
+    "attack-type-required": "Selecione um tipo de ataque",
+    "severity-required": "Selecione uma gravidade",
+    "reporter-required": "Selecione um relator",
+    "reporter-invalid": "Selecione um membro atual desta equipe como relator",
+    "date-of-detection-required": "Informe a data de detecção",
+    "date-invalid": "Informe uma data válida no formato YYYY-MM-DD",
+    "date-cannot-be-future": "A data de detecção não pode ser posterior a hoje em UTC",
+    "handling-date-invalid": "A data de início do tratamento não pode ser anterior à detecção",
+    "description-required": "Descreva o incidente",
+    "scope-required": "Descreva o escopo",
+    "unlawful-act-description-required": "Descreva o suposto ato ilícito",
+    "cross-border-details-required": "Forneça os detalhes do impacto transfronteiriço",
+    "max-length": "Use no máximo {{count}} caracteres",
+    "invalid-value": "Informe um valor válido",
+    "server-field": "Verifique {{field}} e tente novamente"
+  },
+  "loading": "Carregando incidentes…",
+  "loading-reporter": "Carregando relator…",
+  "table": {
+    "caption": "Relatórios de incidentes",
+    "id": "ID",
+    "name": "Nome do incidente",
+    "status": "Estado",
+    "classification": "Classificação",
+    "attack-type": "Tipo de ataque",
+    "severity": "Gravidade",
+    "asset-name": "Ativo",
+    "reporter": "Relator",
+    "date-of-detection": "Detectado em",
+    "open": "Abrir {{id}}: {{name}}"
+  },
+  "actions": {
+    "edit": "Editar {{id}}: {{name}}",
+    "delete": "Excluir {{id}}: {{name}}",
+    "retry": "Tentar novamente"
+  },
+  "panel": {
+    "tabs-label": "Seções do relatório de incidente"
+  },
+  "empty-state": {
+    "title": "Nenhum incidente registrado",
+    "description": "Acompanhe incidentes de segurança e privacidade vinculados às suas tarefas: estado, gravidade, causa raiz e correção."
+  },
+  "delete": {
+    "title": "Excluir o relatório de incidente?",
+    "description": "Isso remove o relatório da tarefa. A tarefa, seus anexos, os dados de outros módulos e o histórico do incidente são mantidos.",
+    "deleting": "Excluindo…"
+  },
+  "audit": {
+    "unset": "Não informado"
+  },
+  "errors": {
+    "tasks-load": "Não foi possível carregar os incidentes. Tente carregar a lista de tarefas novamente.",
+    "members-display": "Não foi possível carregar os membros da equipe. Alguns nomes podem estar indisponíveis.",
+    "delete-refresh-failed": "O relatório foi excluído, mas não foi possível atualizar a visualização. Recarregue a página.",
+    "members-load": "Não foi possível carregar os relatores. Tente novamente antes de continuar.",
+    "validation": "Alguns dados não puderam ser salvos. Verifique os campos destacados e tente novamente.",
+    "session-expired": "Sua sessão expirou. Entre novamente antes de salvar.",
+    "task-not-found": "Esta tarefa não está mais disponível. Suas alterações não foram salvas.",
+    "refresh-failed": "O relatório foi salvo, mas não foi possível atualizar a visualização. Recarregue a página.",
+    "report-exists": "Já existe um relatório de incidente para esta tarefa. Recarregue a página para o editar.",
+    "report-not-found": "Este relatório de incidente já não existe. Recarregue a página antes de criar outro."
+  },
+  "list": {
+    "severity-filter": "Filtrar por gravidade",
+    "classification-filter": "Filtrar por classificação",
+    "no-results": "Nenhum incidente corresponde aos filtros selecionados."
+  }
+}

@@ -10,6 +10,7 @@ import {
 import { registerPrivacyTools } from './tools/privacy.js';
 import { registerRiskTools } from './tools/risk.js';
 import { registerDocumentationTools } from './tools/documentation.js';
+import { registerIncidentTools } from './tools/incidents.js';
 
 // ── Server Setup ─────────────────────────────────────────────────────────────
 
@@ -25,6 +26,7 @@ registerApiKeyTools(server);
 registerPrivacyTools(server);
 registerRiskTools(server);
 registerDocumentationTools(server);
+registerIncidentTools(server);
 
 // ── HTTP Transport (for claude.ai web / remote access) ───────────────────────
 

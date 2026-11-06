@@ -1734,5 +1734,19 @@
   "opens-in-new-tab": "(wird in neuem Tab geöffnet)",
   "asset-name": "Asset Name",
   "query-failed": "Query failed",
-  "risk-deleted": "Risk deleted."
+  "risk-deleted": "Risk deleted.",
+  "incident-management": "Vorfallsmanagement",
+  "incident": "Vorfall",
+  "incident-report": "Vorfallsbericht",
+  "incident-created": "Vorfallsbericht erstellt",
+  "incident-updated": "Vorfallsbericht aktualisiert",
+  "incident-deleted": "Vorfallsbericht gelöscht",
+  "incident-has-not-been-created-for-this-task": "Für diese Aufgabe wurde noch kein Vorfallsbericht erstellt",
+  "view-incident-management": "Vorfallsbericht anzeigen",
+  "incident-audit-logs": "Vorfallsverlauf",
+  "dashboard.banner.open-incidents_one": "{{count}} offener Vorfall",
+  "dashboard.banner.open-incidents_other": "{{count}} offene Vorfälle",
+  "pagination.label": "Seitennavigation",
+  "pagination.previous": "Zur vorherigen Seite",
+  "pagination.next": "Zur nächsten Seite"
 }

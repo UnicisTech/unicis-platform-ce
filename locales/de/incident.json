@@ -1,0 +1,165 @@
+{
+  "fields": {
+    "Status": "Status",
+    "Classification": "Klassifizierung",
+    "AttackType": "Angriffsart",
+    "Severity": "Schweregrad",
+    "AssetName": "Name des Assets",
+    "ReporterId": "Meldende Person",
+    "DateOfDetection": "Erkennungsdatum",
+    "HandlingDate": "Bearbeitungsbeginn",
+    "Description": "Beschreibung",
+    "Scope": "Umfang",
+    "RootCause": "Grundursache",
+    "CorrectiveActions": "Korrekturmaßnahmen",
+    "PreventiveActions": "Vorbeugende Maßnahmen",
+    "SuspectedUnlawfulAct": "Verdacht auf rechtswidrige Handlung",
+    "UnlawfulActDescription": "Beschreiben Sie die vermutete rechtswidrige Handlung",
+    "CrossBorderImpact": "Grenzüberschreitende Auswirkungen",
+    "CrossBorderImpactDetails": "Details zu grenzüberschreitenden Auswirkungen"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "start": "Gestartet",
+    "declared": "Gemeldet",
+    "stable": "Stabil",
+    "active": "Aktiv",
+    "resolved": "Gelöst",
+    "completed": "Abgeschlossen"
+  },
+  "classification": {
+    "general": "Allgemein",
+    "confidentiality": "Vertraulichkeit",
+    "integrity": "Integrität",
+    "availability": "Verfügbarkeit",
+    "access_control": "Zugriffskontrolle",
+    "vulnerabilities": "Schwachstellen",
+    "technical_failure": "Technischer Ausfall",
+    "theft_or_loss": "Diebstahl oder Verlust"
+  },
+  "attack-type": {
+    "denial_of_service": "Denial of Service",
+    "unauthorised_access": "Unbefugter Zugriff",
+    "malware": "Schadsoftware",
+    "abuse": "Missbrauch",
+    "others": "Sonstige"
+  },
+  "severity": {
+    "low": "Niedrig",
+    "medium": "Mittel",
+    "high": "Hoch",
+    "critical": "Kritisch"
+  },
+  "steps": {
+    "incidentDetails": "Vorfallsdetails",
+    "descriptionAndScope": "Beschreibung und Umfang",
+    "responseAndRemediation": "Reaktion und Behebung",
+    "legalAndCrossBorder": "Rechtliche und grenzüberschreitende Aspekte"
+  },
+  "groups": {
+    "legal": "Rechtliche Aspekte",
+    "crossBorder": "Grenzüberschreitende Auswirkungen"
+  },
+  "dialog": {
+    "create-title": "Vorfallsbericht erstellen",
+    "edit-title": "Vorfallsbericht bearbeiten",
+    "description": "Melden Sie einen Vorfall zu einer bestehenden Aufgabe. Die Aufgabe liefert den Namen und die Referenznummer des Vorfalls.",
+    "choose-task": "Aufgabe auswählen",
+    "no-tasks": "Keine Aufgaben verfügbar. Erstellen Sie zuerst eine Aufgabe oder bearbeiten Sie einen bestehenden Vorfallsbericht.",
+    "loading": "Zugriffsrechte und meldende Personen werden geladen…",
+    "retry-members": "Meldende Personen erneut laden",
+    "unavailable-reporter": "Die meldende Person gehört nicht mehr zum Team"
+  },
+  "descriptions": {
+    "optional": "Optional",
+    "assetName": "Geben Sie bei Bedarf das betroffene Asset, System oder den Dienst an. Maximal 200 Zeichen.",
+    "dateOfDetection": "Wann wurde dieser Vorfall erstmals erkannt? Das Datum darf nicht nach dem heutigen UTC-Datum liegen.",
+    "handlingDate": "Wann begann die Bearbeitung? Das Datum muss am oder nach dem Erkennungsdatum liegen; ein geplanter zukünftiger Termin ist zulässig.",
+    "description": "Beschreiben Sie den Ablauf. Maximal 2.000 Zeichen.",
+    "scope": "Beschreiben Sie die betroffenen Systeme, Daten oder Personen. Maximal 2.000 Zeichen.",
+    "rootCause": "Beschreiben Sie die Grundursache, sobald sie bekannt ist. Maximal 2.000 Zeichen.",
+    "correctiveActions": "Beschreiben Sie die Maßnahmen zur Eindämmung und Behebung des Vorfalls. Maximal 2.000 Zeichen.",
+    "preventiveActions": "Beschreiben Sie Maßnahmen zur Vermeidung einer Wiederholung. Maximal 2.000 Zeichen.",
+    "unlawfulAct": "Aktivieren Sie diese Option bei Verdacht auf eine rechtswidrige Handlung. Geben Sie unten Details mit maximal 2.000 Zeichen an.",
+    "crossBorderImpact": "Aktivieren Sie diese Option, wenn mehrere Rechtsräume betroffen sind. Geben Sie unten Details mit maximal 2.000 Zeichen an."
+  },
+  "placeholders": {
+    "select": "Option auswählen",
+    "assetName": "Zum Beispiel: Produktionsdatenbank, Kundenportal, Mitarbeiter-Laptop",
+    "description": "Beschreiben Sie den Vorfall",
+    "scope": "Beschreiben Sie den betroffenen Umfang"
+  },
+  "validation": {
+    "task-required": "Bitte wählen Sie eine Aufgabe aus",
+    "task-unavailable": "Diese Aufgabe ist nicht mehr verfügbar. Wählen Sie eine andere aus.",
+    "status-required": "Bitte wählen Sie einen Status aus",
+    "classification-required": "Bitte wählen Sie eine Klassifizierung aus",
+    "attack-type-required": "Bitte wählen Sie eine Angriffsart aus",
+    "severity-required": "Bitte wählen Sie einen Schweregrad aus",
+    "reporter-required": "Bitte wählen Sie eine meldende Person aus",
+    "reporter-invalid": "Wählen Sie ein aktuelles Teammitglied als meldende Person aus",
+    "date-of-detection-required": "Bitte geben Sie das Erkennungsdatum ein",
+    "date-invalid": "Geben Sie ein gültiges Datum im Format YYYY-MM-DD ein",
+    "date-cannot-be-future": "Das Erkennungsdatum darf nicht nach dem heutigen UTC-Datum liegen",
+    "handling-date-invalid": "Der Bearbeitungsbeginn darf nicht vor dem Erkennungsdatum liegen",
+    "description-required": "Bitte beschreiben Sie den Vorfall",
+    "scope-required": "Bitte beschreiben Sie den Umfang",
+    "unlawful-act-description-required": "Bitte beschreiben Sie die vermutete rechtswidrige Handlung",
+    "cross-border-details-required": "Bitte geben Sie die grenzüberschreitenden Auswirkungen an",
+    "max-length": "Verwenden Sie höchstens {{count}} Zeichen",
+    "invalid-value": "Geben Sie einen gültigen Wert ein",
+    "server-field": "Bitte prüfen Sie {{field}} und versuchen Sie es erneut"
+  },
+  "loading": "Vorfälle werden geladen…",
+  "loading-reporter": "Meldende Person wird geladen…",
+  "table": {
+    "caption": "Vorfallsberichte",
+    "id": "ID",
+    "name": "Vorfallsname",
+    "status": "Status",
+    "classification": "Klassifizierung",
+    "attack-type": "Angriffsart",
+    "severity": "Schweregrad",
+    "asset-name": "Asset",
+    "reporter": "Meldende Person",
+    "date-of-detection": "Erkannt am",
+    "open": "{{id}} öffnen: {{name}}"
+  },
+  "actions": {
+    "edit": "{{id}} bearbeiten: {{name}}",
+    "delete": "{{id}} löschen: {{name}}",
+    "retry": "Erneut versuchen"
+  },
+  "panel": {
+    "tabs-label": "Abschnitte des Vorfallsberichts"
+  },
+  "empty-state": {
+    "title": "Noch keine Vorfälle gemeldet",
+    "description": "Verfolgen Sie Sicherheits- und Datenschutzvorfälle zu Ihren Aufgaben: Status, Schweregrad, Grundursache und Behebung."
+  },
+  "delete": {
+    "title": "Vorfallsbericht löschen?",
+    "description": "Dadurch wird der Bericht aus der Aufgabe entfernt. Die Aufgabe, ihre Anhänge, Daten anderer Module und der Vorfallsverlauf bleiben erhalten.",
+    "deleting": "Wird gelöscht…"
+  },
+  "audit": {
+    "unset": "Nicht angegeben"
+  },
+  "errors": {
+    "tasks-load": "Vorfälle konnten nicht geladen werden. Laden Sie die Aufgabenliste erneut.",
+    "members-display": "Teammitglieder konnten nicht geladen werden. Einige Namen sind möglicherweise nicht verfügbar.",
+    "delete-refresh-failed": "Der Bericht wurde gelöscht, aber die Ansicht konnte nicht aktualisiert werden. Laden Sie die Seite neu.",
+    "members-load": "Meldende Personen konnten nicht geladen werden. Versuchen Sie es erneut, bevor Sie fortfahren.",
+    "validation": "Einige Angaben konnten nicht gespeichert werden. Prüfen Sie die markierten Felder und versuchen Sie es erneut.",
+    "session-expired": "Ihre Sitzung ist abgelaufen. Melden Sie sich vor dem Speichern erneut an.",
+    "task-not-found": "Diese Aufgabe ist nicht mehr verfügbar. Ihre Änderungen wurden nicht gespeichert.",
+    "refresh-failed": "Der Bericht wurde gespeichert, aber die Ansicht konnte nicht aktualisiert werden. Laden Sie die Seite neu.",
+    "report-exists": "Für diese Aufgabe existiert bereits ein Vorfallsbericht. Laden Sie die Seite neu, um ihn zu bearbeiten.",
+    "report-not-found": "Dieser Vorfallsbericht existiert nicht mehr. Laden Sie die Seite neu, bevor Sie einen weiteren Bericht erstellen."
+  },
+  "list": {
+    "severity-filter": "Nach Schweregrad filtern",
+    "classification-filter": "Nach Klassifizierung filtern",
+    "no-results": "Keine Vorfälle entsprechen den ausgewählten Filtern."
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "fields": {
+    "Status": "Stato",
+    "Classification": "Classificazione",
+    "AttackType": "Tipo di attacco",
+    "Severity": "Gravità",
+    "AssetName": "Nome dell’asset",
+    "ReporterId": "Segnalante",
+    "DateOfDetection": "Data di rilevamento",
+    "HandlingDate": "Data di presa in carico",
+    "Description": "Descrizione",
+    "Scope": "Ambito",
+    "RootCause": "Causa principale",
+    "CorrectiveActions": "Azioni correttive",
+    "PreventiveActions": "Azioni preventive",
+    "SuspectedUnlawfulAct": "Sospetto atto illecito",
+    "UnlawfulActDescription": "Descrivi il presunto atto illecito",
+    "CrossBorderImpact": "Impatto transfrontaliero",
+    "CrossBorderImpactDetails": "Dettagli dell’impatto transfrontaliero"
+  },
+  "status": {
+    "pending": "In attesa",
+    "start": "Avviato",
+    "declared": "Dichiarato",
+    "stable": "Stabile",
+    "active": "Attivo",
+    "resolved": "Risolto",
+    "completed": "Completato"
+  },
+  "classification": {
+    "general": "Generale",
+    "confidentiality": "Riservatezza",
+    "integrity": "Integrità",
+    "availability": "Disponibilità",
+    "access_control": "Controllo degli accessi",
+    "vulnerabilities": "Vulnerabilità",
+    "technical_failure": "Guasto tecnico",
+    "theft_or_loss": "Furto o perdita"
+  },
+  "attack-type": {
+    "denial_of_service": "Negazione del servizio",
+    "unauthorised_access": "Accesso non autorizzato",
+    "malware": "Software dannoso",
+    "abuse": "Abuso",
+    "others": "Altri"
+  },
+  "severity": {
+    "low": "Bassa",
+    "medium": "Media",
+    "high": "Alta",
+    "critical": "Critica"
+  },
+  "steps": {
+    "incidentDetails": "Dettagli dell’incidente",
+    "descriptionAndScope": "Descrizione e ambito",
+    "responseAndRemediation": "Risposta e rimedio",
+    "legalAndCrossBorder": "Aspetti legali e transfrontalieri"
+  },
+  "groups": {
+    "legal": "Considerazioni legali",
+    "crossBorder": "Impatto transfrontaliero"
+  },
+  "dialog": {
+    "create-title": "Crea rapporto di incidente",
+    "edit-title": "Modifica rapporto di incidente",
+    "description": "Segnala un incidente collegato a un’attività esistente. L’attività fornisce il nome e il numero di riferimento dell’incidente.",
+    "choose-task": "Scegli un’attività",
+    "no-tasks": "Nessuna attività disponibile. Crea prima un’attività o modifica un rapporto di incidente esistente.",
+    "loading": "Caricamento delle autorizzazioni del team e dei segnalanti…",
+    "retry-members": "Riprova a caricare i segnalanti",
+    "unavailable-reporter": "Il segnalante non fa più parte del team"
+  },
+  "descriptions": {
+    "optional": "Facoltativo",
+    "assetName": "Indica, se necessario, l’asset, il sistema o il servizio interessato. Massimo 200 caratteri.",
+    "dateOfDetection": "Quando è stato rilevato per la prima volta questo incidente? La data non può essere successiva a oggi in UTC.",
+    "handlingDate": "Quando è iniziata la presa in carico? La data deve essere uguale o successiva al rilevamento; è consentita una data futura pianificata.",
+    "description": "Descrivi cosa è successo. Massimo 2000 caratteri.",
+    "scope": "Descrivi i sistemi, i dati o le persone interessati. Massimo 2000 caratteri.",
+    "rootCause": "Descrivi la causa principale quando è nota. Massimo 2000 caratteri.",
+    "correctiveActions": "Descrivi le azioni intraprese per contenere e risolvere l’incidente. Massimo 2000 caratteri.",
+    "preventiveActions": "Descrivi le azioni per evitare che l’incidente si ripeta. Massimo 2000 caratteri.",
+    "unlawfulAct": "Seleziona se sospetti un atto illecito. Fornisci i dettagli qui sotto, fino a 2000 caratteri.",
+    "crossBorderImpact": "Seleziona se è interessata più di una giurisdizione. Fornisci i dettagli qui sotto, fino a 2000 caratteri."
+  },
+  "placeholders": {
+    "select": "Seleziona un’opzione",
+    "assetName": "Ad esempio: database di produzione, portale clienti, portatile di un dipendente",
+    "description": "Descrivi l’incidente",
+    "scope": "Descrivi l’ambito interessato"
+  },
+  "validation": {
+    "task-required": "Seleziona un’attività",
+    "task-unavailable": "Questa attività non è più disponibile. Selezionane un’altra.",
+    "status-required": "Seleziona uno stato",
+    "classification-required": "Seleziona una classificazione",
+    "attack-type-required": "Seleziona un tipo di attacco",
+    "severity-required": "Seleziona una gravità",
+    "reporter-required": "Seleziona un segnalante",
+    "reporter-invalid": "Seleziona come segnalante un membro attuale di questo team",
+    "date-of-detection-required": "Inserisci la data di rilevamento",
+    "date-invalid": "Inserisci una data valida nel formato YYYY-MM-DD",
+    "date-cannot-be-future": "La data di rilevamento non può essere successiva a oggi in UTC",
+    "handling-date-invalid": "La data di presa in carico non può precedere la data di rilevamento",
+    "description-required": "Descrivi l’incidente",
+    "scope-required": "Descrivi l’ambito",
+    "unlawful-act-description-required": "Descrivi il presunto atto illecito",
+    "cross-border-details-required": "Fornisci i dettagli dell’impatto transfrontaliero",
+    "max-length": "Usa al massimo {{count}} caratteri",
+    "invalid-value": "Inserisci un valore valido",
+    "server-field": "Controlla {{field}} e riprova"
+  },
+  "loading": "Caricamento degli incidenti…",
+  "loading-reporter": "Caricamento del segnalante…",
+  "table": {
+    "caption": "Rapporti di incidente",
+    "id": "ID",
+    "name": "Nome dell’incidente",
+    "status": "Stato",
+    "classification": "Classificazione",
+    "attack-type": "Tipo di attacco",
+    "severity": "Gravità",
+    "asset-name": "Asset",
+    "reporter": "Segnalante",
+    "date-of-detection": "Rilevato il",
+    "open": "Apri {{id}}: {{name}}"
+  },
+  "actions": {
+    "edit": "Modifica {{id}}: {{name}}",
+    "delete": "Elimina {{id}}: {{name}}",
+    "retry": "Riprova"
+  },
+  "panel": {
+    "tabs-label": "Sezioni del rapporto di incidente"
+  },
+  "empty-state": {
+    "title": "Nessun incidente segnalato",
+    "description": "Monitora gli incidenti di sicurezza e privacy collegati alle tue attività: stato, gravità, causa principale e rimedio."
+  },
+  "delete": {
+    "title": "Eliminare il rapporto di incidente?",
+    "description": "Il rapporto verrà rimosso dall’attività. L’attività, i suoi allegati, i dati degli altri moduli e la cronologia dell’incidente verranno conservati.",
+    "deleting": "Eliminazione…"
+  },
+  "audit": {
+    "unset": "Non specificato"
+  },
+  "errors": {
+    "tasks-load": "Impossibile caricare gli incidenti. Riprova a caricare l’elenco delle attività.",
+    "members-display": "Impossibile caricare i membri del team. Alcuni nomi potrebbero non essere disponibili.",
+    "delete-refresh-failed": "Il rapporto è stato eliminato, ma non è stato possibile aggiornare la vista. Ricarica la pagina.",
+    "members-load": "Impossibile caricare i segnalanti. Riprova prima di continuare.",
+    "validation": "Non è stato possibile salvare alcuni dati. Controlla i campi evidenziati e riprova.",
+    "session-expired": "La sessione è scaduta. Accedi di nuovo prima di salvare.",
+    "task-not-found": "Questa attività non è più disponibile. Le modifiche non sono state salvate.",
+    "refresh-failed": "Il rapporto è stato salvato, ma non è stato possibile aggiornare la vista. Ricarica la pagina.",
+    "report-exists": "Esiste già una segnalazione di incidente per questa attività. Ricarica la pagina per modificarla.",
+    "report-not-found": "Questa segnalazione di incidente non esiste più. Ricarica la pagina prima di crearne un’altra."
+  },
+  "list": {
+    "severity-filter": "Filtra per gravità",
+    "classification-filter": "Filtra per classificazione",
+    "no-results": "Nessun incidente corrisponde ai filtri selezionati."
+  }
+}

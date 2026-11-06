@@ -5,6 +5,7 @@ import type {
   CscAuditLog,
   CscStatusesMap,
   ISO,
+  IncidentReportInterface,
   PiaRisk,
   RMProcedureInterface,
   RpaAuditLog,
@@ -15,6 +16,7 @@ import type {
   TaskWithRmRisk,
   TaskWithRpaProcedure,
   TaskWithTiaProcedure,
+  TaskWithIncidentReport,
   TiaAuditLog,
 } from 'types';
 import type { TaskModuleKey } from './module-keys';
@@ -53,6 +55,14 @@ export const getRmRisk = (value: unknown): RMProcedureInterface | undefined =>
 export const hasRmRisk = (value: unknown) =>
   typeof getRmRisk(value) !== 'undefined';
 
+export const getIncidentReport = (
+  value: unknown
+): IncidentReportInterface | undefined =>
+  parseTaskProperties(value).properties.incident_report;
+
+export const hasIncidentReport = (value: unknown) =>
+  typeof getIncidentReport(value) !== 'undefined';
+
 export const getCscControls = (value: unknown, iso: ISO): string[] =>
   parseTaskProperties(value).properties[getCscControlsProp(iso)] ?? [];
 
@@ -90,6 +100,8 @@ export const hasTaskModule = (
       return hasRmRisk(value);
     case 'csc_controls':
       return hasCscControls(value);
+    case 'incident_report':
+      return hasIncidentReport(value);
   }
 };
 
@@ -104,6 +116,7 @@ export const getTaskModules = (value: unknown): TaskModuleKey[] => {
   if (getAllParsedCscControls(properties).length > 0) {
     modules.push('csc_controls');
   }
+  if (properties.incident_report) modules.push('incident_report');
 
   return modules;
 };
@@ -120,6 +133,10 @@ export const taskHasPiaRisk = (task: Task): task is TaskWithPiaRisk =>
 export const taskHasRmRisk = (task: Task): task is TaskWithRmRisk =>
   hasRmRisk(task.properties);
 
+export const taskHasIncidentReport = (
+  task: Task
+): task is TaskWithIncidentReport => hasIncidentReport(task.properties);
+
 export const getTaskAuditLogs = (value: unknown): AuditLog[] =>
   parseTaskProperties(value).properties.task_audit_logs ?? [];
 
@@ -134,6 +151,9 @@ export const getPiaAuditLogs = (value: unknown): AuditLog[] =>
 
 export const getRmAuditLogs = (value: unknown): AuditLog[] =>
   parseTaskProperties(value).properties.rm_audit_logs ?? [];
+
+export const getIncidentAuditLogs = (value: unknown): AuditLog[] =>
+  parseTaskProperties(value).properties.incident_audit_logs ?? [];
 
 export const getCscAuditLogs = (value: unknown): CscAuditLog[] =>
   parseTaskProperties(value).properties.csc_audit_logs ?? [];

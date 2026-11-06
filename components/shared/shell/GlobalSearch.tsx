@@ -22,10 +22,12 @@ import useTeamTasks from 'hooks/useTeamTasks';
 import useCanAccess from 'hooks/useCanAccess';
 import { useAssetModuleAccess } from 'hooks/fleets/useAssetModuleAccess';
 import { cn } from '@/components/shadcn/lib/utils';
+import { DialogTitle, DialogDescription } from '@/components/shadcn/ui/dialog';
 import { trackSiteSearch } from '@/lib/matomo/client';
 import type { Task } from 'types';
 import {
   getAllCscControls,
+  getIncidentReport,
   getPiaRisk,
   getRmRisk,
   getRpaProcedure,
@@ -116,6 +118,11 @@ const MODULE_ITEMS: {
       <Cog6ToothIcon className="w-4 h-4 stroke-blue-600 flex-shrink-0" />
     ),
   },
+  {
+    labelKey: 'incident-management',
+    path: '/incident-management',
+    Icon: () => <LogoIcon src="/unicis-incident-logo.svg" />,
+  },
 ];
 
 type CanAccess = ReturnType<typeof useCanAccess>['canAccess'];
@@ -140,6 +147,8 @@ export const getVisibleSearchModules = ({
       return canAccess('documentation', ['read']);
     if (module.path === '/iap') return canAccess('iap_course', ['update']);
     if (module.path === '/risk-management') return canAccess('rm', ['read']);
+    if (module.path === '/incident-management')
+      return canAccess('task', ['read']);
     return true;
   });
 
@@ -150,6 +159,8 @@ const MODULE_BADGE: Record<string, string> = {
   pia: 'bg-rose-50 text-rose-700',
   csc: 'bg-emerald-50 text-emerald-700',
   rm: 'bg-amber-50 text-amber-700',
+  incident:
+    'bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-400',
 };
 
 // ── Status colour dot ──────────────────────────────────────────────────────────
@@ -169,6 +180,7 @@ const TASK_MODULE_LABELS: Record<TaskModuleKey, string> = {
   pia_risk: 'pia',
   csc_controls: 'csc',
   rm_risk: 'rm',
+  incident_report: 'incident',
 };
 
 export function getTaskModuleKeys(properties: unknown): string[] {
@@ -177,7 +189,7 @@ export function getTaskModuleKeys(properties: unknown): string[] {
 
 // ── Build a flat string of ALL searchable text for a task ─────────────────────
 // This feeds into cmdk's value prop so fuzzy-search spans every field.
-function buildSearchIndex(task: Task): string {
+export function buildSearchIndex(task: Task): string {
   const parts: string[] = [
     String(task.taskNumber),
     task.title,
@@ -274,6 +286,16 @@ function buildSearchIndex(task: Task): string {
     if (treat) parts.push(str(treat.RiskTreatment), str(treat.TreatmentCost));
   }
 
+  const incident = getIncidentReport(task.properties);
+  if (incident) {
+    parts.push(
+      `INC-${task.taskNumber}`,
+      incident.Description,
+      incident.Scope,
+      incident.AssetName ?? ''
+    );
+  }
+
   // ── CSC control IDs ─────────────────────────────────────────────────────────
   parts.push(...getAllCscControls(task.properties));
 
@@ -288,7 +310,7 @@ function ShortcutHint() {
     typeof navigator !== 'undefined' &&
     navigator.platform.toUpperCase().includes('MAC');
   return (
-    <kbd className="hidden sm:flex items-center gap-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-500 dark:text-slate-400 font-mono leading-none">
+    <kbd className="hidden sm:flex items-center gap-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-1.5 py-0.5 text-[11px] text-slate-600 dark:text-slate-400 font-mono leading-none">
       {isMac ? '⌘' : 'Ctrl'}
       <span>K</span>
     </kbd>
@@ -298,7 +320,12 @@ function ShortcutHint() {
 // ── Task row inside the dialog ─────────────────────────────────────────────────
 function TaskRow({ task }: { task: Task }) {
   const moduleKeys = getTaskModuleKeys(task.properties);
-  const description = (task as Task & { description?: string }).description;
+  const incident = getIncidentReport(task.properties);
+  const description = incident
+    ? [incident.Description, incident.Scope, incident.AssetName]
+        .filter(Boolean)
+        .join(' · ')
+    : (task as Task & { description?: string }).description;
 
   return (
     <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -319,6 +346,9 @@ function TaskRow({ task }: { task: Task }) {
         {moduleKeys.length === 1 && moduleKeys[0] === 'rm' && (
           <LogoIcon src="/unicis-risk-logo.png" />
         )}
+        {moduleKeys.length === 1 && moduleKeys[0] === 'incident' && (
+          <LogoIcon src="/unicis-incident-logo.svg" />
+        )}
         {(moduleKeys.length === 0 || moduleKeys.length > 1) && (
           <QueueListIcon className="w-4 h-4 fill-blue-600" />
         )}
@@ -335,7 +365,7 @@ function TaskRow({ task }: { task: Task }) {
             )}
           />
           <span className="text-[13px] font-medium truncate">{task.title}</span>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 flex-shrink-0">
+          <span className="text-[11px] text-slate-600 dark:text-slate-300 flex-shrink-0">
             #{task.taskNumber}
           </span>
         </div>
@@ -346,16 +376,16 @@ function TaskRow({ task }: { task: Task }) {
             <span
               key={key}
               className={cn(
-                'inline-flex items-center px-1.5 py-0 rounded text-[10px] font-medium leading-4',
+                'inline-flex items-center px-1.5 py-0 rounded text-[11px] font-medium leading-4',
                 MODULE_BADGE[key] ??
                   'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
               )}
             >
-              {key.toUpperCase()}
+              {key === 'incident' ? 'INC' : key.toUpperCase()}
             </span>
           ))}
           {description && (
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[300px]">
+            <span className="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[300px]">
               {description
                 .replace(/<[^>]+>/g, ' ')
                 .trim()
@@ -458,6 +488,10 @@ export default function GlobalSearch() {
           if (!next) setQuery('');
         }}
       >
+        <DialogTitle className="sr-only">{t('search.placeholder')}</DialogTitle>
+        <DialogDescription className="sr-only">
+          {t('search.quick-nav')} · {t('search.tasks')}
+        </DialogDescription>
         <CommandInput
           placeholder={t('search.placeholder')}
           value={query}
@@ -477,7 +511,9 @@ export default function GlobalSearch() {
               >
                 <m.Icon />
                 <span className="text-[13px]">{t(m.labelKey)}</span>
-                <CommandShortcut>{t('search.open')}</CommandShortcut>
+                <CommandShortcut className="text-slate-600 dark:text-slate-300">
+                  {t('search.open')}
+                </CommandShortcut>
               </CommandItem>
             ))}
           </CommandGroup>
