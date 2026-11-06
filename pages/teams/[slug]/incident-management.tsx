@@ -17,7 +17,11 @@ export const getServerSideProps = async (
 ) => {
   try {
     const access = await getTeamAccess(context.req, context.res, context.query);
-    if (!access || !isAllowed(access.teamMember.role, 'task', 'read'))
+    if (
+      !access ||
+      !access.teamFeatures.incidentManagement ||
+      !isAllowed(access.teamMember.role, 'incident', 'read')
+    )
       return { notFound: true as const };
   } catch (error) {
     if (

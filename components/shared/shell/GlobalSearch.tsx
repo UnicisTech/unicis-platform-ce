@@ -148,7 +148,7 @@ export const getVisibleSearchModules = ({
     if (module.path === '/iap') return canAccess('iap_course', ['update']);
     if (module.path === '/risk-management') return canAccess('rm', ['read']);
     if (module.path === '/incident-management')
-      return canAccess('task', ['read']);
+      return canAccess('incident', ['read']);
     return true;
   });
 

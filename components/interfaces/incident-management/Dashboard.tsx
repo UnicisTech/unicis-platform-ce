@@ -35,7 +35,7 @@ export default function IncidentManagementDashboard() {
   const canWrite = canAccess('task', ['update']);
   if (!slug || accessLoading)
     return <p role="status">{t('incident:loading')}</p>;
-  if (accessError || !canAccess('task', ['read']))
+  if (accessError || !canAccess('incident', ['read']))
     return (
       <p role="alert" className="text-sm text-red-700 dark:text-red-400">
         {t('errors.forbiddenResource')}

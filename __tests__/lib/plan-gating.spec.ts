@@ -1,7 +1,11 @@
 /** @jest-environment node */
 import fs from 'fs';
 import path from 'path';
-import { hasPolicyHub, subscriptions } from '@/lib/subscriptions';
+import {
+  hasIncidentManagement,
+  hasPolicyHub,
+  subscriptions,
+} from '@/lib/subscriptions';
 
 describe('plan entitlements for Policy Lifecycle Management and Compliance Portal', () => {
   it('Community has neither module; Premium and Ultimate have both', () => {
@@ -47,5 +51,23 @@ describe('billing page lists the modules in every language', () => {
     expect(apps['4']).toBeTruthy();
     expect(apps['5']).toBeTruthy();
     expect(apps['2']).toContain('CyFun');
+  });
+});
+
+describe('Incident Management plan gating', () => {
+  it('is available on Premium and Ultimate only', () => {
+    expect(subscriptions.COMMUNITY.teamFeatures.incidentManagement).toBeFalsy();
+    expect(subscriptions.PREMIUM.teamFeatures.incidentManagement).toBe(true);
+    expect(subscriptions.ULTIMATE.teamFeatures.incidentManagement).toBe(true);
+  });
+
+  it('hasIncidentManagement follows the active subscription only', () => {
+    expect(hasIncidentManagement(null)).toBe(false);
+    expect(
+      hasIncidentManagement({ plan: 'ULTIMATE', status: 'ACTIVE' } as never)
+    ).toBe(true);
+    expect(
+      hasIncidentManagement({ plan: 'PREMIUM', status: 'CANCELED' } as never)
+    ).toBe(false);
   });
 });

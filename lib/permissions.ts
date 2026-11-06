@@ -38,6 +38,7 @@ export type Resource =
   | 'csc'
   | 'rm'
   | 'documentation'
+  | 'incident'
   | 'compliance_portal';
 
 export type RolePermissions = {
@@ -124,6 +125,10 @@ export const permissions: RolePermissions = {
     },
     {
       resource: 'task',
+      actions: '*',
+    },
+    {
+      resource: 'incident',
       actions: '*',
     },
     {
@@ -237,6 +242,10 @@ export const permissions: RolePermissions = {
       actions: '*',
     },
     {
+      resource: 'incident',
+      actions: '*',
+    },
+    {
       resource: 'team_fleet_connect',
       actions: '*',
     },
@@ -319,6 +328,10 @@ export const permissions: RolePermissions = {
       actions: '*',
     },
     {
+      resource: 'incident',
+      actions: '*',
+    },
+    {
       resource: 'iap_course',
       actions: ['read', 'update'],
     },
@@ -351,6 +364,10 @@ export const permissions: RolePermissions = {
     {
       resource: 'task',
       actions: ['read', 'comment'],
+    },
+    {
+      resource: 'incident',
+      actions: ['read'],
     },
     {
       resource: 'csc',

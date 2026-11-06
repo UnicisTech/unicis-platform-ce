@@ -14,6 +14,7 @@ import RmAnalysis from '@/components/interfaces/TeamDashboard/RmAnalysis';
 import ProcessingActivitiesAnalysis from '@/components/interfaces/TeamDashboard/TeamProcessingActivities';
 import KpiRow from '@/components/interfaces/TeamDashboard/KpiRow';
 import PolicyStatistics from '@/components/interfaces/TeamDashboard/PolicyStatistics';
+import IncidentStatistics from '@/components/interfaces/TeamDashboard/IncidentStatistics';
 import DomainHealthRow from '@/components/interfaces/TeamDashboard/DomainHealthRow';
 import ActionRequiredBanner from '@/components/interfaces/TeamDashboard/ActionRequiredBanner';
 import AssetManagementAnalysis from '@/components/interfaces/TeamDashboard/AssetManagementAnalysis';
@@ -86,6 +87,7 @@ const MODULE_ROWS: Array<{
   { key: 'pia_risk', path: 'pia' },
   { key: 'csc_controls', path: 'csc' },
   { key: 'rm_risk', path: 'risk-management' },
+  { key: 'incident_report', path: 'incident-management' },
   // Policy Lifecycle Management: tasks linked to at least one document
   { key: 'plm', path: 'documentation' },
 ];
@@ -133,7 +135,9 @@ function TaskStatusMatrix({ tasks, slug }: { tasks: Task[]; slug: string }) {
   const rows = useMemo(
     () =>
       MODULE_ROWS.filter(
-        (mod) => mod.key !== 'plm' || canAccess('documentation', ['read'])
+        (mod) =>
+          (mod.key !== 'plm' || canAccess('documentation', ['read'])) &&
+          (mod.key !== 'incident_report' || canAccess('incident', ['read']))
       ).map((mod) => {
         const moduleTasks = tasks.filter((task) => {
           if (mod.key === 'plm') return (documentCounts[task.id] ?? 0) > 0;
@@ -470,6 +474,7 @@ const TeamDashboard = ({
         {activeTab === 1 && (
           <>
             <TeamCscAnalysis team={team} />
+            <IncidentStatistics tasks={tasks || []} slug={slug} />
             <PolicyStatistics slug={slug} />
           </>
         )}
@@ -522,6 +527,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       ...(locale
         ? await serverSideTranslations(locale, [
             'documentation',
+            'incident',
             'common',
             'rpa',
             'tia',

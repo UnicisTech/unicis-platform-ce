@@ -44,6 +44,7 @@ export const subscriptions: SubscriptionPermissions = {
       webhook: true,
       compliancePortal: true,
       policyHub: true,
+      incidentManagement: true,
     },
     avaliableISO: [
       'mvsp',
@@ -71,6 +72,7 @@ export const subscriptions: SubscriptionPermissions = {
       auditLog: true,
       compliancePortal: true,
       policyHub: true,
+      incidentManagement: true,
     },
     avaliableISO: [
       'mvsp',
@@ -102,6 +104,13 @@ export const getCurrentPlan = (subscription: Subscription | null) => {
 export const hasPolicyHub = (subscription: Subscription | null | undefined) =>
   subscriptions[getCurrentPlan(subscription ?? null)].teamFeatures.policyHub ===
   true;
+
+/** Incident Management is available on the Premium and Ultimate plans. */
+export const hasIncidentManagement = (
+  subscription: Subscription | null | undefined
+) =>
+  subscriptions[getCurrentPlan(subscription ?? null)].teamFeatures
+    .incidentManagement === true;
 
 export const hasRequiredPlan = (
   currentPlan: SubscriptionType,

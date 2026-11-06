@@ -161,5 +161,13 @@
     "severity-filter": "重大度で絞り込む",
     "classification-filter": "分類で絞り込む",
     "no-results": "選択したフィルターに一致するインシデントはありません。"
+  },
+  "dashboard": {
+    "stats-title": "インシデント管理",
+    "open": "インシデントを開く",
+    "open-incidents": "未対応のインシデント",
+    "critical": "重大（未対応）",
+    "high": "高（未対応）",
+    "closed": "解決済み / 完了"
   }
 }

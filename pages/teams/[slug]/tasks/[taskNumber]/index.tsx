@@ -267,54 +267,55 @@ const TaskById = () => {
         </div>
       )}
 
-      {activeTab === 'Incident Management' && (
-        <div
-          id={toTaskPanelId('Incident Management')}
-          role="tabpanel"
-          aria-labelledby={toTaskTabId('Incident Management')}
-        >
-          <Panel
-            title={t('incident-report')}
-            action={
-              canAccess('task', ['update']) ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIncidentVisible(true)}
-                  >
-                    {t(
-                      incidentReport
-                        ? 'incident:dialog.edit-title'
-                        : 'incident:dialog.create-title'
-                    )}
-                  </Button>
-                  {incidentReport && (
+      {activeTab === 'Incident Management' &&
+        canAccess('incident', ['read']) && (
+          <div
+            id={toTaskPanelId('Incident Management')}
+            role="tabpanel"
+            aria-labelledby={toTaskTabId('Incident Management')}
+          >
+            <Panel
+              title={t('incident-report')}
+              action={
+                canAccess('task', ['update']) ? (
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
-                      variant="destructive"
+                      variant="outline"
                       size="sm"
-                      className="bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:hover:bg-red-800"
-                      aria-label={t('incident:actions.delete', {
-                        id: `INC-${task.taskNumber}`,
-                        name: task.title,
-                      })}
-                      onClick={() => setIncidentDeleteVisible(true)}
+                      onClick={() => setIncidentVisible(true)}
                     >
-                      {t('delete')}
+                      {t(
+                        incidentReport
+                          ? 'incident:dialog.edit-title'
+                          : 'incident:dialog.create-title'
+                      )}
                     </Button>
-                  )}
-                </div>
-              ) : undefined
-            }
-          >
-            <div className="p-4">
-              <IncidentTaskPanel task={task} slug={slug} />
-            </div>
-          </Panel>
-        </div>
-      )}
+                    {incidentReport && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        className="bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:hover:bg-red-800"
+                        aria-label={t('incident:actions.delete', {
+                          id: `INC-${task.taskNumber}`,
+                          name: task.title,
+                        })}
+                        onClick={() => setIncidentDeleteVisible(true)}
+                      >
+                        {t('delete')}
+                      </Button>
+                    )}
+                  </div>
+                ) : undefined
+              }
+            >
+              <div className="p-4">
+                <IncidentTaskPanel task={task} slug={slug} />
+              </div>
+            </Panel>
+          </div>
+        )}
 
       {/* ── Dialogs ─────────────────────────────────────────────────── */}
       <IncidentReportDialog
@@ -424,11 +425,13 @@ const TaskById = () => {
               <RmAuditLogs task={task} slug={slug} />
             </div>
           </Panel>
-          <Panel title={t('incident-audit-logs')}>
-            <div className="p-4">
-              <IncidentAuditLogs task={task} slug={slug} />
-            </div>
-          </Panel>
+          {canAccess('incident', ['read']) && (
+            <Panel title={t('incident-audit-logs')}>
+              <div className="p-4">
+                <IncidentAuditLogs task={task} slug={slug} />
+              </div>
+            </Panel>
+          )}
         </div>
       )}
     </>

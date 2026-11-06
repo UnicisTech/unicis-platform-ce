@@ -96,6 +96,8 @@ jest.mock('hooks/useTeamMembers', () => ({
   }),
 }));
 jest.mock('swr', () => ({
+  __esModule: true,
+  default: () => ({ data: undefined, isLoading: false, mutate: jest.fn() }),
   mutate: (...args: unknown[]) => mockMutate(...args),
 }));
 jest.mock('react-hot-toast', () => ({
@@ -183,9 +185,10 @@ beforeEach(() => {
     status: 200,
     json: async () => ({ data: { task }, error: null }),
   });
-  mockTeamAccess
-    .mockReset()
-    .mockResolvedValue({ teamMember: { role: 'MEMBER' } });
+  mockTeamAccess.mockReset().mockResolvedValue({
+    teamMember: { role: 'MEMBER' },
+    teamFeatures: { incidentManagement: true },
+  });
   mockAllowed.mockReset().mockReturnValue(true);
   mockTranslations.mockReset().mockResolvedValue({ translated: true });
 });
@@ -283,9 +286,12 @@ describe('incident integration in task details', () => {
 
 describe('incident page server access and translations', () => {
   it.each(['OWNER', 'ADMIN', 'MEMBER', 'AUDITOR'])(
-    'requires task read access for team role %s',
+    'requires incident read access and plan for team role %s',
     async (role) => {
-      mockTeamAccess.mockResolvedValueOnce({ teamMember: { role } });
+      mockTeamAccess.mockResolvedValueOnce({
+        teamMember: { role },
+        teamFeatures: { incidentManagement: true },
+      });
       expect(await getIncidentProps(context)).toEqual({
         props: { translated: true },
       });
@@ -294,7 +300,7 @@ describe('incident page server access and translations', () => {
         context.res,
         context.query
       );
-      expect(mockAllowed).toHaveBeenCalledWith(role, 'task', 'read');
+      expect(mockAllowed).toHaveBeenCalledWith(role, 'incident', 'read');
       expect(mockTranslations).toHaveBeenCalledWith('en', [
         'common',
         'incident',

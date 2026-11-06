@@ -235,7 +235,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
               : undefined,
         }
       : null,
-    canAccess('task', ['read'])
+    canAccess('incident', ['read'])
       ? {
           name: t('incident-management'),
           href: `/teams/${slug}/incident-management`,

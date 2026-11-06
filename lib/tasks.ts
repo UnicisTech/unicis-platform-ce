@@ -46,8 +46,11 @@ export {
   type TaskModuleKey,
 } from '@/lib/properties';
 
-export const taskNavigations = (activeTab: string) => {
-  return [
+export const taskNavigations = (
+  activeTab: string,
+  showIncidentManagement = true
+) => {
+  const navigations = [
     {
       name: 'Overview',
       active: activeTab === 'Overview',
@@ -77,6 +80,9 @@ export const taskNavigations = (activeTab: string) => {
       active: activeTab === 'Incident Management',
     },
   ];
+  return showIncidentManagement
+    ? navigations
+    : navigations.filter(({ name }) => name !== 'Incident Management');
 };
 
 export const taskCommentsNavigations = (activeTab: string) => {

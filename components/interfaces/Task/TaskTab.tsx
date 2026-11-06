@@ -1,4 +1,6 @@
+import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
+import useCanAccess from 'hooks/useCanAccess';
 import { taskNavigations } from '@/lib/tasks';
 import { cn } from '@/components/shadcn/lib/utils';
 import { useRef, type KeyboardEvent } from 'react';
@@ -18,7 +20,13 @@ const TaskTab = ({
   setActiveTab: (name: string) => void;
 }) => {
   const { t } = useTranslation('common');
-  const navigations = taskNavigations(activeTab);
+  const router = useRouter();
+  const slug = typeof router.query.slug === 'string' ? router.query.slug : '';
+  const { canAccess } = useCanAccess(slug);
+  const navigations = taskNavigations(
+    activeTab,
+    canAccess('incident', ['read'])
+  );
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const navigateByKey = (
     event: KeyboardEvent<HTMLButtonElement>,

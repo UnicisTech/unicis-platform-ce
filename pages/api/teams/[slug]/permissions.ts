@@ -1,5 +1,5 @@
 import { permissions } from '@/lib/permissions';
-import { hasPolicyHub } from '@/lib/subscriptions';
+import { hasIncidentManagement, hasPolicyHub } from '@/lib/subscriptions';
 import { throwIfNoTeamAccess } from 'models/team';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -32,8 +32,12 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   // Policy Lifecycle Management is not part of the Community plan
   const planHasPolicyHub = hasPolicyHub(teamRole.team.subscription);
+  // Incident Management requires the Premium or Ultimate plan
+  const planHasIncidents = hasIncidentManagement(teamRole.team.subscription);
   const granted = permissions[teamRole.role].filter(
-    (permission) => planHasPolicyHub || permission.resource !== 'documentation'
+    (permission) =>
+      (planHasPolicyHub || permission.resource !== 'documentation') &&
+      (planHasIncidents || permission.resource !== 'incident')
   );
 
   res.json({ data: granted });

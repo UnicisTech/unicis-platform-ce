@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { z } from 'zod';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
+import { hasIncidentManagement } from '@/lib/subscriptions';
 import {
   deleteIncidentReport,
   IncidentReporterError,
@@ -50,6 +51,12 @@ export default async function handler(
 
   try {
     const teamMember = await throwIfNoTeamAccess(req, res);
+    if (!hasIncidentManagement(teamMember.team.subscription)) {
+      throw new ApiError(
+        403,
+        'Incident Management is not included in your plan'
+      );
+    }
     // Attaching/removing a report updates a task; it does not create/delete it.
     throwIfNotAllowed(teamMember, 'task', 'update');
     const { slug, taskNumber } = parameters;

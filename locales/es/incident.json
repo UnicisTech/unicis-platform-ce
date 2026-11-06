@@ -161,5 +161,13 @@
     "severity-filter": "Filtrar por gravedad",
     "classification-filter": "Filtrar por clasificación",
     "no-results": "Ningún incidente coincide con los filtros seleccionados."
+  },
+  "dashboard": {
+    "stats-title": "Gestión de incidentes",
+    "open": "Abrir incidentes",
+    "open-incidents": "Incidentes abiertos",
+    "critical": "Críticos (abiertos)",
+    "high": "Altos (abiertos)",
+    "closed": "Resueltos / completados"
   }
 }

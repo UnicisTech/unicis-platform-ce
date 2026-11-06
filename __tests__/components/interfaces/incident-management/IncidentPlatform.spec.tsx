@@ -289,13 +289,13 @@ describe('incident global search and All Tasks filter', () => {
       })
     ).not.toContain('Malformed secret');
   });
-  it('exposes incident quick navigation only with task read access', () => {
+  it('exposes incident quick navigation only with incident read access', () => {
     const props = { slug: 'acme', hasAssetModuleAccess: false };
     expect(
       getVisibleSearchModules({
         ...props,
         canAccess: (resource, actions) =>
-          resource === 'task' && actions.includes('read'),
+          resource === 'incident' && actions.includes('read'),
       }).some(({ path }) => path === '/incident-management')
     ).toBe(true);
     expect(

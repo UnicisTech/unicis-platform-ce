@@ -179,6 +179,7 @@ export interface TeamFeature {
   apiKey?: boolean;
   compliancePortal?: boolean;
   policyHub?: boolean;
+  incidentManagement?: boolean;
 }
 
 export type Option = {
