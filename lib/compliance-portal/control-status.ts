@@ -17,12 +17,23 @@ type Catalogue = {
 const textCache = new Map<string, Catalogue>();
 
 /** Control reference and title from the framework catalogue (public standards text). */
+const SAFE_SEGMENT = /^[A-Za-z0-9_-]+$/;
+
 const loadControlText = (iso: ISO, locale: string): Catalogue => {
+  // Both parts become file names: refuse anything that is not a plain token.
+  if (
+    !SAFE_SEGMENT.test(locale) ||
+    !(ISO_VALUES as readonly string[]).includes(iso)
+  ) {
+    return { controls: {}, sections: {} };
+  }
   const cacheKey = `${locale}:${iso}`;
   const cached = textCache.get(cacheKey);
   if (cached) return cached;
   for (const lng of [locale, 'en']) {
     try {
+      // The locale and framework values are validated against an allow-list before use.
+      // bearer:disable javascript_lang_path_traversal
       const file = path.join(
         process.cwd(),
         'locales',

@@ -46,6 +46,14 @@ You'll also need `ffmpeg` installed:
    ![Unicis Platform in action](./public/readme/unicis-demo.gif)
    ```
 
+## Recording the newer modules
+
+[record-new-modules.mjs](record-new-modules.mjs) walks through Incident Management, Policy Lifecycle Management and the Compliance Portal. It first warms every page without recording, so the video has no login screen or spinners, and it draws a visible cursor (Playwright videos do not). The team must be on Premium or Ultimate and have incidents, published public policies and an enabled portal. Use it exactly like `record.mjs`, then convert with a faster pace to keep the file small:
+
+```bash
+ffmpeg -i scripts/demo-recording/recordings/<file>.webm -vf "setpts=PTS/1.7,fps=10,scale=800:-1:flags=lanczos" out.gif
+```
+
 ## Tips for a good README GIF
 
 - Keep it under ~20 seconds of real content — trim dead time (page loads, spinners) rather than showing everything.

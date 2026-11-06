@@ -74,6 +74,8 @@ export const renderHtmlDocument = (
   );
   const footer = exportFooter(input.language, input.versionNumber, input.now);
   const esc = (v: string) =>
+    // Escapes plain text for output; HTML bodies are sanitised separately.
+    // bearer:disable javascript_lang_manual_html_sanitization
     v
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

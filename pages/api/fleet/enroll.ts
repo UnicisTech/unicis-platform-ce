@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { sendFleetEnrollEmail } from '@/lib/email/sendFleetEnrollEmail';
 import { getSession } from '@/lib/session';
 import crypto from 'crypto';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 type Body = {
   email?: string;
@@ -167,8 +168,10 @@ export default async function handler(
 
     const fleetRole = mapPlatformRoleToFleetRole(targetMembership.role);
 
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const memberRes = await fetch(
-      `${fleetBase}/api/v1/team/${team.id}/service/members`,
+      `${fleetBase}/api/v1/team/${fleetPathSegment(team.id)}/service/members`,
       {
         method: 'POST',
         headers: {

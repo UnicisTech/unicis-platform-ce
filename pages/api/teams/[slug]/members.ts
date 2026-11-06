@@ -1,3 +1,4 @@
+import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { sendAudit } from '@/lib/retraced';
@@ -127,7 +128,7 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
   const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
   if (fleetServiceToken) {
     try {
-      await fetch(`${req.headers.origin}/api/fleet/sync-member`, {
+      await fetch(`${env.appUrl}/api/fleet/sync-member`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -138,7 +139,7 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
           userId: memberId,
         }),
       });
-      console.log(`[Members] Synced role to Fleet for user ${memberId}`);
+      console.log('[Members] Synced role to Fleet for user', String(memberId));
     } catch (error) {
       console.error('[Members] Failed to sync role to Fleet:', error);
       // Don't fail the request if Fleet sync fails

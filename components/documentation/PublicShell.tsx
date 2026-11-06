@@ -77,6 +77,7 @@ export const SafeHtml = ({ html }: { html: string }) => (
   <div
     className="prose prose-slate dark:prose-invert max-w-none text-[14px] [&_table]:block [&_table]:overflow-x-auto"
     // Sanitized with DOMPurify on the server (lib/documentation/render.ts)
+    // bearer:disable javascript_react_dangerously_set_inner_html
     dangerouslySetInnerHTML={{ __html: html }}
   />
 );

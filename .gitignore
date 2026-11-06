@@ -76,3 +76,6 @@ certificates
 
 #fleet
 team_enroll_secret.txt
+
+# bearer report
+bearer-report.html

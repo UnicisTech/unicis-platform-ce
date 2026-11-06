@@ -112,10 +112,10 @@ Full setup guide → [Getting Started](#-getting-started)
 - [OWASP Application Security Verification Standard (ASVS) v5](https://www.unicis.tech/frameworks/owasp-asvs?mtm_campaign=GitHub%20readme)
 - [Payment Card Industry Data Security Standard (PCI DSS v4.0.1)](https://www.unicis.tech/frameworks/pci-dss?mtm_campaign=GitHub%20readme)
 - [ISO/IEC 42001:2023 — AI Management System](https://www.unicis.tech/frameworks/iso42001?mtm_campaign=GitHub%20readme)
+- [EU Cyber Resilience Act (CRA)](https://www.unicis.tech/frameworks/cra/?mtm_campaign=GitHub%20readme)
 
 ### Coming Next
 
-- EU Cyber Resilience Act (CRA)
 - EU Digital Operational Resilience Act (DORA)
 - Cloud Controls Matrix and CAIQ v4 (CSA CCM v4)
 - Trusted Information Security Assessment Exchange (TISAX)

@@ -5,13 +5,19 @@ import { resolveLocale } from './consent';
 type Messages = Record<string, unknown>;
 const cache = new Map<string, Messages>();
 
-const load = (locale: string): Messages => {
+const load = (requested: string): Messages => {
+  // Only supported locales ever reach the file system.
+  const locale = resolveLocale(requested);
   const cached = cache.get(locale);
   if (cached) return cached;
   let messages: Messages = {};
   try {
     messages = JSON.parse(
+      // The locale was resolved against the supported list above.
+      // bearer:disable javascript_lang_non_literal_fs_filename
       fs.readFileSync(
+        // The locale and framework values are validated against an allow-list before use.
+        // bearer:disable javascript_lang_path_traversal
         path.join(process.cwd(), 'locales', locale, 'documentation.json'),
         'utf8'
       )

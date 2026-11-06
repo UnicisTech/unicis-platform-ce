@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 type Body = {
   teamId: string;
@@ -95,8 +96,10 @@ export default async function handler(
     );
 
     // Try to add/update member in Fleet team using service endpoint
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const memberRes = await fetch(
-      `${fleetBase}/api/v1/team/${teamId}/service/members`,
+      `${fleetBase}/api/v1/team/${fleetPathSegment(teamId)}/service/members`,
       {
         method: 'POST',
         headers: {

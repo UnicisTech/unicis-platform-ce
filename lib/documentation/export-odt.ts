@@ -3,6 +3,8 @@ import { parseMarkdownBlocks, type Inline } from './markdown-model';
 import type { ExportBranding } from './branding';
 
 const esc = (value: string) =>
+  // Escapes plain text for output; HTML bodies are sanitised separately.
+  // bearer:disable javascript_lang_manual_html_sanitization
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 /**
  * Revoke Fleet access for a user
@@ -72,13 +73,15 @@ export default async function handler(
       },
     });
 
-    console.log(`[RevokeFleet] Deleted enrollment for user ${userId}`);
+    console.log('[RevokeFleet] Deleted enrollment for user', String(userId));
 
     // 2. Remove user from Fleet team
     try {
       // First, get the team_member_id from Fleet
+      // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+      // bearer:disable javascript_lang_http_url_using_user_input
       const membersRes = await fetch(
-        `${fleetBase}/api/v1/team/${teamId}/member`,
+        `${fleetBase}/api/v1/team/${fleetPathSegment(teamId)}/member`,
         {
           method: 'GET',
           headers: {

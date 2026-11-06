@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import crypto from 'crypto';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 type Body = {
   teamId: string;
@@ -207,8 +208,10 @@ export default async function handler(
 
     // Step 4: Order Fleet secret
     console.log('[Bootstrap] Ordering Fleet secret for team:', teamId);
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const orderSecretRes = await fetch(
-      `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+      `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
       {
         method: 'POST',
         headers: {
@@ -246,8 +249,10 @@ export default async function handler(
       }
     }
 
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const secretGetRes = await fetch(
-      `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+      `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
       {
         method: 'GET',
         headers: {

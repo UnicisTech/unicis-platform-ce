@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 const getFleetErrorMessage = (error: any, fallback: string) =>
   error?.error?.message || error?.message || error?.msg || fallback;
@@ -54,6 +55,14 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'teamId query param is required' } });
   }
 
+  try {
+    fleetPathSegment(teamId);
+  } catch {
+    return res
+      .status(400)
+      .json({ error: { message: 'teamId query param is invalid' } });
+  }
+
   const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
@@ -69,8 +78,10 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
+  // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+  // bearer:disable javascript_lang_http_url_using_user_input
   const response = await fetch(
-    `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+    `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
     {
       method: 'GET',
       headers: {
@@ -127,12 +138,14 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  const fleetSecretUrl = `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`;
+  const fleetSecretUrl = `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`;
   const fleetHeaders = {
     'Content-Type': 'application/json',
     'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
   };
 
+  // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+  // bearer:disable javascript_lang_http_url_using_user_input
   const response = await fetch(fleetSecretUrl, {
     method: 'DELETE',
     headers: fleetHeaders,
@@ -149,6 +162,8 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(200).json({ deleted: true, alreadyDeleted: true });
     }
 
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const verifyResponse = await fetch(fleetSecretUrl, {
       method: 'GET',
       headers: fleetHeaders,

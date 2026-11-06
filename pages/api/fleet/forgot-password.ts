@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { generateToken, validateEmail } from '@/lib/common';
 import { sendFleetPasswordResetEmail } from '@/lib/email/sendFleetPasswordResetEmail';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 export default async function handler(
   req: NextApiRequest,
@@ -35,8 +36,10 @@ export default async function handler(
   }
 
   try {
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const fleetAccountRes = await fetch(
-      `${fleetBase}/api/v1/account/users/${user.id}`,
+      `${fleetBase}/api/v1/account/users/${fleetPathSegment(user.id)}`,
       {
         method: 'GET',
         headers: {

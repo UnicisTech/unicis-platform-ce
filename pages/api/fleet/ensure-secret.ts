@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
 
 /**
  * Ensures Fleet secret exists for the current user
@@ -40,8 +41,10 @@ export default async function handler(
     }
 
     // Check if secret exists
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const getRes = await fetch(
-      `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+      `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
       {
         method: 'GET',
         headers: {
@@ -71,8 +74,10 @@ export default async function handler(
 
     // Secret doesn't exist (404), create it
     if (getRes.status === 404) {
+      // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+      // bearer:disable javascript_lang_http_url_using_user_input
       const createRes = await fetch(
-        `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+        `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
         {
           method: 'POST',
           headers: {
@@ -85,7 +90,10 @@ export default async function handler(
       if (createRes.ok) {
         const secret = await createRes.json();
         console.log(
-          `[EnsureSecret] Created secret for user ${userId} in team ${teamId}`
+          '[EnsureSecret] Created secret for user',
+          String(userId),
+          'in team',
+          String(teamId)
         );
         return res.status(201).json({ created: true, secret });
       } else {

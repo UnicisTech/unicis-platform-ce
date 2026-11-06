@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { randomBytes } from 'crypto';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
@@ -15,7 +16,8 @@ const stateDir =
   mkdtempSync(path.join(tmpdir(), 'unicis-incident-e2e-'));
 process.env.INCIDENT_E2E_STATE_DIR = stateDir;
 process.env.INCIDENT_E2E_BASE_URL = baseURL;
-process.env.INCIDENT_E2E_SECRET = 'unicis-incident-isolated-e2e-session-secret';
+process.env.INCIDENT_E2E_SECRET =
+  process.env.INCIDENT_E2E_SECRET ?? randomBytes(32).toString('hex');
 
 export default defineConfig({
   testDir: './tests/e2e/incidents',
@@ -53,6 +55,8 @@ export default defineConfig({
       ANALYTICS_ENABLED: 'false',
       NEXT_PUBLIC_MATOMO_URL: '',
       NEXT_PUBLIC_MATOMO_SITE_ID: '',
+      // FEATURE_TEAM_API_KEY is a feature flag for the test server, not a secret.
+      // bearer:disable javascript_lang_hardcoded_secret
       FEATURE_TEAM_API_KEY: 'true',
       FEATURE_TEAM_WEBHOOK: 'false',
       RETRACED_URL: '',

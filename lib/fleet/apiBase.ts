@@ -2,7 +2,14 @@ import env from '@/lib/env';
 import { isFleetMockEnabled } from './mock/config';
 import { clearFleetAccessToken } from './cookies';
 
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+// Certificate verification stays ON. Set FLEET_TLS_INSECURE=true only for a
+// Fleet server with a self-signed certificate (local or test setups). The
+// switch is process-wide, so never enable it in production.
+if (process.env.FLEET_TLS_INSECURE === 'true') {
+  // Verification is only disabled when FLEET_TLS_INSECURE=true is set explicitly.
+  // bearer:disable javascript_node_missing_tls_validation
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
 
 export type FleetApiError = Error & { status?: number };
 

@@ -1,0 +1,8 @@
+# Bearer SAST configuration.
+# scripts/ holds developer and build-time tooling (framework importers, the
+# i18n key checker, OpenAPI generation). It runs on a developer machine with
+# constant inputs and is never reachable from a request, so file-system and
+# path findings there are not exploitable.
+scan:
+  skip-path:
+    - "scripts/**"
