@@ -89,7 +89,9 @@ export const subscriptions: SubscriptionPermissions = {
   },
 };
 
-export const getCurrentPlan = (subscription: Subscription | null) => {
+export const getCurrentPlan = (
+  subscription: Pick<Subscription, 'plan' | 'status'> | null
+) => {
   return subscription?.status === SubscriptionStatus.ACTIVE
     ? subscription.plan
     : Plan.COMMUNITY;

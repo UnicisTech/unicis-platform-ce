@@ -346,3 +346,19 @@ export const permissions: RolePermissions = {
     },
   ],
 };
+
+export const isAllowed = (
+  role: RoleType,
+  resource: Resource,
+  action: Action
+) => {
+  if (!Object.prototype.hasOwnProperty.call(permissions, role)) {
+    return false;
+  }
+
+  return permissions[role].some(
+    (permission) =>
+      permission.resource === resource &&
+      (permission.actions === '*' || permission.actions.includes(action))
+  );
+};

@@ -1,8 +1,8 @@
 import { maxLengthPolicies } from '@/lib/common';
 import { ApiError } from '@/lib/errors';
-import { Action, Resource, permissions } from '@/lib/permissions';
+import { Action, Resource, isAllowed } from '@/lib/permissions';
 import { prisma } from '@/lib/prisma';
-import { Role, TeamMember } from '@/generated/client';
+import type { TeamMember } from '@/generated/client';
 import type { Session } from 'next-auth';
 
 export const normalizeUser = (user) => {
@@ -81,23 +81,7 @@ export const deleteUser = async (key: { id: string } | { email: string }) => {
   });
 };
 
-export const isAllowed = (role: Role, resource: Resource, action: Action) => {
-  const rolePermissions = permissions[role];
-
-  if (!rolePermissions) {
-    return false;
-  }
-
-  for (const permission of rolePermissions) {
-    if (permission.resource === resource) {
-      if (permission.actions === '*' || permission.actions.includes(action)) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-};
+export { isAllowed };
 
 export const throwIfNotAllowed = (
   teamMember: TeamMember,
