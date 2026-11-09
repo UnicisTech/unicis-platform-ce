@@ -1,0 +1,199 @@
+# LicenseGate: implementation plan
+
+Created: 2026-11-08; updated: 2026-11-09.
+
+**Status: iterations 1–2 completed on 2026-11-09; iterations 3–14 have not started.** Iteration 1 produced the [access inventory](licensegate-access-inventory.en.md), [source index](licensegate-access-inventory.json), and [shared v1 contract](licensegate-contract-v1.en.md). Iteration 2 adds the server entitlement policy and tests. Existing API/UI entry points have not switched to the new authority; database schema and deployment are unchanged. The private LicenseGate GitLab repository is still pending from the customer. Each subsequent iteration should have its own change and verification; split feature enforcement into smaller changes per feature group.
+
+Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
+
+## Scope and constraints
+
+- One license per team in SaaS and self-hosted deployments. Count users, administrators, frameworks, and payments per team; do not deduplicate users across teams.
+- Preserve the repository's existing Community / Premium / Ultimate allocation and limits. Community does not require a LicenseGate key; Community tracking is not part of this initial plan.
+- Keep pricing, Wise payment UI, and manual payment confirmation / paid-license issuance. Online renewal and tier changes are picked up automatically using the same key; offline changes require a newly issued file.
+- Use the existing team ADMIN role for license management. No instance-administrator role. Development and production use different teams and paid licenses; there is no staging environment.
+- Bind licenses to their team and hosting type, SaaS or self-hosted. Do not add hardware binding, clone detection, or special server-move/recovery flows.
+- After license loss, preserve authorized reading and basic export of existing paid data. Block paid mutations and paid background work; preserve users, roles, data, and base access. Block further increases to exceeded quotas.
+- Do not introduce a separate prepaid seat pool initially. The platform enforces existing plan caps; added users within the cap can be included in the next payment.
+
+## Iteration order and dependencies
+
+Iterations 1–2 are complete; all remaining iterations are **not started**. Iterations 3–4 can proceed without the private LicenseGate repository when their execution is requested. Test fixtures must not become a production license provider.
+
+| Iteration | Deliverable                                                       | Depends on                                                                   |
+| --------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1         | Code inventory and shared protocol design                         | Existing platform repository and agreements                                  |
+| 2         | Central entitlement resolver and feature map                      | 1                                                                            |
+| 3         | License persistence and signed-data verifier                      | 1–2                                                                          |
+| 4         | Online transport, cache, and scheduled refresh with fixtures      | 2–3; no modified LicenseGate required yet                                    |
+| 5         | Private LicenseGate source baseline and reproducible Docker build | Customer provides GitLab repository; DevOps provides deployment details      |
+| 6         | LicenseGate signed online API                                     | 1 and 5                                                                      |
+| 7         | Team activation, recheck, and real online integration             | 3–4 and modified LicenseGate from 6                                          |
+| 8         | Server enforcement, delivered by feature group                    | 2 and 7                                                                      |
+| 9         | Team quota enforcement                                            | 7–8                                                                          |
+| 10        | Client entitlement UI and retained billing flow                   | 7–9                                                                          |
+| 11        | MCP and background-operation enforcement                          | 8–9                                                                          |
+| 12        | LicenseGate offline file issuance                                 | **After the LicenseGate repository changes in 5–6**                          |
+| 13        | Platform offline import and local verification                    | **After offline issuance is implemented in LicenseGate in 12**; also 3 and 7 |
+| 14        | Cross-deployment acceptance, migration, and controlled cutover    | 8–13; migration dates decided before production cutover                      |
+
+Iteration 12 may run alongside platform iterations 8–11 once its dependencies are ready. A complete online milestone is available after 7–11; a complete offline milestone additionally requires 12–13. Neither is a production cutover by itself.
+
+## 1. Inventory current access checks and define the shared contract
+
+- [x] Build a feature/action matrix from existing server and client checks: base operations, paid writes, authorized reads, basic exports, paid jobs, and quota changes. Include API routes, server-rendered pages, integrations, and MCP entry points; do not infer plan changes from the draft's examples.
+- [x] Use [server plan definitions](../../lib/subscriptions.ts) as the baseline. Record conflicting duplicates in [the client hook](../../hooks/useSubscription.ts), including its different Ultimate user cap, before centralizing them. Identify direct reads of subscription status/plan and environment-based gates.
+- [x] Define versioned signed claims: license ID, team ID, hosting type, tier, issuance time, finite expiry, signature/key identification, and token purpose. Derive features and standard quotas from the platform's tier map; an initial prepaid `seats` claim is unnecessary.
+- [x] Specify the online request/result contract, authenticated negative results, nonce/freshness checks, and the common claims used for offline files. Use separate concepts for hosting type (SaaS/self-hosted), verification source (online/offline), and temporary rollout mode. A network outage must not automatically switch a team into offline licensing.
+
+**Complete when:** the inventory and protocol describe each planned enforcement point and distinguish explicit license rejection from transport failure. Exact endpoints and storage names are recorded before dependent coding; no additional customer meeting is required for routine technical choices.
+
+**Completed:** [inventory and discrepancies](licensegate-access-inventory.en.md), [file-by-file source evidence](licensegate-access-inventory.json), [versioned wire/API/storage contract](licensegate-contract-v1.en.md). Runtime enforcement and protocol interoperability remain work for their respective later iterations.
+
+## 2. Introduce one server entitlement resolver
+
+- [x] Add a server-only licensing module and typed tier ordering, state resolution, feature/action permissions, and quota lookup. Preserve current plan allocations, including Community GDPR/MVSP and distinct Premium/Ultimate framework lists.
+- [x] Separate licensed write access from continued authorized reading/basic export after license loss. Reuse authentication and team permissions; a license never grants access to another team's data.
+- [x] Add a temporary server-controlled rollout adapter with legacy behavior as the initial default. Once a team uses LicenseGate, a missing or invalid license must never fall back to an active billing subscription or environment plan override.
+
+**Complete when:** focused resolver tests cover Community, Premium, Ultimate, loss of paid access, and tier ordering without changing existing production behavior. Request handlers can resolve access without calling LicenseGate synchronously.
+
+**Completed implementation:**
+
+- [Server entry point](../../lib/licensing/server.ts) uses Next.js `server-only`; the [pure policy](../../lib/licensing/policy.ts) is reusable by the Node worker. `resolveEntitlement` defaults to LEGACY, requires explicit LICENSEGATE selection, checks binding/expiry, and bounds online stale/outage state by the last successful check. Offline state has no online grace and is rejected on SaaS.
+- [Feature map](../../lib/licensing/features.ts) adds operation targets; quotas and framework allocation come from the existing `lib/subscriptions.ts` definitions, without another copied plan table. `getQuotaLimit` is lookup only; database quota enforcement remains iteration 9.
+- `evaluateAccess` checks matching team membership and the existing RBAC permissions before tier information. LICENSEGATE permits authorized existing read/basic export after license loss while rejecting paid write/execute. Legacy reads keep their prior tier gate; the legacy Asset threshold override is ignored in LICENSEGATE mode.
+- The shared permission predicate now lives in [lib/permissions.ts](../../lib/permissions.ts) and is re-exported from `models/user.ts` for existing consumers. `getCurrentPlan` accepts just its two required subscription fields; its runtime behavior is unchanged. No existing API/UI handler is migrated in this iteration.
+- [Policy tests](../../__tests__/lib/licensing/server.spec.ts) use test-only internal snapshots, not signed tokens or a production provider. Snapshot fields ending in `Ms` use milliseconds; wire timestamps remain seconds. Actual signature verification, persistence, refresh I/O, and offline issuance/import are not implemented here.
+
+**Validation:** `npm test -- --watchman=false --runInBand` passed all 36 suites / 308 tests. Type checking and ESLint for changed code passed. Build/database migrations were not run. Next work: iteration 3, additive persistence and the real signed-data verifier.
+
+## 3. Persist licenses and verify signed data
+
+- [ ] Add an additive, team-scoped license model with unique team ownership, encrypted key, masked suffix, source, signed snapshot, status, expiry, successful verification time, and refresh metadata. Plan the eventual offline clock high-water mark. Keep billing records intact.
+- [ ] Preserve [Subscription and Payment relations](../../prisma/schema.prisma) and [billing model operations](../../models/subscription.ts). Proposed approach: add a license record rather than destructively repurposing `Subscription`, because the retained Wise flow still uses it.
+- [ ] Implement strict signature/schema/team/hosting-type/expiry validation using a dedicated entitlement-signing public key. Reject unknown tiers and unsupported algorithms/versions. Use generated test keys and fixtures, not customer license keys or signing secrets.
+- [ ] Add encryption-at-rest configuration, rotation/version handling, and safe serialization. Raw keys and signed artifacts stay out of normal team responses, browser storage, logs, and source control. Private signing keys and LicenseGate admin credentials remain only on issuer infrastructure.
+
+**Complete when:** migration and persistence work against an isolated database; signature or binding tampering is rejected; serializing a team cannot expose its stored license credentials.
+
+## 4. Implement online refresh and cache behavior using fixtures
+
+- [ ] Implement the protocol adapter with HTTPS, bounded timeouts/retries, safe error handling, and no license key in URL paths or query strings. Use the new endpoint contract; do not treat the current public `valid` response or RSA nonce signature as signed license claims. Enforce certificate validation independently of the global Fleet TLS override identified in inventory F09.
+- [ ] Store verified state durably and add scheduled refresh through the existing [worker](../../workers/worker.ts) and [crontab](../../workers/crontab.ts). Include startup catch-up, manual refresh, concurrency control, and cache invalidation across app processes. No refresh storms or external call on every guarded request.
+- [ ] Enforce expiry when resolving a request, even between scheduled checks. Outage grace applies only to a previously verified online license and ends no later than signed expiry; failed requests cannot extend it. Authenticated revocation/expiry/binding rejection removes paid write access without outage grace.
+- [ ] Invalid signatures or replayed responses cannot update trusted state. A failed replacement attempt must preserve a different, currently valid license. Make intervals and grace configurable; use controlled clocks in tests instead of choosing final production durations now.
+
+**Complete when:** fixture-based tests prove renewal on the same key, tier changes, outage/grace exhaustion, expiry, restart recovery, replay rejection, and concurrent refresh behavior. Real integration remains dependent on iteration 6.
+
+## 5. Establish the private LicenseGate source and Docker baseline
+
+**Dependency: the customer supplies the empty private GitLab repository; DevOps supplies deployment information.**
+
+- [ ] Obtain redacted Compose configuration, image tags/digests, available source/build paths and revision, database volume details, and backup/restore procedures. Identify what is actually deployed; do not assume it matches current upstream.
+- [ ] Populate the private repository with the appropriate upstream history and any existing local changes. Preserve ELv2 notices, mark modifications, and record upstream tracking and the base commit.
+- [ ] Reproduce the current version and build versioned Docker images from this repository. Test against an isolated database copy; preserve existing accounts, licenses, and signing keys. Keep rollback artifacts and plan for schema compatibility.
+
+**Complete when:** DevOps can reproduce the baseline from a pinned commit and run it without replacing the live service or losing persistent data. This iteration does not deploy the new licensing protocol.
+
+## 6. Extend LicenseGate with signed online license data
+
+- [ ] Store authoritative Unicis tier, team binding, hosting type, and expiry, with operator editing through the existing administration flow. Do not trust equivalent values supplied by the license holder or logged request metadata.
+- [ ] Add the versioned online verification endpoint from iteration 1. Put the key in the HTTPS request body, authenticate current results/freshness, and sign the complete relevant response, including definitive negative outcomes. Preserve existing API compatibility.
+- [ ] Use a dedicated entitlement-signing key, separate from the account's generic RSA challenge-signing key. Restrict algorithms, supply public-key/key-ID configuration, and establish a rotation procedure without distributing private material.
+- [ ] Verify expiry, deactivation, tier changes, wrong team/hosting type, and safe error/log behavior. Do not let arbitrary challenge data become authoritative signed entitlements.
+
+**Complete when:** an isolated LicenseGate deployment passes real signature and lifecycle checks using dedicated test licenses. The platform can consume the documented contract; production deployment is a separate coordinated step.
+
+## 7. Add team-admin activation and connect the real online flow
+
+- [ ] Add team-scoped status, activation/replacement, and recheck endpoints with the agreed ADMIN permission, request validation, rate limiting, and audit events. Keep license management available when the team lacks paid access. Add minimal lifecycle logging that does not disappear behind the current [Ultimate-only audit gate](../../lib/retraced.ts).
+- [ ] Add the team license settings UI: current licensed tier, status, expiry, last successful check, masked key, activation, and recheck. Expose the team identifier needed for manual issuance. Do not add an instance-admin role or a self-service LicenseGate customer portal.
+- [ ] Connect to the modified service from iteration 6 and verify actual signatures. Changing expiry/tier in LicenseGate must update the platform at its next refresh using the same key; retain the previous valid license if a replacement candidate fails.
+
+**Complete when:** one team's ADMIN can activate and recheck its license, unauthorized users cannot manage it, and team A cannot inspect or change team B's license. Online SaaS and self-hosted licenses cannot cross hosting types.
+
+## 8. Apply server enforcement in small feature batches
+
+- [ ] Start with one complete vertical slice, such as Asset Management: API operations, server-rendered pages, read/export behavior, and UI state. Replace [its current plan helper](../../lib/asset-management.ts) and environment-based access threshold with the agreed typed map.
+- [ ] Move direct browser Fleet write/execute calls behind explicit authenticated, team-bound platform operations; inventory external schedules separately (inventory F08). Do not use licensing loss to trigger Fleet disconnect or retention deletion.
+- [ ] Repeat as separate changes for the feature groups identified in iteration 1. Preserve framework-specific access; do not turn the whole compliance module into a paid-only feature when Community includes GDPR/MVSP.
+- [ ] Authenticate and check team/resource permission before evaluating the license. Classify by operation, not merely HTTP method: a GET that starts paid work is not a passive read. Apply guards in server handlers/services, not browser controls or global middleware alone.
+- [ ] Preserve authorized viewing and basic export after expiry/revocation; block paid writes and paid processing. Do not hide entire pages if that would prevent the agreed read/export path.
+
+**Complete when, per feature batch:** direct API calls cannot bypass checks; Community/base use remains available; Premium cannot perform Ultimate-only writes; licensed access, license loss, and cross-team denial are tested. Update the inventory after each batch.
+
+## 9. Enforce user, administrator, and framework limits per team
+
+- [ ] Resolve quotas from the same entitlement service. Count team memberships in the platform database; the same person counts separately in each team. LicenseGate supplies the tier, not a live count of platform members.
+- [ ] Cover invitation creation/acceptance, direct additions, role changes, existing directory-sync/SSO provisioning paths, bulk operations, and framework selection. Recheck at the actual mutation and handle concurrent additions; an invitation check alone is insufficient.
+- [ ] Preserve existing invitation-reservation and role-counting semantics, documenting/correcting implementation defects encountered without inventing new plan rules. After downgrade, preserve existing users/roles/framework data and allow usage reduction; block further increases to exceeded quotas.
+
+**Complete when:** boundary and concurrent-mutation tests cover all discovered entry paths, expired invitations do not consume reservations incorrectly, and no downgrade deletes users or silently demotes roles. Billing still counts each team's members independently.
+
+## 10. Unify client entitlement UI and preserve manual billing
+
+- [ ] Adapt [check-plan](../../pages/api/check-plan.ts), [has-plan](../../pages/api/has-plan.ts), [team access](../../lib/teams.ts), client hooks, and [UpgradeGate](../../components/shared/UpgradeGate.tsx) to server-resolved entitlements. Preserve existing endpoint consumers' contracts or migrate them together; do not derive effective access from browser subscription objects.
+- [ ] Remove duplicated client access decisions and plan environment flags after their consumers migrate. Show read-only/license-loss state without blocking authorized reading/basic export. Add required translations.
+- [ ] Keep [pricing](../../components/billing/Pricing.tsx), [Wise payment](../../components/billing/WisePaymentCard.tsx), and the [billing request API](../../pages/api/teams/[slug]/billing.ts). Distinguish a requested/billed plan from the currently licensed tier. A billing request, `PENDING` row, payment link, or locally changed subscription must not unlock paid features in LicenseGate mode.
+
+**Complete when:** browser UI and server decisions agree, the current per-team payment request still works, and renewal/tier updates appear without re-entering the key. Client manipulation cannot grant server access.
+
+## 11. Cover MCP and background operations
+
+- [ ] Audit [MCP tools](../../src/mcp-server/src/tools) and their [API client](../../src/mcp-server/src/services/api.ts). Reuse guarded platform endpoints; ensure bearer-token entry paths receive equivalent team/resource/license checks and retain useful errors.
+- [ ] Inventory [worker tasks](../../workers/tasks) and any other integrations/cron entry points. Gate paid business work at execution time, including already-queued jobs; do not disable the worker wholesale or block base/maintenance tasks solely because licensing changed.
+- [ ] Make blocked/paused paid work observable and safe to retry. Check entitlement again on execution after renewal; preserve idempotency and customer data.
+
+**Complete when:** MCP or queued jobs cannot bypass paid-write restrictions after license loss, while authorized reads, base jobs, and essential maintenance still work according to the feature/action inventory.
+
+## 12. Implement offline file issuance in LicenseGate
+
+**Only after the corresponding LicenseGate repository and signing changes in iterations 5–6. The current stock API cannot issue these files.**
+
+- [ ] Add an operator-only export action in the same LicenseGate service. Read the authoritative active paid-license record and sign its common claims for offline use; do not accept caller-selected tiers or bindings.
+- [ ] Bind the artifact to the self-hosted team, include its purpose/version/key ID, and cap its finite validity by both license expiry and a configurable offline lifetime. The exact lifetime remains deferred; do not issue permanent tokens.
+- [ ] Add operator instructions for manual delivery and reissuance after renewal/tier/expiry changes. Record issuance without logging the artifact or key. Explain that an already exported artifact cannot learn about server-side revocation while disconnected; its finite expiry bounds access.
+
+**Complete when:** an authorized operator can issue a valid test artifact, an expired/revoked record cannot produce one, modified claims fail verification, and unauthorized export is denied. No second signing service is introduced.
+
+## 13. Import and enforce offline licenses in Unicis
+
+**Only after LicenseGate offline issuance is implemented in iteration 12. Before that, local fixtures can test components but do not demonstrate a working offline issuance flow.**
+
+- [ ] Add ADMIN-only file import/replacement and safe status display to the existing team license screen. Validate signature, issuer/key, schema, offline purpose, team, hosting type, and expiry before committing any state. A bad import must not destroy the existing valid license.
+- [ ] Feed verified offline claims through the same resolver, guards, and quotas. Offline mode must make no outbound LicenseGate calls or require other online services for licensing. Evaluate expiry on access and after restarts, independently of scheduled refresh.
+- [ ] Persist a clock high-water mark and define tolerated clock rollback behavior. No online outage grace extends an offline file beyond its expiry. New files are manually imported after renewal or tier changes.
+
+**Complete when:** a real file issued in iteration 12 works with outbound networking disabled; wrong team/type, wrong key, tampering, expiry, and clock rollback are handled; authorized reading/basic export remains available after paid access ends.
+
+## 14. Verify all deployments and prepare controlled cutover
+
+- [ ] Run the acceptance matrix below with isolated test licenses and databases. Exercise SaaS, online self-hosted, and genuinely disconnected self-hosted; testing only a hidden inbound URL is insufficient.
+- [ ] Before production cutover, select configurable check/grace/offline durations and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and verify activation before enabling the new authority for them.
+- [ ] Roll out in controlled batches using the temporary adapter. On cutover, LicenseGate becomes the only paid-access authority; a license failure must not reactivate legacy access. Keep billing/payment records and UI. Remove obsolete entitlement branches and plan flags after the transition is verified.
+- [ ] Document image/configuration versions, database migration/backup compatibility, operational logs, public-key rotation, refresh-worker operation, and rollback. Deployments and customer migration are future execution steps, not actions authorized by this planning document.
+
+**Complete when:** all scenarios pass, every inventory entry is covered, billing still works, and the production cutover can be performed without deleting customer data or losing existing license records.
+
+## Acceptance matrix and validation
+
+| Scenario                            | Required result                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| No valid license                    | Community/base access; paid writes denied; authorized reads/basic export preserved where applicable                  |
+| Premium / Ultimate                  | Existing tier allocation and quotas; Premium does not unlock Ultimate-only writes                                    |
+| Same key renewed or changed online  | Updated tier/expiry after refresh, without manual file replacement                                                   |
+| Current license revoked/expired     | Paid writes/jobs stop after detection; known expiry enforced locally; no outage grace for an authenticated rejection |
+| LicenseGate outage                  | Only previously verified online access survives within grace and signed expiry; never-verified keys gain nothing     |
+| Signature/binding/replay attack     | Reject malformed, unsigned, tampered, wrong-team, wrong-hosting-type, or stale online proof                          |
+| Cross-team or role misuse           | No unauthorized access to license state or management actions; development and production teams remain separate      |
+| Quota boundaries / downgrade        | Prevent quota growth, including concurrent paths; preserve existing users, roles, data, reads, and base access       |
+| Offline file                        | Works without outbound access after iteration 12; expiry/clock checks apply; renewal requires a new imported file    |
+| Billing or environment manipulation | A billing-plan change or obsolete plan flag cannot override LicenseGate access decisions                             |
+| Stored secrets                      | No raw keys in ordinary API responses, logs, browser storage/bundles, or request URLs                                |
+
+Verification accompanies each iteration; do not defer all tests until the end. Extend [plan endpoint authorization tests](../../__tests__/pages/api/plan-security.spec.ts), add focused resolver/protocol/guard tests, and use integration tests for actual issuer/import behavior. Run relevant Jest suites and lint/type checks for code changes; run i18n checks for UI changes. **The current `npm run build` also runs database migrations**, so validate builds only against an explicitly isolated test database. No code tests or production API changes are required to deliver this planning document.
+
+## Explicitly deferred
+
+Community tracking, prepaid seat caps, payment automation, commercial proration rules, exact configurable durations, migration dates, and clone/machine binding are not silently added to the initial scope. Migration dates and operational durations must be selected before the relevant release/cutover; they do not block the early iterations or change the agreed architecture.

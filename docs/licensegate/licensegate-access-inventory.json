@@ -1,0 +1,2369 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-09",
+  "branch": "licensegate",
+  "commit": "7752bde35e68599c04bfd02701e9fe5e2e62df46",
+  "method": "Static file inventory plus targeted manual review documented in the bilingual access inventory. Signals/methods are search evidence, not proof of runtime authorization or a completed security audit.",
+  "scope": "All Pages API files, exported server-rendered pages, registered MCP tool files, worker tasks, and supporting access/billing/Fleet/export touchpoints found in tracked-source directories. No root or src App Router routes were found.",
+  "counts": {
+    "pages-api": 81,
+    "server-page": 49,
+    "worker-task": 3,
+    "mcp-tools": 4,
+    "registeredMcpTools": 27,
+    "supportingFiles": 65
+  },
+  "entryPoints": [
+    {
+      "path": "pages/_document.tsx",
+      "sha256": "42be02afaf3dbc240e8b55bb90c49afa01b5287e63e15678e67c80a9a48051d4",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/api/auth/[...nextauth].ts",
+      "sha256": "c48313c1d8a6796ec08e79968d59f456d2e6f614309b8f7deb9e28d5a0515ea0",
+      "group": "identity-base",
+      "signals": [
+        {
+          "line": 8,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 276,
+          "signals": ["member-mutation"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": [],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/forgot-password.ts",
+      "sha256": "d6d4d32d5d446518cc26ad920825e8605cbb3fd1af981dffe7903000fb6f4e02",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/join.ts",
+      "sha256": "f43850ad0107476b8bcb2364be192a67dfe5bad7ce38975e206d2a4aab481f7e",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/resend-email-token.ts",
+      "sha256": "b63344dec2f0ef98d66166e7eb0b766d63cec3a29a8e6424a637702fdd18c374",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/reset-password.ts",
+      "sha256": "a2307602e675dc7650f0c737c3489926ca292db2d7ff1585f1799ca5079e51fe",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/sso/acs.ts",
+      "sha256": "2d8ba894f9e09f20df7b8f32bad048c0f6ca39d5be2b560ad6671b4d81a525f1",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": [],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/auth/sso/verify.ts",
+      "sha256": "c11b3fde3aa43d75c1f1f7e7f2ab075f1b2e1352600f9c93781dbd1be7e3cf21",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/chatbot.ts",
+      "sha256": "1ae2da0fe136397c161772e598ea80ed5b9ea4d899402af4806241e9e4cd4928",
+      "group": "ai-chat",
+      "signals": [
+        {
+          "line": 91,
+          "signals": ["legacy-plan-resolution"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/check-plan.ts",
+      "sha256": "8e1243da37a8d1fa927f273517a83c02f64c8c65acc8d722b9f10bc9063db995",
+      "group": "plan-lookup",
+      "signals": [
+        {
+          "line": 3,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 65,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 67,
+          "signals": ["legacy-plan-resolution", "deployment-feature-flag"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/access/verify.ts",
+      "sha256": "54f148166984be48c4c3a4aa03c18e90558ab18c26471a65f4463051389bacdc",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/bootstrap.ts",
+      "sha256": "b19836835f3433cc0ccb233f0f11462f20dfe6537c43c10140601575fbc15115",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/change-password.ts",
+      "sha256": "df8fe590634bcda0392d59f991f6753b45e8145d34382e865009a29ba7c564ab",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/fleet/check-account.ts",
+      "sha256": "c346728026db61434a57fd209fb76e42376c560916b4c74f9b4febd516d84ba6",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/connect.ts",
+      "sha256": "edcecb87f11eb9e976ace7a6ff9f0514f41788478e8545f416ff2b24bc749d4a",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/connection.ts",
+      "sha256": "87d55ff4a3ac0f43bd620296e72c22621bd155b2fdc6255819a33abec7bf9f09",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["getSession", "requireTeamAdmin"]
+    },
+    {
+      "path": "pages/api/fleet/enroll.ts",
+      "sha256": "0a2759157648f4c23e65bd98f9ce962904f97247577ba004f978dea3039492fb",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/enroll/complete.ts",
+      "sha256": "33e43bbff34f770c6fcc6a09e2ea8bc4c351f72824aecf6912eda43def29761a",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/enroll/verify.ts",
+      "sha256": "415fd9be7ab5a9ac50b5a8132c50f494dd1fbe3d1408a29a15986ff1e35675c7",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/fleet/ensure-secret.ts",
+      "sha256": "a6273d867c30f16882819999500b5cb62460f725bbbfa02411ab218901efbc44",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/forgot-password.ts",
+      "sha256": "8b4a524edd6c1901ab0fe7780d1c180bdfa6b6f1716c0015d89d1d04d22a678f",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/fleet/revoke.ts",
+      "sha256": "42333510cdbc16df60c76a9aa02fa540032fd5ccdc062522cffed1c2d270956c",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/secret.ts",
+      "sha256": "98914e2dd6875ceff71dea05bed61dd3aece0c2c1db512247caf690ec84161ad",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/fleet/sync-member.ts",
+      "sha256": "fe053fdc8b831d631045edd69fb0d0d4a8b4e1a924b3b89b22d55d351aa2a8b6",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/has-plan.ts",
+      "sha256": "7706fe71576164f7df01460fe8d23c433d310f0a2c2647a63c69e62d8d1033f1",
+      "group": "plan-lookup",
+      "signals": [
+        {
+          "line": 1,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 50,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 51,
+          "signals": ["legacy-plan-resolution"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/health.ts",
+      "sha256": "27d51d2d588f357112dc98ba75374ffdf621fb1fb36b6ad587faa5ea3727d1a5",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/idp.ts",
+      "sha256": "cb0f7e851f1bc901f192f0c236b91c4603ca28d788f49885bdba1fa6f3842111",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": [],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/invitations/[token].ts",
+      "sha256": "da3c7c8c26c572de2de9293fe0a7125cfbabf2707e0609eb91d33455cca9966d",
+      "group": "membership-and-quotas",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/notifications/[id]/read.ts",
+      "sha256": "c0ff081ecb1f2d94d20d30f3e0291535bab4cf777594e9f5feaabbdb116d674f",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["PATCH"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/notifications/index.ts",
+      "sha256": "6b80be0b5f0020e2eb3d8760e0dfd28da0656b1bcfdd65b74f30f39f16070b1e",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/notifications/mark-all-read.ts",
+      "sha256": "b01ebf0169d12fa81d46b0943f818147d66e04d51ef7892cfddfd9b4385fabdc",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/notifications/preferences.ts",
+      "sha256": "7bdb81e72770a275ed0afabe03dc0c41c845a632100f1bf01fa1e0da91d44174",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "PATCH"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/notifications/push-subscription.ts",
+      "sha256": "c66ccf23f010e24c90568c9c0595b35a77efc52dc852163c9c9ee5add765f111",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/oauth/authorize.ts",
+      "sha256": "8edd5fa5dfc70c71432edcd2bb1b153b244ffa060992656a2c911aea1be59153",
+      "group": "sso-authentication",
+      "signals": [
+        {
+          "line": 9,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/oauth/oidc.ts",
+      "sha256": "d1cb9e95ca4449eb094e37fad6ae02ef60419ffbaa6d00ba954d04dd678de020",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/oauth/saml.ts",
+      "sha256": "c56942d74e068fdbf8d79ddf0b8e03d02e1c3abd92182f31641c5f42b16dac2b",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/oauth/token.ts",
+      "sha256": "bd551d6e2eab2cbd02ee6a2fa77cb35b46bf086d4aa7252ab941b0e6827c78e8",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/oauth/userinfo.ts",
+      "sha256": "cc258dd6bae40589fc1416e13962e3923cc223016aecbd4242a8b025fec3109d",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/password.ts",
+      "sha256": "8a5365c399db4b7e5dbcb3ad5030288d8d87436c7fcee7075a679a5e1d31bbf6",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/scim/v2.0/[...directory].ts",
+      "sha256": "453b511e2359abe9d7d17a8357438299ad4307480fbe86b6b6645fde9e44741c",
+      "group": "directory-sync",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": [],
+      "authSignals": []
+    },
+    {
+      "path": "pages/api/teams/[slug]/api-keys/[apiKeyId].ts",
+      "sha256": "b93ebd5b1652c8802d6fd46d40af22e995a3a07b19923e3b82ab412b3c14a6c6",
+      "group": "api-keys",
+      "signals": [
+        {
+          "line": 16,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/api-keys/index.ts",
+      "sha256": "923ad256713d3f61939bcac8a7c207a19bbcf7845185020d271dd7294b681233",
+      "group": "api-keys",
+      "signals": [
+        {
+          "line": 17,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/billing.ts",
+      "sha256": "61b67423c5e39b9fddbaef9df3927a3b55247a810d430298301c8b3ce5668117",
+      "group": "billing-and-plan-resolution",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/csc/[iso]/index.ts",
+      "sha256": "7f87c5c3c62c351521c0ca5a3c01c3eb9e88639bed7715e7dcff5b442b550c1e",
+      "group": "compliance-frameworks",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/csc/index.ts",
+      "sha256": "9719721c114cd946788342596618ad962fc749b9413aca4383c59c33fae88265",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 1,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 43,
+          "signals": ["framework-mutation"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/csc/iso.ts",
+      "sha256": "be546f3c1b5c8e4d6d9469f18f37bcfa8503a6c6629fb7acaa2a35da425eee8b",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 1,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 57,
+          "signals": ["raw-billing-plan", "duplicate-plan-definitions"]
+        },
+        {
+          "line": 69,
+          "signals": ["framework-mutation"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/directory-sync.ts",
+      "sha256": "032dbaad937ed20242c287dd9330d1a37206ec751493f8d1583212304aa5dfcb",
+      "group": "directory-sync",
+      "signals": [
+        {
+          "line": 16,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 86,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 107,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/iap/category.ts",
+      "sha256": "cde48a76e8517c23bb1ec0a60de536f1341ffad42158f452ea82c1c28b110749",
+      "group": "learning",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/iap/course/[courseId]/index.ts",
+      "sha256": "40845defda503d9e1651d41e5186f312db4866c8169180e964c8e84870088345",
+      "group": "learning",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/iap/course/[courseId]/progress/index.ts",
+      "sha256": "01a5aeaeb62a410fecf2f05dd4019646c101e99d407acbafcec376da9e01fa25",
+      "group": "learning",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/iap/course/index.ts",
+      "sha256": "6ef1928d7d26c11e08ab986004f21e9e02535b19feafda0e3f03581c5cb32c60",
+      "group": "learning",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/index.ts",
+      "sha256": "456e73bce316c6df04047e3afd714393aea16fbb417dac9fe3477c6a08a2d704",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 80,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 100,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/invitations.ts",
+      "sha256": "31a0f95f40e7b25e816b5e82b8269dfc6b0192f8c3f0cf00f9f6558fef83b5d1",
+      "group": "membership-and-quotas",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 16,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 69,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 70,
+          "signals": ["duplicate-plan-definitions"]
+        },
+        {
+          "line": 162,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 212,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 242,
+          "signals": ["member-mutation"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "POST", "PUT"],
+      "authSignals": ["getSession", "throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/members.ts",
+      "sha256": "38caa968e5faef321c789abf1bd08a3cd8c785c9315f4655374580bf808d5b25",
+      "group": "membership-and-quotas",
+      "signals": [
+        {
+          "line": 77,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 114,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 153,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "PATCH", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/members/[userId]/avatar.ts",
+      "sha256": "87bd52c359f65cbcb69456b146c88455c6552d17dcbd63682e2bd15f0609aa87",
+      "group": "membership-and-quotas",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["throwIfNoTeamAccess"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/permissions.ts",
+      "sha256": "e764e248b90958ee081934bf11e39464b8bf34c195dcef27d0a9e78f7bfeb61a",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": ["throwIfNoTeamAccess"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/pia/import.ts",
+      "sha256": "2db34dd2fde1221de46175ac6ca404b739482d4e22b12ea928c9bf8443c0901f",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/rm/import.ts",
+      "sha256": "b6bb2056dbb03fbb201feff2d0153882b86872ffee2e7cb2bb3d7ba2d28318e8",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/rpa/import.ts",
+      "sha256": "f0f4d6eac70099de5ababb5468b258941a0434c3c58ae0d3052e64784fdd77f2",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/sso.ts",
+      "sha256": "ab662bb4d72c452b573d583d2449c74154b965912b6a4e0c1faaea671ec081de",
+      "group": "sso-authentication",
+      "signals": [
+        {
+          "line": 23,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 98,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 125,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 148,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "PATCH", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/task-recurrences/[recurrenceId].ts",
+      "sha256": "deff418d5a1ad0f67f126f05aa08a7d7a9fa4c5a93d435fab27c86b9324567c8",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/task-recurrences/index.ts",
+      "sha256": "822b30884b7d6fc380aa78d23359077286f509420662b643fa1b540e7d10b0b3",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/attachments.ts",
+      "sha256": "8ea249bfe0648c08ed3ee637c68472eca707fe34e5f165c2920641081aec7b77",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/comments.ts",
+      "sha256": "984f894a6ec139cf9ba2161eaf8b119a56b7f8e358d93477ea231302327a9c7c",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "POST", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/csc.ts",
+      "sha256": "fc7b59c90f2aaa1b8586283399794a7effedca5fd0f977f4691942783eac7def",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 2,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 3,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 4,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 67,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 70,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 73,
+          "signals": ["framework-mutation"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/index.ts",
+      "sha256": "5128cc796d851955877d94fde48c830934d6cbcb42be4bb4c8501462133f09ed",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/pia.ts",
+      "sha256": "f716238d414880f1ada4195d2100f2722e75b526bb3e054bbd66de7864307c33",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/reactions.ts",
+      "sha256": "b5eb5961269366aab7acebdcf6d319198bcc4f8d117f487c803aa0cc8fed8a5e",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/rm.ts",
+      "sha256": "ca42f15be83370d9748140dda08a315b01419317052e5327f31b0465af4e3803",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/rpa.ts",
+      "sha256": "e06ed64d703883e7f6dcfb2005e0199eeaa88eb9e956f833fbc92227843455d6",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/[taskNumber]/tia.ts",
+      "sha256": "05b6c920c9696fcd56d6800623ce415a53809071e9bc59c6fb4006d7d2582f35",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/import.ts",
+      "sha256": "d93305e2a004df49d238d5b1db4fe2ef7e8652263835c07460ee3829629658a8",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/index.ts",
+      "sha256": "8cdacec4ffe9b878002a151b6805afef1ed7c65a1d3a520e6acc81488e7f5246",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tasks/reorder.ts",
+      "sha256": "704ed0db28b740b0ff914925be9b9702163607a14c3eb0b5bb7c3d08455e0b73",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/tia/import.ts",
+      "sha256": "eabadfbffde0dcf3912b4fff86e4aa1d7e3ef9deb8fcb3eae24b461ea7b87e0f",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/webhooks/[endpointId].ts",
+      "sha256": "0ab58f3c615bf570555019836850b347ce153ba68db22b54f201e9a813a1bd43",
+      "group": "outgoing-webhooks",
+      "signals": [
+        {
+          "line": 18,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 99,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "PUT"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/[slug]/webhooks/index.ts",
+      "sha256": "0c8f4343671ceaf4461a6b62664f2640c8a6d07a56248e970f88fb3ee16b60ca",
+      "group": "outgoing-webhooks",
+      "signals": [
+        {
+          "line": 24,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 84,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 143,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "pages-api",
+      "detectedMethods": ["DELETE", "GET", "POST"],
+      "authSignals": ["throwIfNoTeamAccess", "throwIfNotAllowed"]
+    },
+    {
+      "path": "pages/api/teams/index.ts",
+      "sha256": "1b9679703b1e94c12ee3c2eefb6a6a236ccbbc3303d3d65f4ddce45a88041755",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET", "POST"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/ufa-sync.ts",
+      "sha256": "7c3e51379ad99dc09cbda48d998616d02de94e95dc76877ae5ee1f2ed8a91fc2",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": [],
+      "authSignals": ["getToken"]
+    },
+    {
+      "path": "pages/api/users.ts",
+      "sha256": "2b4a2eaeb8cb7413d9020a027b7ee95bc2bc321d0de368a71c5d7a155010d4dc",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["PUT"],
+      "authSignals": ["getSession"]
+    },
+    {
+      "path": "pages/api/webhooks/dsync.ts",
+      "sha256": "6c69227827f1c452f9f861a8235fde2b820cfe036279f8ddc904b27e35d063cb",
+      "group": "directory-sync",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["POST"],
+      "authSignals": ["verifyWebhookSignature"]
+    },
+    {
+      "path": "pages/api/well-known/saml.cer.ts",
+      "sha256": "107f0f4ca5b916453dc08d32e618418179326eeab2d1e2869989e92bed61f87a",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "pages-api",
+      "detectedMethods": ["GET"],
+      "authSignals": []
+    },
+    {
+      "path": "pages/auth/forgot-password.tsx",
+      "sha256": "bdf4fe9df0b960e823ffa4cbd5670ebc1e6d2d55e857ce46d7286c1cdca19a14",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/join.tsx",
+      "sha256": "1e2969411294898cc3ceceb868e48d145056f744ddb3b4995c78b4378ae62b2a",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/login.tsx",
+      "sha256": "7072b0bef29f26b8018f941378cc7b0bf8677c095a75d16963e76f2b94d71678",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/magic-link.tsx",
+      "sha256": "3e7501059952fd7661f06f2896a09f43cde9b7c8f0b5292a4a6f87a4b08f9eef",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/resend-email-token.tsx",
+      "sha256": "18ef621fba228598ae3e2026b3cca286ffe785ece419e8268bd33ec79bcbc0c2",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/reset-password/[token].tsx",
+      "sha256": "e6f534a063858ab49c093b73a5ee24c292716873eb3c7927bbb00456e6973f30",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/sso/idp-select.tsx",
+      "sha256": "5e638e3363aa2d656c2581c526784bd8a75f85bd1f531df3e78a06c52c9d3cf3",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/sso/index.tsx",
+      "sha256": "0b137c585244c79c3f0516cc24ad8dbb94a89e7bf3390e052f41f6be67f8f0d4",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/verify-email-token.tsx",
+      "sha256": "8ff11dc6e73aa2c9e7a83dfc37b1bb4ece2fd1ab7f89f0186c01377f2696bd9f",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/auth/verify-email.tsx",
+      "sha256": "86233ebeb859a0f7a3015d5ed4ef06a6b2df8de68a2a4df9087c85a06c147930",
+      "group": "identity-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/invitations/[token].tsx",
+      "sha256": "5070edf544de25971ccb43e77148ce1380bdfc8233d3fe5ea93ef2c81a7a19d8",
+      "group": "membership-and-quotas",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/notifications/index.tsx",
+      "sha256": "0483d6e6f48a6b35f115372566267bc5ab79b4f9585f86da9fab313710732631",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/notifications/settings.tsx",
+      "sha256": "1874fdb9cf874ef3be51d6e4f3047bad724f673109d8bccae6a61e2b09fd7eaf",
+      "group": "notifications-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/settings/account.tsx",
+      "sha256": "8d3acbbbf8efa671dbc4caefec7cfddc80a49503062407df7cf7508bd835b071",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/settings/fleet.tsx",
+      "sha256": "b67cad31b06d23561fc6e2a701eeb5e167c1fbb2b67084e3b42fdb5d4b77d869",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/settings/password.tsx",
+      "sha256": "5ae1e76c3ce96cf020cbb3236ad2c2ff7e43d1ae6e17cbc4350b47c0477ea728",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/api-keys.tsx",
+      "sha256": "93acaf2655a1043948b0792227f24f1f3ead45468f5be1ee8fc37dc050712ab4",
+      "group": "api-keys",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/distributors.tsx",
+      "sha256": "fef58f89b89766cae1eef1d2e9529befd83c755cbeea8f65e861bb23b22839ff",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 52,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 71,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/distributors/[distributorId]/index.tsx",
+      "sha256": "e875bd3284c3e254a9c41389dedb83ebbad2f3d23d3e65b3e8bb5ad46e901a82",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 12,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 86,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 104,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/index.tsx",
+      "sha256": "3f94725b27530e5a1a8a01ae9519bbc8e83cc667070dfed88409029a2ae8615f",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 11,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 61,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 90,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/packs.tsx",
+      "sha256": "0e25e99fce66ef62cf98760be712179fd5cd55fd6440c8c215aa8ac350d6f7a6",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 48,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 66,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/packs/[packId]/index.tsx",
+      "sha256": "178e7587cac9891bfd70fbe2b849d5544b1a08b2820b96119e8a2b2fb6b8a9c1",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 89,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 107,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/queries.tsx",
+      "sha256": "18ed1e9a781abc5c4706ead9d9c4eb532dd11145d09fd9784b0ed4757b090443",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 48,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 66,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/queries/[queryId]/index.tsx",
+      "sha256": "cc0ea2b7b35e41cb73bcd808d1538de77ef6f444908ea886a54f812625e00154",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 14,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 111,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 129,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/tags.tsx",
+      "sha256": "9acba5a20ebacf45429561dea705dbe7db1e1462f47d6e1df474f8eae6c72d47",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 48,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 66,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset-management/tags/[tagId]/index.tsx",
+      "sha256": "adf8a96bed4511234eef18d06e286b1e17e2822c593ecf20fe89115a8f95a315",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 11,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 68,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 86,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/asset.tsx",
+      "sha256": "a1892be24fdf817b25674c41fa5c748b71ac3e988f9b2a05376736915411558c",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 57,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/assets/[nodeId]/index.tsx",
+      "sha256": "d5195c18edf5c47b400da5da9fec6e2add8e4c0606becdf4757cf9082bbdab47",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 15,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 93,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 104,
+          "signals": ["deployment-feature-flag"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/audit-logs.tsx",
+      "sha256": "0eecb2d5806f3438a3701f197b692e0911709a0587a54bc4a79a23318321f2ee",
+      "group": "audit-log",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/billing.tsx",
+      "sha256": "bc7242eea822b209c9868620217c81c1a9ef6b60136cad026b6036976e51bf2e",
+      "group": "billing-and-plan-resolution",
+      "signals": [
+        {
+          "line": 129,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 130,
+          "signals": ["raw-billing-plan"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/csc.tsx",
+      "sha256": "ff1e0aaaf73f1e0d58d0fdfa680d1a74a1e1a249898e64c84dbdf032548a447b",
+      "group": "compliance-frameworks",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/dashboard.tsx",
+      "sha256": "6a95e3f62a1856beada0157f965b869b42ec6fe11bf10126466e393d0488a9e8",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 38,
+          "signals": ["export"]
+        },
+        {
+          "line": 360,
+          "signals": ["export"]
+        }
+      ],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/directory-sync.tsx",
+      "sha256": "5178207d0abe6d5322037619e6df6e589b9b2e2f6b0bbc0e2b63a877c6f46eb1",
+      "group": "directory-sync",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/iap/[courseId]/index.tsx",
+      "sha256": "499ca305628e8352552eb837a4ee3536ca0a7995e0b4910fb646f9a0e2bbc56c",
+      "group": "learning",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/iap/admin.tsx",
+      "sha256": "e3344622771b720c9695129fa52d715890e0b450b15b0bb49bf165d0857df009",
+      "group": "learning",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/iap/index.tsx",
+      "sha256": "c8ff87a75a571b0d166d78dcea02422c3eda56a755d605931e2aeea18905d449",
+      "group": "learning",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/members.tsx",
+      "sha256": "e5a4706139b1fd5e682fa5f72426e32628133905d174ce0939c1c891399e8da7",
+      "group": "membership-and-quotas",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/pia.tsx",
+      "sha256": "b3e385e0141d020f82d29607859955ff34b44693b53b6c1ca2f68dd9d7c2d332",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/risk-management.tsx",
+      "sha256": "d7e6d73e480184842788cf77e41814f5a8192f8c91336453013637d62e89afa1",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/rpa.tsx",
+      "sha256": "b93c57f0391fa07c75a08159ab633687569c7f07e38a12676ca94c2b3fbf6282",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/saml.tsx",
+      "sha256": "b07d76e9dfc7ebf5da02c7bb7abafd98d4042477d9bf64f3f0cba8b0a733555e",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/settings.tsx",
+      "sha256": "43271e3e8dd8b2bcfe73f994d43a0d230d7c665f415522901a92c5c4035691c9",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/tasks.tsx",
+      "sha256": "9ad730498493f2f9cc0cd71d928e39656943e841dbdcd4fd02e600a8ffff1f26",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/tasks/[taskNumber]/index.tsx",
+      "sha256": "8a90ab80ce6495b488ab466f3c39c9685f8aa504dd43e5fbb7249f17528e2fef",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/tia.tsx",
+      "sha256": "4d658f01b87d6d487961aedcbb77f8693b83d7dc052bd1b24d88fcc6caf9487f",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/[slug]/webhooks.tsx",
+      "sha256": "1ef8a7155fc285d4b7997c8116d2ef6616e11d009be7a6aa296fbc0ab2bd871d",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/teams/switch.tsx",
+      "sha256": "062e4d41e612bc578ce4c7ff00e4ec6630d17b9ec8fd903a2d742d30136257eb",
+      "group": "shared-or-operational",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "pages/well-known/saml-configuration.tsx",
+      "sha256": "13e49b4871ed396b0db32b8328685abb6b749ce0f22fbe62d66a70c6d26fc228",
+      "group": "sso-authentication",
+      "signals": [],
+      "kind": "server-page"
+    },
+    {
+      "path": "src/mcp-server/src/tools/compliance.ts",
+      "sha256": "8bf539b707287021000c1a196843e4ca54fcd252e9ee73c086b13b0a6a9b41c5",
+      "group": "compliance-frameworks",
+      "signals": [],
+      "kind": "mcp-tools",
+      "toolNames": [
+        "unicis_get_csc_statuses",
+        "unicis_update_csc_status",
+        "unicis_list_api_keys",
+        "unicis_create_api_key"
+      ]
+    },
+    {
+      "path": "src/mcp-server/src/tools/privacy.ts",
+      "sha256": "bea46293282ee3fa780928e5eb7f6fa45a6d5252ef614327d201a075e013602a",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "mcp-tools",
+      "toolNames": [
+        "unicis_get_ropa",
+        "unicis_set_ropa",
+        "unicis_delete_ropa",
+        "unicis_get_tia",
+        "unicis_set_tia",
+        "unicis_delete_tia",
+        "unicis_get_pia",
+        "unicis_set_pia",
+        "unicis_delete_pia"
+      ]
+    },
+    {
+      "path": "src/mcp-server/src/tools/risk.ts",
+      "sha256": "fc758c8b5645d9e39f363267a84a4afb821598eaf457f45f75f18ff38f1e2dd2",
+      "group": "privacy-risk-base",
+      "signals": [],
+      "kind": "mcp-tools",
+      "toolNames": [
+        "unicis_get_risk",
+        "unicis_set_risk",
+        "unicis_delete_risk",
+        "unicis_list_risks"
+      ]
+    },
+    {
+      "path": "src/mcp-server/src/tools/tasks.ts",
+      "sha256": "323435d9304ef5cddcaabc73a5036bfd86b75130f7e0bd5392360c5b1a56ea72",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "mcp-tools",
+      "toolNames": [
+        "unicis_list_tasks",
+        "unicis_get_task",
+        "unicis_create_task",
+        "unicis_update_task",
+        "unicis_delete_task",
+        "unicis_update_task_controls",
+        "unicis_add_comment",
+        "unicis_list_attachments",
+        "unicis_add_attachment",
+        "unicis_remove_attachment"
+      ]
+    },
+    {
+      "path": "workers/tasks/fleet-retention-cleanup.ts",
+      "sha256": "5ecbb260740da019a23b05b643e665266e5aa9498d1f701c0c4296a946d3b58f",
+      "group": "asset-management",
+      "signals": [],
+      "kind": "worker-task"
+    },
+    {
+      "path": "workers/tasks/task-due.ts",
+      "sha256": "be78b4cf056940ce086445ca6b7e62f497fc668772f531bd6927e02a42a4c609",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "worker-task"
+    },
+    {
+      "path": "workers/tasks/task-recurrence-generate.ts",
+      "sha256": "a8147c9116b3594fe8e8405cca9f51431c0ac6ee3da0c3444041cd92c4357de0",
+      "group": "tasks-base",
+      "signals": [],
+      "kind": "worker-task"
+    }
+  ],
+  "supportingFiles": [
+    {
+      "path": "components/billing/Pricing.tsx",
+      "sha256": "a239b63a24b56f419d1b6e560c4b2ef8a29ff5ff589027ec97b9566172cd676e",
+      "group": "billing-and-plan-resolution",
+      "signals": [
+        {
+          "line": 52,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "components/billing/WisePaymentCard.tsx",
+      "sha256": "13818aa4ed64ba251c2540385e2361589ac231752bce044a28b89a7e3ea79690",
+      "group": "billing-and-plan-resolution",
+      "signals": [
+        {
+          "line": 68,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 69,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "components/interfaces/AssetManagement/Pack/PackResults.tsx",
+      "sha256": "15f5d65d4ebfbc2da0a9c0fcf32d8d718944049f3bc78583141305db4aff189e",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 40,
+          "signals": ["direct-fleet-call"]
+        },
+        {
+          "line": 53,
+          "signals": ["direct-fleet-call"]
+        },
+        {
+          "line": 89,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "components/interfaces/Task/TaskImportModal.tsx",
+      "sha256": "603b1e1a4d8e3dba080759a5974aa41af005387e07a37b437072f2ae83509870",
+      "group": "tasks-base",
+      "signals": [
+        {
+          "line": 25,
+          "signals": ["export"]
+        }
+      ]
+    },
+    {
+      "path": "components/interfaces/Task/Tasks.tsx",
+      "sha256": "5212927d6c596757caf7e552bbe51d3ceb9fd172ce5ac0f457fd9b85bc6ec8df",
+      "group": "tasks-base",
+      "signals": [
+        {
+          "line": 36,
+          "signals": ["export"]
+        },
+        {
+          "line": 37,
+          "signals": ["export"]
+        },
+        {
+          "line": 38,
+          "signals": ["export"]
+        },
+        {
+          "line": 39,
+          "signals": ["export"]
+        },
+        {
+          "line": 40,
+          "signals": ["export"]
+        },
+        {
+          "line": 41,
+          "signals": ["export"]
+        },
+        {
+          "line": 123,
+          "signals": ["export"]
+        },
+        {
+          "line": 124,
+          "signals": ["export"]
+        },
+        {
+          "line": 125,
+          "signals": ["export"]
+        },
+        {
+          "line": 126,
+          "signals": ["export"]
+        },
+        {
+          "line": 127,
+          "signals": ["export"]
+        }
+      ]
+    },
+    {
+      "path": "components/interfaces/csc/CscPanel.tsx",
+      "sha256": "46fc1192465c7a6c71247254e2c2781cfbbca16333cde8cfe1a49413bcd470db",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 21,
+          "signals": ["export"]
+        },
+        {
+          "line": 22,
+          "signals": ["export"]
+        },
+        {
+          "line": 23,
+          "signals": ["export"]
+        },
+        {
+          "line": 24,
+          "signals": ["export"]
+        },
+        {
+          "line": 292,
+          "signals": ["framework-mutation"]
+        }
+      ]
+    },
+    {
+      "path": "components/shared/shell/AiChat.tsx",
+      "sha256": "d86e09470ede9cce4da0cd20248023e7bbb826fbd041cc038c43696349b6b02f",
+      "group": "ai-chat",
+      "signals": [
+        {
+          "line": 48,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 49,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "components/shared/shell/AppShell.tsx",
+      "sha256": "335bf9715e820d6a88cebdd9c6252a1842735c14712c4057495c7a927edd478b",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 25,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 26,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "components/team/CSCSettings.tsx",
+      "sha256": "0dcbf0d23ff1338fb98c54ddd96516bef65dcda35c7a227fbdf95ee45458d790",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 8,
+          "signals": ["duplicate-plan-definitions"]
+        },
+        {
+          "line": 35,
+          "signals": ["duplicate-plan-definitions"]
+        },
+        {
+          "line": 36,
+          "signals": ["duplicate-plan-definitions"]
+        }
+      ]
+    },
+    {
+      "path": "components/team/Teams.tsx",
+      "sha256": "b4db315e03556454f65792508b8503ce2052a5824742e7cc9cdd17c3fcc5af3e",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 114,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Nodes/useDeleteAssetLog.ts",
+      "sha256": "eaeef8cf8383993fd6b14b9adb843898967b2c8195fe10b034dc390101fb1a55",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 11,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Nodes/useDeleteNode.ts",
+      "sha256": "5dd8c419b1eeef303773f46311e5429f78855721589717117d420a2983fe3e6a",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Nodes/useDeleteResult.ts",
+      "sha256": "3fbd3a32fd6395c25d2cb9889f88df5b54793e2c0bf8386371dba0f60c70ecf9",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 11,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Nodes/useGetNodeId.ts",
+      "sha256": "f4620d0e22586a83277241f4c89609cba7265321d65b59a33fc1422433f1ef48",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 23,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Tags/useCreateTag.ts",
+      "sha256": "bcb328a2e27518a4cbe8ad9c6a161739026a531d86b3c31dfc58d4a9962b266b",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Tags/useDeleteTag.ts",
+      "sha256": "195f0e58ded0b68af0e967ca5ff31699ecf38ae51103d2b1445d6965b6d1ed90",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Tags/useGetTagId.ts",
+      "sha256": "30712ad7cd5094a564a3b44d88db074e94510e982573cf95bae56411163879d0",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 22,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/Tags/useUpdateTag.ts",
+      "sha256": "bf09d322d3388d59021e73f23a2dd2eebbb3a008a6e38b88b2a2b4a6c6a9e4e3",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/connect/useAccessFleetAccount.ts",
+      "sha256": "2052bea7ec7f379c630c14ad6288ea2648668734b2a9a9847c49ca5797793910",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 21,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/connect/useCreateFleetAccount.ts",
+      "sha256": "6645f9930183d17698be94165d0896cc0a6ed41990dff23b64007d8bd78b4555",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/connect/useOrderFleetSecret.ts",
+      "sha256": "7357983572931a2ca4bf700671f20f2200fd62138f86fce2a37e00c3495f5cdf",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/connect/useRenewFleetSecret.ts",
+      "sha256": "fd6db8c3be8f44f2c4c20663acec81be3b5f7fa82d0b2fe48c79bde90b6e0792",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/distributors/useCreateDistributor.ts",
+      "sha256": "8ba538869cd9ecb78b376bb79de6c2d52a0d23d1e6f8defcb0cdc26fbd8507cd",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/distributors/useDeleteDistributor.ts",
+      "sha256": "4e1037c0749c0d8d8ced7c78fd1573224bb33ac5056e29d69323b365da57d879",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/distributors/useDeleteDistributorIdResult.ts",
+      "sha256": "768404440c1bef438c7e4891626706e42e16684e703aa00b0ac893b3926dee91",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 21,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/distributors/useDeleteDistributorResult.ts",
+      "sha256": "f62b910840388c48ade22b98072e206a2ce0894308e7c7c78ace52f69f0b7ee2",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 13,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/packs/useCreatePack.ts",
+      "sha256": "8030a7b36071b31739f66d23e454233cf4b711e7fb374b9eb289ff2e0d6e659f",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/packs/useDeletePack.ts",
+      "sha256": "af60d567860c0fc5142b85da9f88d222f67c1730d88eedd63c003b7014f88ba7",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/packs/useGetPackId.ts",
+      "sha256": "c893b29eb3c2e0e537258b5ff8b25a130f951e0b0b3300c93ffeb158a9351739",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 22,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/packs/useUpdatePack.ts",
+      "sha256": "b623e896f4d722ea0e57eff0661c8aea560cb3333fcb9016ede83be0475004f8",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/queries/useCreateQuery.ts",
+      "sha256": "dc1bd7ab1be7962325b4d32938114532cdc4b69e59f8ab967d38790ae7840bad",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/queries/useDeleteQuery.ts",
+      "sha256": "a3460c1d5f4668e82bc69a9c1cb749ce27309924e40e51ff90ced4d5d1360ccf",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 7,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/queries/useGetQueryId.ts",
+      "sha256": "ffb35df79a3fd8803f78ff8e70a9dddcbf13ce1eda67ad4214eb1a78e3c3544a",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 22,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/queries/useUpdateQuery.ts",
+      "sha256": "bb5f1bc3541a1395f989b3220ff042d93e89d1fd7042c17b4d47ead5284ca2bf",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/fleets/team/useCreateFleetTeam.ts",
+      "sha256": "093c3ebb588583c70f05e5830ef662218d1ab7139ac2f34fcbdb9cc58c12351c",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 10,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "hooks/useSubscription.ts",
+      "sha256": "3b239643fe269a0d0ddd688530539822361e5b99310e15247dc07b674459d3c7",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 72,
+          "signals": ["duplicate-plan-definitions"]
+        },
+        {
+          "line": 76,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 77,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "lib/api-key-auth.ts",
+      "sha256": "5d3f947cae625e64588a9326e4401ca7ca72855d89b0a43c5a41c0f8255b4491",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 24,
+          "signals": ["deployment-feature-flag"]
+        }
+      ]
+    },
+    {
+      "path": "lib/asset-management.ts",
+      "sha256": "cc74080c4aa24b774bbff58ffcd84bb5c2caae54ef8ba3f68e90ed4d7965060a",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 3,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 5,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 6,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 7,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 8,
+          "signals": ["deployment-feature-flag"]
+        }
+      ]
+    },
+    {
+      "path": "lib/env.ts",
+      "sha256": "ae39cce548ecaca31664af602540874065ff120d9df2b297dc8b5bf17ff48dcf",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 12,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 114,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 115,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 116,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 117,
+          "signals": ["deployment-feature-flag"]
+        },
+        {
+          "line": 118,
+          "signals": ["deployment-feature-flag"]
+        }
+      ]
+    },
+    {
+      "path": "lib/fleet/apiBase.ts",
+      "sha256": "26433db5da6f56eed899ace716a6e923c5c83337e4460dbf28753daad1f97636",
+      "group": "asset-management",
+      "signals": []
+    },
+    {
+      "path": "lib/fleet/fleetFetcher.ts",
+      "sha256": "e025453abdef6b01a570fc62028f9518676192c1971e72266c81153065f180bf",
+      "group": "asset-management",
+      "signals": [
+        {
+          "line": 5,
+          "signals": ["direct-fleet-call"]
+        }
+      ]
+    },
+    {
+      "path": "lib/jackson/dsyncEvents.ts",
+      "sha256": "f0a0a7dcaf7c302253e2f46ae7710f09cafd7a1191f5fbf59dd3384f22055996",
+      "group": "directory-sync",
+      "signals": [
+        {
+          "line": 3,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 35,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 73,
+          "signals": ["member-mutation"]
+        }
+      ]
+    },
+    {
+      "path": "lib/permissions.ts",
+      "sha256": "09192d3985a2b6b55d56b27b75c80b35720bb9e9884d468d172af003009f0eb8",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "lib/pia/export.ts",
+      "sha256": "b8cb60cba93ea7b62a50fa6a4589ad4b7fe87810f3a7c7fed3796e44608b42d6",
+      "group": "privacy-risk-base",
+      "signals": []
+    },
+    {
+      "path": "lib/retraced.ts",
+      "sha256": "fdd3579ab7be3ef01f031f0bdd5a34cdbd719f81a3a991e0038a313658c38af2",
+      "group": "audit-log",
+      "signals": [
+        {
+          "line": 31,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 54,
+          "signals": ["raw-billing-plan"]
+        }
+      ]
+    },
+    {
+      "path": "lib/rm/export.ts",
+      "sha256": "5753bc0bf43bad6b24e86e107ae619f24adf4344ba285ad7366ecdf276f7838c",
+      "group": "privacy-risk-base",
+      "signals": []
+    },
+    {
+      "path": "lib/rpa/export.ts",
+      "sha256": "643debcb2faa54da873d35a4e1a17ef68a937c1c68a2f1a39edaa2b521361cfa",
+      "group": "privacy-risk-base",
+      "signals": []
+    },
+    {
+      "path": "lib/soa/exportHtml.ts",
+      "sha256": "577a490685a4b43a06bee9a85c3878aad3a923d612ac9946ee1db57dc7db115b",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "lib/soa/exportOds.ts",
+      "sha256": "7cffce690401ebd0dd39e86f9e12caf1a9e84ec1c57c3f7e44c10476e29117c5",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "lib/soa/exportPdf.ts",
+      "sha256": "8388b2a72708e16a7527937a310c1190d6b8926a9a640e74cbd025c6bb00b37c",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "lib/soa/exportXlsx.ts",
+      "sha256": "44d3413d6d44168f71bebe969971711a1be43eafc7676547e108be2517eed9c8",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "lib/subscriptions.ts",
+      "sha256": "a1c867e1fb66eaa72823e61df446071ba2e12db0a6aacca4e9b7083e0689aa64",
+      "group": "billing-and-plan-resolution",
+      "signals": [
+        {
+          "line": 92,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 93,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 94,
+          "signals": ["raw-billing-plan"]
+        },
+        {
+          "line": 98,
+          "signals": ["legacy-plan-resolution"]
+        }
+      ]
+    },
+    {
+      "path": "lib/svix.ts",
+      "sha256": "49b1f19cb2df92358a61225f0a2738f18c27b6323afa172705d1086dc4be1e51",
+      "group": "outgoing-webhooks",
+      "signals": []
+    },
+    {
+      "path": "lib/tasks/exportTasks.ts",
+      "sha256": "44783fb5cb8937698034de5adb716b5e33d78331abaf3420ad6ae64b2dad53d7",
+      "group": "tasks-base",
+      "signals": [
+        {
+          "line": 138,
+          "signals": ["export"]
+        },
+        {
+          "line": 263,
+          "signals": ["export"]
+        },
+        {
+          "line": 294,
+          "signals": ["export"]
+        },
+        {
+          "line": 388,
+          "signals": ["export"]
+        },
+        {
+          "line": 487,
+          "signals": ["export"]
+        }
+      ]
+    },
+    {
+      "path": "lib/tasks/taskTemplates.ts",
+      "sha256": "c02781fdebf8564e72cdf2ddd5f43e61195b3a92b509734df7ee83ba00d8577e",
+      "group": "tasks-base",
+      "signals": [
+        {
+          "line": 6,
+          "signals": ["export"]
+        }
+      ]
+    },
+    {
+      "path": "lib/teams.ts",
+      "sha256": "ac60d22f7e5ea32edf4b5165adc69595a17e1ded040fce409f0b5886ca4de4c1",
+      "group": "shared-or-operational",
+      "signals": [
+        {
+          "line": 8,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 27,
+          "signals": ["legacy-plan-resolution"]
+        },
+        {
+          "line": 28,
+          "signals": ["duplicate-plan-definitions"]
+        }
+      ]
+    },
+    {
+      "path": "lib/tia/export.ts",
+      "sha256": "af4c09e0827deb88d03357c044c3b6a25da2d01a295918ae9891e81ffe6e5d26",
+      "group": "privacy-risk-base",
+      "signals": []
+    },
+    {
+      "path": "middleware.ts",
+      "sha256": "a7f9afa7d297082696e670a8fc911a49c2e76235ef27b5190913c57dc3712c05",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "models/csc.ts",
+      "sha256": "2e0d9c22e2848cc20c6415cec46b364c7c3bd9254917deb8ac8c2dcdf07a63c3",
+      "group": "compliance-frameworks",
+      "signals": [
+        {
+          "line": 11,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 39,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 71,
+          "signals": ["framework-mutation"]
+        }
+      ]
+    },
+    {
+      "path": "models/invitation.ts",
+      "sha256": "8b10ce4828453ac099ce821002a044e383ee3e08280caa7c47031786b67daf67",
+      "group": "membership-and-quotas",
+      "signals": []
+    },
+    {
+      "path": "models/subscription.ts",
+      "sha256": "9f170657152bb7c13b0a80a9d9156ec4c1c547db513e0be16db70cd95a65d11d",
+      "group": "billing-and-plan-resolution",
+      "signals": []
+    },
+    {
+      "path": "models/team.ts",
+      "sha256": "4a38ead37dee24292ca3cbd7964af429ebbcf3fa0601cd3da1c94dfff6605579",
+      "group": "membership-and-quotas",
+      "signals": [
+        {
+          "line": 36,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 64,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 69,
+          "signals": ["member-mutation"]
+        },
+        {
+          "line": 381,
+          "signals": ["framework-mutation"]
+        },
+        {
+          "line": 428,
+          "signals": ["framework-mutation"]
+        }
+      ]
+    },
+    {
+      "path": "src/mcp-server/src/services/api.ts",
+      "sha256": "887d2cf65d42d8249e16ebb19e554a715f58b200032276fc559ba591543619a2",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "workers/crontab.ts",
+      "sha256": "5c1f0ffda40d388c5d3056f7daaf893d5d8744311b320391129e5276a022242b",
+      "group": "shared-or-operational",
+      "signals": []
+    },
+    {
+      "path": "workers/tasks/index.ts",
+      "sha256": "61e8cd3d9345f8c32b97887c107db360df7f332c095fca3a732c7e88e7ddffba",
+      "group": "tasks-base",
+      "signals": []
+    }
+  ]
+}
