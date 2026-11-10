@@ -1,5 +1,6 @@
 import { run } from 'graphile-worker';
 import { Pool } from 'pg';
+import { licenseNetworkAllowed } from '@/lib/licensing/config';
 
 import { crontab } from './crontab';
 import { taskList } from './tasks';
@@ -22,7 +23,24 @@ run({
   taskList,
   crontab,
   concurrency: Number.isFinite(concurrency) ? concurrency : 5,
-}).catch((error) => {
-  console.error('[worker] Fatal error:', error);
-  process.exit(1);
-});
+})
+  .then(async (runner) => {
+    try {
+      if (licenseNetworkAllowed()) {
+        await runner.addJob(
+          'license-refresh-schedule',
+          {},
+          {
+            jobKey: 'license-refresh-schedule',
+            jobKeyMode: 'preserve_run_at',
+          }
+        );
+      }
+    } catch {
+      console.error('[worker] License startup scheduling failed');
+    }
+  })
+  .catch((error) => {
+    console.error('[worker] Fatal error:', error);
+    process.exit(1);
+  });

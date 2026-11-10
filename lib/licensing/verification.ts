@@ -121,6 +121,21 @@ export type OnlineVerificationContext = Context & {
 export type VerifiedOnlineResult =
   | { kind: 'valid'; grant: VerifiedGrant }
   | { kind: 'denied'; reason: z.infer<typeof denialSchema> };
+export type VerifiedDenial = Extract<VerifiedOnlineResult, { kind: 'denied' }>;
+const denials = new WeakMap<
+  VerifiedDenial,
+  Readonly<{
+    teamId: string;
+    hostingType: HostingType;
+    keyHash: string;
+  }>
+>();
+/** Internal capability: a caller-created denial cannot revoke a stored license. */
+export const getVerifiedDenialMaterial = (result: VerifiedDenial) => {
+  const value = denials.get(result);
+  if (!value) throw new LicenseDataError();
+  return value;
+};
 
 export const hashLicenseKey = (value: string) =>
   createHash('sha256').update(value, 'utf8').digest('hex');
@@ -292,7 +307,19 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
       if (claims.result !== 'VALID') {
         if (claims.exp > claims.iat + maxAge) throw new LicenseDataError();
         usedNonces.set(context.nonce, now + (maxAge + tolerance) * 1000);
-        return { kind: 'denied', reason: claims.result };
+        const result = Object.freeze({
+          kind: 'denied' as const,
+          reason: claims.result,
+        });
+        denials.set(
+          result,
+          Object.freeze({
+            teamId: context.teamId,
+            hostingType: context.hostingType,
+            keyHash: hashLicenseKey(context.licenseKey),
+          })
+        );
+        return result;
       }
       const verified = grant(
         token,

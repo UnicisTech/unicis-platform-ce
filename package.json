@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "test": "jest",
     "test:licensing-storage": "node --import tsx --test tests/integration/license-storage.ts",
+    "test:licensing-integration": "node --import tsx --test tests/integration/license-*.ts",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage --env=jsdom",
     "build-ci": "next build",

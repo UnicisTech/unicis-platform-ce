@@ -1,6 +1,55 @@
 import { z } from 'zod';
 import { parseLicenseJson } from './encoding';
 import type { VerificationConfig } from './verification';
+import type { HostingType, OnlinePolicy } from './policy';
+import { licenseApiOrigin } from './transport';
+
+type Environment = Readonly<Record<string, string | undefined>>;
+export const licenseNetworkAllowed = (
+  env: Environment = process.env
+): boolean => {
+  if (
+    !env.LICENSEGATE_ALLOW_NETWORK ||
+    env.LICENSEGATE_ALLOW_NETWORK === 'false'
+  )
+    return false;
+  if (env.LICENSEGATE_ALLOW_NETWORK === 'true') return true;
+  throw new Error('Invalid license runtime configuration');
+};
+export const readLicenseRuntimeConfig = (
+  env: Environment = process.env
+): {
+  hostingType: HostingType;
+  policy: OnlinePolicy;
+  baseUrl: string;
+  timeoutMs: number;
+  maxAttempts: number;
+  transactionTimeoutMs: number;
+} => {
+  try {
+    const integer = (value: string | undefined, min: number, max: number) => {
+      if (value === undefined || !value.trim()) throw new Error();
+      return z.coerce.number().int().min(min).max(max).parse(value);
+    };
+    const timeoutMs = integer(env.LICENSE_HTTP_TIMEOUT_MS ?? '5000', 1, 10000);
+    const maxAttempts = integer(env.LICENSE_HTTP_MAX_ATTEMPTS ?? '2', 1, 3);
+    // Durations must be set explicitly; production values are a release input.
+    return {
+      hostingType: z.enum(['saas', 'selfhosted']).parse(env.DEPLOYMENT_MODE),
+      baseUrl: licenseApiOrigin(env.LICENSEGATE_BASE_URL ?? ''),
+      policy: {
+        checkIntervalMs:
+          integer(env.LICENSE_CHECK_INTERVAL_MIN, 1, 525600) * 60000,
+        gracePeriodMs: integer(env.LICENSE_GRACE_HOURS, 0, 8760) * 3600000,
+      },
+      timeoutMs,
+      maxAttempts,
+      transactionTimeoutMs: timeoutMs * maxAttempts + 5300,
+    };
+  } catch {
+    throw new Error('Invalid license runtime configuration');
+  }
+};
 
 export const readLicenseVerificationConfig = (
   env: Readonly<Record<string, string | undefined>> = process.env

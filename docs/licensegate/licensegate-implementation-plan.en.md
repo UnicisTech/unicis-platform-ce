@@ -2,7 +2,7 @@
 
 Created: 2026-11-08; updated: 2026-11-10.
 
-**Status: iterations 1–3 completed on 2026-11-09 and simplified on 2026-11-10; iterations 4–14 have not started.** Iteration 1 produced the [access inventory](licensegate-access-inventory.en.md), [source index](licensegate-access-inventory.json), and [shared v1 contract](licensegate-contract-v1.en.md). Iteration 2 adds the server entitlement policy; iteration 3 adds additive storage, encryption, and signature verification. Existing API/UI entry points have not switched to the new authority. The migration has been applied only to a disposable PostgreSQL database; the application database and deployment are unchanged. The private LicenseGate GitLab repository is still pending from the customer. Each subsequent iteration should have its own change and verification; split feature enforcement into smaller changes per feature group.
+**Status: iterations 1–3 completed on 2026-11-09 and simplified on 2026-11-10; iteration 4 completed on 2026-11-10; iterations 5–14 have not started.** Iteration 1 produced the [access inventory](licensegate-access-inventory.en.md), [source index](licensegate-access-inventory.json), and [shared v1 contract](licensegate-contract-v1.en.md). Iteration 2 adds the server entitlement policy; iteration 3 adds additive storage, encryption, and signature verification. Existing API/UI entry points have not switched to the new authority. The migration has been applied only to a disposable PostgreSQL database; the application database and deployment are unchanged. The private LicenseGate GitLab repository is still pending from the customer. Each subsequent iteration should have its own change and verification; split feature enforcement into smaller changes per feature group.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -19,7 +19,7 @@ Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.m
 
 ## Iteration order and dependencies
 
-Iterations 1–3 are complete; all remaining iterations are **not started**. Iteration 4 can proceed without the private LicenseGate repository when its execution is requested. Test fixtures must not become a production license provider.
+Iterations 1–4 are complete; all remaining iterations are **not started**. Iteration 5 requires the private LicenseGate repository and Docker deployment details from the customer/DevOps. Test fixtures must not become a production license provider.
 
 | Iteration | Deliverable                                                       | Depends on                                                                   |
 | --------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -90,12 +90,23 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 ## 4. Implement online refresh and cache behavior using fixtures
 
-- [ ] Implement the protocol adapter with HTTPS, bounded timeouts/retries, safe error handling, and no license key in URL paths or query strings. Use the new endpoint contract; do not treat the current public `valid` response or RSA nonce signature as signed license claims. Enforce certificate validation independently of the global Fleet TLS override identified in inventory F09.
-- [ ] Store verified state durably and add scheduled refresh through the existing [worker](../../workers/worker.ts) and [crontab](../../workers/crontab.ts). Include startup catch-up, manual refresh, concurrency control, and cache invalidation across app processes. No refresh storms or external call on every guarded request.
-- [ ] Enforce expiry when resolving a request, even between scheduled checks. Outage grace applies only to a previously verified online license and ends no later than signed expiry; failed requests cannot extend it. Authenticated revocation/expiry/binding rejection removes paid write access without outage grace.
-- [ ] Invalid signatures or replayed responses cannot update trusted state. A failed replacement attempt must preserve a different, currently valid license. Make intervals and grace configurable; use controlled clocks in tests instead of choosing final production durations now.
+- [x] Implement the protocol adapter with HTTPS, bounded timeouts/retries, safe error handling, and no license key in URL paths or query strings. Use the new endpoint contract; do not treat the current public `valid` response or RSA nonce signature as signed license claims. Enforce certificate validation independently of the global Fleet TLS override identified in inventory F09.
+- [x] Store verified state durably and add scheduled refresh through the existing [worker](../../workers/worker.ts) and [crontab](../../workers/crontab.ts). Include startup catch-up, manual refresh, concurrency control, and cache invalidation across app processes. No refresh storms or external call on every guarded request.
+- [x] Enforce expiry when resolving a request, even between scheduled checks. Outage grace applies only to a previously verified online license and ends no later than signed expiry; failed requests cannot extend it. Authenticated revocation/expiry/binding rejection removes paid write access without outage grace.
+- [x] Invalid signatures or replayed responses cannot update trusted state. A failed replacement attempt must preserve a different, currently valid license. Make intervals and grace configurable; use controlled clocks in tests instead of choosing final production durations now.
 
 **Complete when:** fixture-based tests prove renewal on the same key, tier changes, outage/grace exhaustion, expiry, restart recovery, replay rejection, and concurrent refresh behavior. Real integration remains dependent on iteration 6.
+
+**Completed implementation:**
+
+- [HTTPS transport](../../lib/licensing/transport.ts) posts only to the configured HTTPS origin, refuses redirects/compression, caps JSON responses at 32 KiB, and sets certificate/hostname checks explicitly with an independent connection. It rejects an untrusted local certificate even with the Fleet-style global TLS override enabled. Keys remain in the request body; errors contain no request contents.
+- [Online client](../../lib/licensing/online.ts) generates a fresh nonce for every attempt, verifies signed positive/negative replies, and retries only transient network/429/5xx failures within configured limits. Defaults are two attempts, 5 seconds each, with bounded backoff. Malformed/replayed/unsigned data cannot refresh a grant.
+- [Store](../../models/license.ts) retains all eight fields unchanged. A per-team PostgreSQL transaction advisory lock prevents simultaneous refreshes across processes. HTTPS runs inside a transaction with a bounded timeout; it holds a connection, not a row lock, during that interval. Activation captures the record version before I/O; positive/negative/unavailable results cannot overwrite a later activation or committed refresh. Verified denial capabilities bind team, hosting type, and the checked credential before status persistence.
+- [Runtime](../../lib/licensing/runtime.ts) provides internal activation/manual refresh and local entitlement reads. Bad replacement candidates leave the active credential untouched. Every entitlement read loads committed state and enforces current expiry/grace; no process-local grant cache or synchronous network call is used. Public ADMIN APIs/UI remain iteration 7.
+- [Worker tasks](../../workers/tasks/license-refresh.ts), startup catch-up, and the dispatcher cron schedule online teams in pages of 100. Per-team queues/job keys serialize work. Dispatcher `preserve_run_at` retains pending retry/cooldown times; completion schedules the next check even after rejection/outage, so an old `verifiedAt` does not cause requests every minute. Offline/deleted teams stop refreshing. Existing non-license worker tasks remain independent.
+- Network access defaults to disabled and creates no entitlement. The new issuer endpoint is not live; no production fixture provider is installed. Timing is explicit configuration; `.env.example` gives provisional examples for later release selection. No Prisma schema/migration or Fleet operation changes were required.
+
+**Validation:** 40 Jest suites / 379 tests passed; 29 native integration tests passed across storage, online lifecycle, PostgreSQL locks/version races, durable Graphile job timing, and local HTTPS. Type checks, scoped ESLint, and formatting passed. Real issuer interoperability remains iteration 6. No application database, customer license, or deployed LicenseGate was used. Next work: iteration 5 after the external repository/deployment inputs arrive.
 
 ## 5. Establish the private LicenseGate source and Docker baseline
 

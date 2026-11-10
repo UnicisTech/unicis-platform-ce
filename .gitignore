@@ -27,6 +27,9 @@ generated
 # misc
 .DS_Store
 *.pem
+# Public test-only TLS identity; deployment/signing PEM files remain ignored.
+!/__tests__/fixtures/licensing/tls-cert.pem
+!/__tests__/fixtures/licensing/tls-key.pem
 
 # debug
 npm-debug.log*
