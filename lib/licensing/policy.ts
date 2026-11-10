@@ -5,7 +5,6 @@ import {
   type RoleType,
 } from '@/lib/permissions';
 import {
-  getCurrentPlan,
   hasRequiredPlan,
   planOrder,
   subscriptions,
@@ -13,7 +12,6 @@ import {
 } from '@/lib/subscriptions';
 import { getRequiredTier, type AccessTarget } from './features';
 
-export type LicensingAuthority = 'LEGACY' | 'LICENSEGATE';
 export type HostingType = 'saas' | 'selfhosted';
 export type LicenseSource = 'ONLINE' | 'OFFLINE';
 export type PaidTier = Exclude<SubscriptionType, 'COMMUNITY'>;
@@ -24,13 +22,9 @@ export type LicenseStatus =
   | 'revoked'
   | 'expired'
   | 'clock-error';
-export type EntitlementStatus =
-  | LicenseStatus
-  | 'legacy'
-  | 'grace'
-  | 'grace-exhausted';
+export type EntitlementStatus = LicenseStatus | 'grace' | 'grace-exhausted';
 
-/** Internal server state from the future verifier/store, never a request body.
+/** Internal server state from the verifier/store, never a request body.
  * Wire timestamps use seconds; these explicitly named internal fields use ms.
  * This policy does not verify a signature or create a trusted snapshot.
  */
@@ -58,12 +52,7 @@ export type OnlinePolicy = Readonly<{
 
 export type ResolveEntitlementInput = {
   teamId: string;
-  /** Chosen by server rollout state, never by the browser. Defaults to legacy. */
-  authority?: LicensingAuthority;
   hostingType?: HostingType;
-  subscription?: Parameters<typeof getCurrentPlan>[0];
-  /** Existing deployment override, honored only in legacy mode. */
-  legacyAssetRequiredPlan?: SubscriptionType;
   license?: LicenseState | null;
   onlinePolicy?: OnlinePolicy;
   nowMs?: number;
@@ -77,12 +66,10 @@ export type PlanQuotas = Readonly<{
 
 export type Entitlement = Readonly<{
   teamId: string;
-  authority: LicensingAuthority;
   tier: SubscriptionType;
   status: EntitlementStatus;
   source: LicenseSource | null;
   quotas: PlanQuotas;
-  legacyAssetRequiredPlan: SubscriptionType | null;
   expiresAtMs?: number;
   verifiedAtMs?: number;
   graceUntilMs?: number;
@@ -98,7 +85,6 @@ const isTimestamp = (value: number) =>
 export const resolveEntitlement = (
   input: ResolveEntitlementInput
 ): Entitlement => {
-  const { authority = 'LEGACY' } = input;
   const build = (
     tier: SubscriptionType,
     status: EntitlementStatus,
@@ -108,15 +94,10 @@ export const resolveEntitlement = (
     const { maxUsers, maxAdmins, maxFrameworks } = subscriptions[tier];
     return Object.freeze({
       teamId: input.teamId,
-      authority,
       tier,
       status,
       source: snapshot?.source ?? null,
       quotas: Object.freeze({ maxUsers, maxAdmins, maxFrameworks }),
-      legacyAssetRequiredPlan:
-        authority === 'LEGACY'
-          ? input.legacyAssetRequiredPlan ?? 'ULTIMATE'
-          : null,
       ...(snapshot && {
         expiresAtMs: snapshot.expiresAtMs,
         verifiedAtMs: snapshot.verifiedAtMs,
@@ -124,15 +105,6 @@ export const resolveEntitlement = (
       ...(graceUntilMs !== undefined && { graceUntilMs }),
     });
   };
-
-  if (authority === 'LEGACY') {
-    const tier = getCurrentPlan(input.subscription ?? null);
-    return build(isTier(tier) ? tier : 'COMMUNITY', 'legacy');
-  }
-
-  if (authority !== 'LICENSEGATE') {
-    throw new Error('Unknown licensing authority');
-  }
 
   const state = input.license;
   if (!state || state.status === 'unverified') {
@@ -243,12 +215,7 @@ export const evaluateAccess = ({
     return { allowed: false, reason: 'permission-denied' };
   }
 
-  const requiredTier =
-    entitlement.authority === 'LEGACY' &&
-    target.kind === 'feature' &&
-    target.name === 'assetManagement'
-      ? entitlement.legacyAssetRequiredPlan
-      : getRequiredTier(target);
+  const requiredTier = getRequiredTier(target);
 
   if (!requiredTier || !isTier(requiredTier)) {
     return { allowed: false, reason: 'unknown-target' };
@@ -263,10 +230,7 @@ export const evaluateAccess = ({
     return { allowed: false, reason: 'invalid-operation' };
   }
 
-  if (
-    entitlement.authority === 'LICENSEGATE' &&
-    (operation === 'read' || operation === 'basicExport')
-  ) {
+  if (operation === 'read' || operation === 'basicExport') {
     return { allowed: true };
   }
 

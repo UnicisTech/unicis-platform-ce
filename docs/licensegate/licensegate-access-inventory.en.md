@@ -89,5 +89,5 @@ These are code observations, not new customer decisions or fixes in this iterati
 
 - Proposed central feature IDs: `assetManagement` (Ultimate), `aiChat` (Premium), `apiKeyManagement` (Premium), `auditLog` (Ultimate), plus per-framework minimum tier from the lists above. SSO/dsync/webhook/tasks/privacy/risk/IAP remain Community/base.
 - Generic guards take operation intent: `read`, `basicExport`, `write`, `execute`, `quotaIncrease`, or `quotaReduce`. Run existing authentication/resource permission checks first, then license/quota policy. Never equate every POST with paid work or every GET with reading.
-- Billing plan is commercial state. Signed tier is access authority. The temporary rollout state is a separate operational field, not a response to a failed verification.
+- Billing plan is commercial state. Signed tier is access authority. Per the 2026-11-10 agreement, use one release cutover for all teams; no transitional per-team authority field is required.
 - Iteration 2 can implement this server policy without a modified LicenseGate. Offline issuer/import remain dependent on the LicenseGate work in iterations 12–13 of the plan.

@@ -38,7 +38,6 @@ const licensed = (
   resolveEntitlement({
     teamId: TEAM,
     hostingType: 'saas',
-    authority: 'LICENSEGATE',
     license: { status: 'verified', snapshot: snapshot() },
     onlinePolicy,
     nowMs: NOW,
@@ -69,47 +68,24 @@ const access = ({
     membership,
   });
 
-describe('licensing authority and legacy rollout', () => {
-  it('defaults to existing legacy plan resolution without any license/configuration', () => {
-    const input = { teamId: TEAM };
-    expect(resolveEntitlement(input)).toMatchObject({
-      authority: 'LEGACY',
-      status: 'legacy',
+describe('license-only access', () => {
+  it('defaults to Community without a verified license', () => {
+    expect(resolveEntitlement({ teamId: TEAM })).toMatchObject({
+      status: 'unverified',
       tier: 'COMMUNITY',
+      source: null,
     });
-    expect(
-      resolveEntitlement({
-        ...input,
-        subscription: { plan: 'ULTIMATE', status: 'ACTIVE' },
-      })
-    ).toMatchObject({ authority: 'LEGACY', tier: 'ULTIMATE' });
-    expect(
-      resolveEntitlement({
-        ...input,
-        subscription: { plan: 'PREMIUM', status: 'PENDING' },
-      }).tier
-    ).toBe('COMMUNITY');
   });
 
-  it('does not switch authority merely because a verified snapshot is present', () => {
-    expect(
-      resolveEntitlement({
-        teamId: TEAM,
-        license: { status: 'verified', snapshot: snapshot() },
-      })
-    ).toMatchObject({ authority: 'LEGACY', tier: 'COMMUNITY' });
-  });
-
-  it('never falls back to billing or a legacy environment threshold in LicenseGate mode', () => {
-    const entitlement = licensed({
-      license: null,
+  it('never grants paid access from billing data', () => {
+    const billingOnly = {
+      teamId: TEAM,
       subscription: { plan: 'ULTIMATE', status: 'ACTIVE' },
-      legacyAssetRequiredPlan: 'COMMUNITY',
-    });
+    };
+    const entitlement = resolveEntitlement(billingOnly);
     expect(entitlement).toMatchObject({
       tier: 'COMMUNITY',
       status: 'unverified',
-      legacyAssetRequiredPlan: null,
     });
     expect(access({ entitlement })).toEqual({
       allowed: false,
@@ -117,31 +93,6 @@ describe('licensing authority and legacy rollout', () => {
       requiredTier: 'ULTIMATE',
     });
   });
-
-  it('keeps the asset threshold override in legacy mode only', () => {
-    const entitlement = resolveEntitlement({
-      teamId: TEAM,
-      legacyAssetRequiredPlan: 'PREMIUM',
-      subscription: { plan: 'PREMIUM', status: 'ACTIVE' },
-    });
-    expect(access({ entitlement })).toEqual({ allowed: true });
-    expect(
-      access({ entitlement: licensed({ legacyAssetRequiredPlan: 'PREMIUM' }) })
-    ).toMatchObject({ allowed: false, requiredTier: 'ULTIMATE' });
-  });
-
-  it.each(['unexpected', null])(
-    'rejects a malformed authority %p instead of treating it as legacy',
-    (authority) => {
-      expect(() =>
-        resolveEntitlement({
-          teamId: TEAM,
-          authority: authority as ResolveEntitlementInput['authority'],
-          subscription: { plan: 'ULTIMATE', status: 'ACTIVE' },
-        })
-      ).toThrow('Unknown licensing authority');
-    }
-  );
 });
 
 describe('trusted state, bindings, expiry, and grace', () => {
@@ -191,7 +142,6 @@ describe('trusted state, bindings, expiry, and grace', () => {
     (status) => {
       expect(
         licensed({
-          subscription: { plan: 'ULTIMATE', status: 'ACTIVE' },
           license: { status, snapshot: snapshot(), refreshUnavailable: true },
         })
       ).toMatchObject({ tier: 'COMMUNITY', status });
@@ -347,7 +297,7 @@ describe('feature, framework, and resource permissions', () => {
     }
   );
 
-  it('keeps legacy read gating until the team explicitly switches to LicenseGate', () => {
+  it('preserves authorized reads without a license', () => {
     const entitlement = resolveEntitlement({ teamId: TEAM });
     expect(
       access({
@@ -356,7 +306,7 @@ describe('feature, framework, and resource permissions', () => {
         action: 'read',
         resource: 'asset_dashboard',
       })
-    ).toMatchObject({ allowed: false, reason: 'license-required' });
+    ).toEqual({ allowed: true });
   });
 
   it.each([

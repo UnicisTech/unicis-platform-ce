@@ -18,6 +18,7 @@
     "playwright:update": "playwright install && playwright install-deps",
     "test:e2e": "playwright test",
     "test": "jest",
+    "test:licensing-storage": "node --import tsx --test tests/integration/license-storage.ts",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage --env=jsdom",
     "build-ci": "next build",

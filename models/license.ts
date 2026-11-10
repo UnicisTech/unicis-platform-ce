@@ -1,0 +1,233 @@
+import type { Prisma } from '@/generated/client';
+import { prisma } from '@/lib/prisma';
+import { LicenseDataError } from '@/lib/licensing/encoding';
+import type { LicenseCipher } from '@/lib/licensing/encryption';
+import type { HostingType, LicenseState } from '@/lib/licensing/policy';
+import {
+  getVerifiedGrantMaterial,
+  hashLicenseKey,
+  type LicenseVerifier,
+  type VerifiedGrant,
+} from '@/lib/licensing/verification';
+
+// Internal projection only. The shared client omits encrypted fields by default.
+const storedSelect = {
+  teamId: true,
+  source: true,
+  keyCiphertext: true,
+  verifiedToken: true,
+  verifiedAt: true,
+  lastAuthoritativeStatus: true,
+  refreshUnavailable: true,
+  version: true,
+} as const satisfies Prisma.TeamLicenseSelect;
+type StoredRow = Prisma.TeamLicenseGetPayload<{ select: typeof storedSelect }>;
+
+export class LicenseStoreError extends Error {
+  constructor(readonly code: 'CONFLICT' | 'STORAGE_FAILURE') {
+    super('License store operation failed');
+    this.name = 'LicenseStoreError';
+  }
+}
+
+/** Internal server store. Session/ADMIN checks belong to iteration 7.
+ * Billing data is separate; this store never updates subscriptions or payments.
+ */
+export const createLicenseStore = ({
+  verifier,
+  cipher,
+  db = prisma,
+}: {
+  verifier: LicenseVerifier;
+  cipher: LicenseCipher;
+  db?: Pick<typeof prisma, 'teamLicense' | '$transaction'>;
+}) => {
+  const team = (teamId: string) => {
+    if (!teamId || teamId.length > 256) throw new LicenseDataError();
+  };
+  const restore = (row: StoredRow, hostingType: HostingType) =>
+    verifier.restore(
+      cipher.decrypt(row.verifiedToken, row.teamId, 'license-proof'),
+      {
+        teamId: row.teamId,
+        hostingType,
+        source: row.source,
+        verifiedAtMs: row.verifiedAt.getTime(),
+      }
+    );
+
+  // Derive display fields from authenticated claims. No duplicate tier/ID/expiry
+  // columns, and no raw key or proof in this public projection.
+  const summarize = (row: StoredRow, hostingType: HostingType) => {
+    let grant: VerifiedGrant | null = null;
+    let keyLast4: string | null = null;
+    try {
+      grant = restore(row, hostingType);
+      if (row.keyCiphertext)
+        keyLast4 = cipher
+          .decrypt(row.keyCiphertext, row.teamId, 'license-key')
+          .slice(-4);
+    } catch {
+      grant = null;
+    }
+    return {
+      teamId: row.teamId,
+      source: row.source,
+      licenseId: grant?.licenseId ?? null,
+      revision: grant?.revision ?? null,
+      lastLicensedTier: grant?.snapshot.tier ?? null,
+      keyLast4,
+      expiresAt: grant
+        ? new Date(grant.snapshot.expiresAtMs).toISOString()
+        : null,
+      licenseExpiresAt: grant
+        ? new Date(grant.licenseExpiresAtMs).toISOString()
+        : null,
+      verifiedAt: row.verifiedAt.toISOString(),
+      lastAuthoritativeStatus:
+        !grant && row.lastAuthoritativeStatus === 'VERIFIED'
+          ? ('INVALID' as const)
+          : row.lastAuthoritativeStatus,
+    };
+  };
+
+  return {
+    async save({
+      teamId,
+      grant,
+      licenseKey,
+    }: {
+      teamId: string;
+      grant: VerifiedGrant;
+      licenseKey?: string;
+    }) {
+      team(teamId);
+      const proof = getVerifiedGrantMaterial(grant);
+      const snapshot = grant.snapshot;
+      if (
+        snapshot.teamId !== teamId ||
+        (snapshot.source === 'ONLINE' &&
+          (!licenseKey || hashLicenseKey(licenseKey) !== proof.keyHash)) ||
+        (snapshot.source === 'OFFLINE' && licenseKey !== undefined)
+      )
+        throw new LicenseDataError();
+      const values = {
+        source: snapshot.source,
+        keyCiphertext:
+          snapshot.source === 'ONLINE'
+            ? cipher.encrypt(licenseKey!, teamId, 'license-key')
+            : null,
+        verifiedToken: cipher.encrypt(proof.token, teamId, 'license-proof'),
+        verifiedAt: new Date(snapshot.verifiedAtMs),
+        lastAuthoritativeStatus: 'VERIFIED' as const,
+        refreshUnavailable: false,
+      };
+      try {
+        return await db.$transaction(async (tx) => {
+          const previous = await tx.teamLicense.findUnique({
+            where: { teamId },
+            select: storedSelect,
+          });
+          if (previous) {
+            // Previous signed claims are the durable revision/idempotency floor.
+            // A damaged prior proof fails closed rather than guessing its claims.
+            const accepted = restore(previous, snapshot.hostingType);
+            if (
+              accepted.licenseId === grant.licenseId &&
+              accepted.revision > grant.revision
+            )
+              throw new LicenseDataError();
+            if (
+              accepted.licenseId === grant.licenseId &&
+              accepted.proofId === grant.proofId
+            )
+              return summarize(previous, snapshot.hostingType);
+            if (previous.verifiedAt.getTime() > snapshot.verifiedAtMs)
+              throw new LicenseDataError();
+          }
+          if (!previous) {
+            return summarize(
+              await tx.teamLicense.create({
+                data: { teamId, ...values },
+                select: storedSelect,
+              }),
+              snapshot.hostingType
+            );
+          }
+          const updated = await tx.teamLicense.updateMany({
+            where: { teamId, version: previous.version },
+            data: { ...values, version: { increment: 1 } },
+          });
+          if (updated.count !== 1) throw new LicenseStoreError('CONFLICT');
+          return summarize(
+            await tx.teamLicense.findUniqueOrThrow({
+              where: { teamId },
+              select: storedSelect,
+            }),
+            snapshot.hostingType
+          );
+        });
+      } catch (error) {
+        if (
+          error instanceof LicenseDataError ||
+          error instanceof LicenseStoreError
+        )
+          throw error;
+        const conflict =
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          error.code === 'P2002';
+        throw new LicenseStoreError(conflict ? 'CONFLICT' : 'STORAGE_FAILURE');
+      }
+    },
+    async getSummary(teamId: string, hostingType: HostingType) {
+      team(teamId);
+      const row = await db.teamLicense.findUnique({
+        where: { teamId },
+        select: storedSelect,
+      });
+      return row ? summarize(row, hostingType) : null;
+    },
+    async getState(
+      teamId: string,
+      hostingType: HostingType
+    ): Promise<LicenseState> {
+      team(teamId);
+      const row = await db.teamLicense.findUnique({
+        where: { teamId },
+        select: storedSelect,
+      });
+      if (!row) return { status: 'unverified' };
+      if (row.lastAuthoritativeStatus !== 'VERIFIED') {
+        const statuses = {
+          UNVERIFIED: 'unverified',
+          INVALID: 'invalid',
+          REVOKED: 'revoked',
+          EXPIRED: 'expired',
+          CLOCK_ERROR: 'clock-error',
+        } as const;
+        return { status: statuses[row.lastAuthoritativeStatus] };
+      }
+      try {
+        return {
+          status: 'verified',
+          snapshot: restore(row, hostingType).snapshot,
+          refreshUnavailable: row.refreshUnavailable,
+        };
+      } catch {
+        return { status: 'invalid' };
+      }
+    },
+    async getKey(teamId: string): Promise<string | null> {
+      team(teamId);
+      const row = await db.teamLicense.findUnique({
+        where: { teamId },
+        select: { source: true, keyCiphertext: true },
+      });
+      return row?.source === 'ONLINE' && row.keyCiphertext
+        ? cipher.decrypt(row.keyCiphertext, teamId, 'license-key')
+        : null;
+    },
+  };
+};

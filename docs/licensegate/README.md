@@ -1,6 +1,6 @@
 # LicenseGate documentation
 
-Updated: 2026-11-09. Start here when continuing the licensing work.
+Updated: 2026-11-10. Start here when continuing the licensing work.
 
 ## Reading order
 
@@ -23,8 +23,8 @@ Updated: 2026-11-09. Start here when continuing the licensing work.
 
 ## Current handoff
 
-Iterations 1–2 are complete. The [server entry point](../../lib/licensing/server.ts) now provides entitlement resolution, feature/action decisions, and quota lookup, with LEGACY as the default. Existing API/UI entry points remain on their current behavior; no database migration or deployment has occurred. Iterations 3–14 have not started. The next iteration is additive license persistence and signature verification.
+Iterations 1–3 are complete. The [server entry point](../../lib/licensing/server.ts) provides entitlement resolution and strict signed-data verification. [License persistence](../../models/license.ts) adds encrypted team-scoped storage and safe status projections. The additive migration has been tested only on a disposable PostgreSQL database; the application database and deployment have not been changed. The new resolver uses licenses exclusively. Existing API/UI entry points are still awaiting their planned integration; release will use one cutover for all teams. Iterations 4–14 have not started; online transport and scheduled refresh with fixtures are next.
 
-The policy accepts internal server state, not raw API tokens; iteration 2 does not verify signatures or produce trusted licenses. Its pure implementation is reusable by the Node worker; Next.js application code should use the `server-only` entry point. Validation passed: 36 Jest suites / 308 tests, type checks, and scoped ESLint. The source index remains the historical iteration-1 snapshot.
+The pure policy accepts internal server state; iteration 3's verifier authenticates JWS proofs before storage and revalidates them on load. The eight-field model stores encrypted keys/proofs, verification state, and one update version; tier/ID/expiry and masked key fields are derived on read. Encrypted fields are omitted from ordinary Prisma responses. The shared offline verification primitive exists, but issuance, file import, and offline clock enforcement remain iterations 12–13. Next.js application code should use the `server-only` entry point; pure policy and Node crypto modules are reusable by workers. Validation passed: 38 Jest suites / 362 tests, 9 PostgreSQL integration tests, type checks, and scoped ESLint. The source index remains the historical iteration-1 snapshot.
 
-The private LicenseGate GitLab repository and current Docker deployment details are still pending. Platform iterations 3–4 can proceed without that repository. Real online integration requires the signed API extension; offline issuance/import require the corresponding LicenseGate changes in iterations 12–13.
+The private LicenseGate GitLab repository and current Docker deployment details are still pending. Platform iteration 4 can proceed without that repository. Real online integration requires the signed API extension; offline issuance/import require the corresponding LicenseGate changes in iterations 12–13. Storage test setup and key rotation are described in the [contract](licensegate-contract-v1.en.md#7-persistence-and-configuration).

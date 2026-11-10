@@ -90,6 +90,7 @@ model Team {
   apiKeys      ApiKey[]
   invitations  Invitation[]
   subscription Subscription?
+  license      TeamLicense?
   tasks        Task[]
   members      TeamMember[]
   notifications Notification[]
@@ -98,6 +99,34 @@ model Team {
   fleetEnrollments FleetEnrollment[]
   fleetConnection FleetConnection?
   taskRecurrences TaskRecurrence[]
+}
+
+enum LicenseSource {
+  ONLINE
+  OFFLINE
+}
+
+enum LicenseVerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  INVALID
+  REVOKED
+  EXPIRED
+  CLOCK_ERROR
+}
+
+model TeamLicense {
+  teamId                  String                    @id
+  source                  LicenseSource
+  keyCiphertext           String?
+  verifiedToken           String
+  verifiedAt              DateTime                  @db.Timestamptz(3)
+  lastAuthoritativeStatus LicenseVerificationStatus @default(UNVERIFIED)
+  refreshUnavailable      Boolean                   @default(false)
+  version                 Int                       @default(1)
+  team                    Team                      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([source, lastAuthoritativeStatus, verifiedAt])
 }
 
 model Subscription {
