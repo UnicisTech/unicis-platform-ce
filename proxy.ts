@@ -2,6 +2,7 @@ import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import picomatch from 'picomatch/posix';
+import { logError } from '@/lib/logger';
 
 // Add routes that don't require authentication
 const unAuthenticatedRoutes = [
@@ -86,7 +87,7 @@ export default async function proxy(req: NextRequest) {
         }
       );
     } catch (error) {
-      console.error('Plan check request failed:', error);
+      logError('Plan check request failed:', error);
       return NextResponse.redirect(new URL(`/teams/${slug}/billing`, req.url));
     }
 

@@ -8,6 +8,7 @@ import {
 import { requestAcknowledgementSchema } from '@/lib/validation/documentation';
 import { DocumentationError } from 'models/documentation-core';
 import { requestAcknowledgement } from 'models/documentation-share';
+import { logError } from '@/lib/logger';
 
 // Open-link flow, step 3-4. The response never reveals whether the email was used.
 export default async function handler(
@@ -45,7 +46,7 @@ export default async function handler(
         .status(503)
         .json({ data: null, error: { message: 'Sharing unavailable' } });
     }
-    console.error(error);
+    logError('Unexpected error', error);
     captureModuleError('policy-hub', error);
     return res.status(202).json({ data: { accepted: true }, error: null });
   }

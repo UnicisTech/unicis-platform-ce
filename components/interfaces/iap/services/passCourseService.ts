@@ -1,4 +1,5 @@
 import { QuestionType } from 'types';
+import { logError } from '@/lib/logger';
 
 export const extractYouTubeVideoId = (url: string) => {
   const regex =
@@ -47,6 +48,8 @@ export const resolveEmbeddedVideo = (
 export const shuffleArray = <T>(array: T[]): T[] => {
   const shuffledArray = [...array]; // Create a copy of the array
   for (let i = shuffledArray.length - 1; i > 0; i--) {
+    // Shuffles quiz answers for display; not security relevant.
+    // bearer:disable javascript_lang_insufficiently_random_values
     const j = Math.floor(Math.random() * (i + 1)); // Random index from 0 to i
     [shuffledArray[i], shuffledArray[j]] = [shuffledArray[j], shuffledArray[i]]; // Swap elements
   }
@@ -75,7 +78,7 @@ export const validateAnswer = (
         return false;
     }
   } catch (e) {
-    console.error('Error in validateAnswer:', e);
+    logError('Error in validateAnswer:', e);
     return false;
   }
 };

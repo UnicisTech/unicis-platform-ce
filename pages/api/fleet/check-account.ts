@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
+import { logError } from '@/lib/logger';
 
 /**
  * Check if current user has a Fleet account
@@ -43,7 +44,7 @@ export default async function handler(
       exists: response.ok,
     });
   } catch (err) {
-    console.error('Fleet check account error:', err);
+    logError('Fleet check account error:', err);
     return res.status(500).json({ error: 'Internal server error' });
   }
 }

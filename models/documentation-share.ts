@@ -37,6 +37,7 @@ import {
   recordDocAudit,
   requireEditor,
 } from './documentation-core';
+import { logError } from '@/lib/logger';
 
 type Tx = Prisma.TransactionClient;
 
@@ -418,7 +419,7 @@ export const sendInvitations = async (
       });
       sent += 1;
     } catch (error) {
-      console.error('Failed to send roster invitation', error);
+      logError('Failed to send roster invitation', error);
     }
   }
   await recordDocAudit(ctx, {
@@ -482,7 +483,7 @@ export const reinviteRosterForRevision = async (
           },
         });
       } catch (error) {
-        console.error('Failed to re-invite roster recipient', error);
+        logError('Failed to re-invite roster recipient', error);
       }
     }
   }
@@ -720,7 +721,7 @@ export const requestAcknowledgement = async (
       path: `/d/confirm/${confirmToken}`,
     });
   } catch (error) {
-    console.error('Failed to send confirmation email', error);
+    logError('Failed to send confirmation email', error);
   }
   return { accepted: true };
 };
@@ -845,7 +846,7 @@ export const confirmAcknowledgement = async (
       path: '',
     });
   } catch (error) {
-    console.error('Failed to send receipt', error);
+    logError('Failed to send receipt', error);
   }
   await maybeNotifyRosterCompleted(
     ack.shareLinkId,
@@ -913,7 +914,7 @@ export const confirmRosterAcknowledgement = async (
       path: '',
     });
   } catch (error) {
-    console.error('Failed to send receipt', error);
+    logError('Failed to send receipt', error);
   }
   const doc = await prisma.documentation.findUnique({
     where: { id: view.documentationId },

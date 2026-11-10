@@ -1,6 +1,7 @@
 import useSWR, { mutate } from 'swr';
 import { platformFleet, type FleetApiError } from '@/lib/fleet/apiBase';
 import type { FleetSecret } from '@/types/fleet';
+import { logError } from '@/lib/logger';
 
 export const useGetFleetSecret = (teamId: string) => {
   const url = teamId
@@ -16,10 +17,7 @@ export const useGetFleetSecret = (teamId: string) => {
       shouldRetryOnError: false,
       onError: (runtimeError: FleetApiError) => {
         if (runtimeError?.status !== 404 && runtimeError?.status !== 401) {
-          console.error(
-            '[useGetFleetSecret] Error fetching secret:',
-            runtimeError
-          );
+          logError('[useGetFleetSecret] Error fetching secret:', runtimeError);
         }
       },
     }

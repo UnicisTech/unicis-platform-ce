@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'next-i18next';
 import { cn } from '@/components/shadcn/lib/utils';
+import { logWarn } from '@/lib/logger';
 
 export type CscStatus =
   | 'not_applicable'
@@ -72,7 +73,7 @@ export function CscStatusBadge({
 
   // Guard against undefined config
   if (!config) {
-    console.warn(`Invalid status passed to CscStatusBadge: ${status}`);
+    logWarn(`Invalid status passed to CscStatusBadge: ${status}`);
     return null;
   }
 

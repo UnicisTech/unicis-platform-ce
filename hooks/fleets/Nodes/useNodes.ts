@@ -1,6 +1,7 @@
 import fleetFetcher from '@/lib/fleet/fleetFetcher';
 import { NodesResponse } from '@/types/fleet';
 import useSWR, { mutate } from 'swr';
+import { logError } from '@/lib/logger';
 
 export const useNodes = (
   teamId: string,
@@ -19,7 +20,7 @@ export const useNodes = (
     fleetFetcher,
     {
       onError: (err) => {
-        console.error('[useNodes] Error fetching nodes:', err);
+        logError('[useNodes] Error fetching nodes:', err);
       },
     }
   );

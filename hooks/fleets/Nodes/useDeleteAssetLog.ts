@@ -1,5 +1,6 @@
 import { fleetAuthAPIHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
+import { logError } from '@/lib/logger';
 
 export const useDeleteAssetLog = () => {
   const deleteAssetLog = async (
@@ -23,7 +24,7 @@ export const useDeleteAssetLog = () => {
       return response.json();
     } catch (error) {
       // Optional: Handle or log the error more specifically here if needed
-      console.error('Error deleting node log:', error);
+      logError('Error deleting node log:', error);
     }
   };
 

@@ -37,6 +37,7 @@ import {
   fleetAccessTokenCookieOptions,
 } from '@/lib/fleet/cookies';
 import { useVerifyFleetAsses } from '@/hooks/fleets/useVerifyFleetAsses';
+import { logError, logInfo } from '@/lib/logger';
 
 const passwordSchema = Yup.object({
   password: Yup.string()
@@ -68,10 +69,10 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
     validationSchema: passwordSchema,
     onSubmit: async ({ password }) => {
       try {
-        console.log('[FleetSecret] Bootstrapping Fleet...');
+        logInfo('[FleetSecret] Bootstrapping Fleet...');
         const response = await bootstrapFleet(teamId, password);
 
-        console.log('[FleetSecret] Bootstrap successful:', response);
+        logInfo('[FleetSecret] Bootstrap successful');
 
         // Store Fleet token in cookie for future requests
         Cookies.set(
@@ -85,7 +86,7 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
         formik.resetForm();
         toast.success(t('fleet:fleet-enrollment-secret-ordered'));
       } catch (error: any) {
-        console.error('[FleetSecret] Error:', error);
+        logError('[FleetSecret] Error:', error);
         toast.error(error?.message || t('fleet:error-ordering-fleet-secret'));
       }
     },

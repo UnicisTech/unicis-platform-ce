@@ -1,5 +1,6 @@
 import { fleetAuthAPIHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
+import { logError } from '@/lib/logger';
 
 export const useUpdateTag = () => {
   const updateTag = async (fleetTeamId: string, data, tagID) => {
@@ -20,7 +21,7 @@ export const useUpdateTag = () => {
       return response.json();
     } catch (error) {
       // Optional: Handle or log the error more specifically here if needed
-      console.error('Error', error);
+      logError('Error', error);
     }
   };
 

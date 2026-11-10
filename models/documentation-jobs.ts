@@ -22,6 +22,7 @@ import {
   deriveRecipientToken,
   hasValidAcknowledgement,
 } from './documentation-share';
+import { logError } from '@/lib/logger';
 
 const DAY = 86_400_000;
 
@@ -89,7 +90,7 @@ export const sendApprovalDigests = async () => {
         });
         sent += 1;
       } catch (error) {
-        console.error('Failed to send approval digest', error);
+        logError('Failed to send approval digest', error);
       }
     }
     for (const n of items) {
@@ -366,7 +367,7 @@ export const sendRosterReminders = async (now = new Date()) => {
       });
       sent += 1;
     } catch (error) {
-      console.error('Failed to send roster reminder', error);
+      logError('Failed to send roster reminder', error);
     }
   }
   return { sent };

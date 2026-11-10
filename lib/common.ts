@@ -5,15 +5,23 @@ import {
   fleetAccessTokenCookieName,
   legacyFleetAccessTokenCookieName,
 } from '@/lib/fleet/cookies';
+import { logInfo } from '@/lib/logger';
 
 export const createRandomString = (length = 6) => {
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   const charactersLength = characters.length;
+  // Largest multiple of the alphabet size that fits in a byte: bytes above it
+  // are discarded so every letter is equally likely.
+  const limit = 256 - (256 % charactersLength);
 
   let string = '';
-
-  for (let i = 0; i < length; i++) {
-    string += characters.charAt(Math.floor(Math.random() * charactersLength));
+  while (string.length < length) {
+    const bytes = crypto.getRandomValues(new Uint8Array(length * 2));
+    for (const byte of bytes) {
+      if (byte < limit && string.length < length) {
+        string += characters.charAt(byte % charactersLength);
+      }
+    }
   }
 
   return string;
@@ -24,10 +32,7 @@ export const fleetAuthAPIHeaders = async () => {
     Cookies.get(fleetAccessTokenCookieName) ||
     Cookies.get(legacyFleetAccessTokenCookieName);
   // const { ufa } = await useUFA();
-  // console.log('UFA: ', ufa);
-
-  console.log('[fleetAuthAPIHeaders] token from cookie:', token);
-  console.log('[fleetAuthAPIHeaders] token length:', token?.length);
+  // logInfo('UFA: ', ufa);
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

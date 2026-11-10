@@ -10,6 +10,7 @@ import {
   extractClientId,
   throwIfNoAccessToConnection,
 } from '@/lib/guards/team-sso';
+import { logError } from '@/lib/logger';
 
 const sso = ssoManager();
 
@@ -44,7 +45,7 @@ export default async function handler(
         });
     }
   } catch (err: any) {
-    console.error(err);
+    logError('Unexpected error', err);
 
     const message = err.message || 'Something went wrong';
     const status = err.status || 500;

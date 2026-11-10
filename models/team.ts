@@ -18,6 +18,7 @@ import {
   setTeamProperty,
 } from '@/lib/properties';
 import { updateTeamPropertiesBySlug } from 'models/properties';
+import { logError } from '@/lib/logger';
 
 export const createTeam = async (param: {
   userEmail: string;
@@ -347,7 +348,7 @@ export const incrementTaskIndex = async (teamId: string) => {
       data: { taskIndex: { increment: 1 } },
     });
   } catch (error) {
-    console.error(error);
+    logError('Unexpected error', error);
   }
 };
 //TODO: should delete

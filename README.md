@@ -339,12 +339,39 @@ The suite rejects other database names and remote hosts. It applies the existing
 
 #### 11. Generate SBOM
 
-We use [syft](https://github.com/anchore/syft) tool for generating SBOM
+We use [syft](https://github.com/anchore/syft) to generate the SBOMs `sbom-cyclonedx.xml` (CycloneDX) and `sbom-spdx.json` (SPDX) in the project root:
 
 ```bash
-syft dir:unicis-platform -o spdx-json > sbom-spdx.json
-syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
+npm run sbom         # regenerate the files if the packages changed
+npm run sbom:check   # exit 1 if they are out of date
 ```
+
+The script ([scripts/sbom/generate-sbom.sh](scripts/sbom/generate-sbom.sh)) reads the lock files, so the result is the same on every machine, and it only rewrites the files when the package list changed. GitLab CI runs it on every merge request and commits the refreshed files to the branch (see below).
+
+#### 12. Security scan (Bearer)
+
+We use [Bearer](https://github.com/Bearer/bearer) for static analysis. It must report **zero findings** at every severity.
+
+```bash
+bearer scan .                                              # list findings, exit 1 if any
+bearer scan . --format html --output bearer-report.html    # HTML report
+```
+
+- Fix a finding in the code first. Suppress one only when it is a false positive, with `// bearer:disable <rule_id>` and the reason on the line above.
+- Log through `lib/logger.ts` (`logInfo`, `logWarn`, `logError`) instead of `console.*`: it removes tokens, emails, headers and response bodies from what is written.
+- Compare secrets and tokens with `lib/safe-equal.ts`, not `===`.
+- Developer tooling in `scripts/` is excluded in [bearer.yml](bearer.yml).
+
+#### 13. GitLab CI/CD gates
+
+Every merge request runs two extra jobs ([.gitlab-ci.yml](.gitlab-ci.yml)):
+
+| Job           | Stage      | What it does                                                                                                                                                                                                                                                                                               |
+| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bearer_scan` | `security` | Scans the code, saves `bearer-report.html` as a job artifact, shows findings in the merge request security widget, prints them in the log and **fails the pipeline if there is any finding**. It also runs on the default branch. Someone has to fix the findings and push until the scan reports zero.    |
+| `sbom_syft`   | `sbom`     | Regenerates `sbom-cyclonedx.xml` and `sbom-spdx.json` with Syft and fails if they differ from the committed files. CI never pushes commits (GitLab Free has no project access tokens): run `npm run sbom` and commit the two files, or download them from the job's artifacts. |
+
+To make the gate binding, enable **Settings > Merge requests > Pipelines must succeed** and protect `main`. Tool versions are pinned in the `BEARER_VERSION` and `SYFT_VERSION` variables.
 
 ## Modules
 

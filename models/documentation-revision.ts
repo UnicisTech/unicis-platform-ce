@@ -297,6 +297,8 @@ export const createRevision = async (
         content: input.content,
         attachmentHashes: attachmentHashes(base.attachments),
       });
+      // Compares content hashes to detect an unchanged revision; they are not secrets.
+      // bearer:disable javascript_lang_observable_timing
       if (baseHash === nextHash) {
         return { unchanged: true as const, revision: null };
       }

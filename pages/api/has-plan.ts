@@ -2,6 +2,7 @@ import { getCurrentPlan, hasRequiredPlan } from '@/lib/subscriptions';
 import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -52,7 +53,7 @@ export default async function handler(
 
     res.status(200).json({ hasPlan: isPlanActive, currentPlan: currentPlan });
   } catch (error) {
-    console.error('Error fetching subscription:', error);
+    logError('Error fetching subscription:', error);
     res.status(500).json({ error: 'Internal Server Error.' });
   }
 }

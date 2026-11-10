@@ -10,6 +10,7 @@ import { translateDoc } from '@/lib/documentation/messages';
 import { appendTaskAuditLogs } from '@/lib/properties';
 import { updateTaskPropertiesById } from 'models/properties';
 import { purgeTeamSoon } from '@/lib/compliance-portal/cache';
+import { logError } from '@/lib/logger';
 
 export class DocumentationError extends Error {
   constructor(
@@ -129,7 +130,7 @@ export const appendTaskDocAudit = async (
         ]),
     });
   } catch (error) {
-    console.error('Failed to append task audit log', error);
+    logError('Failed to append task audit log', error);
   }
 };
 
@@ -143,7 +144,7 @@ export const emitDocEvent = async (
   try {
     await sendEvent(teamId, event, payload);
   } catch (error) {
-    console.error(`Failed to send ${event} webhook`, error);
+    logError(`Failed to send ${event} webhook`, error);
   }
 };
 
@@ -257,7 +258,7 @@ export const notifyDoc = async (args: {
       }))
     );
   } catch (error) {
-    console.error('Failed to send documentation notifications', error);
+    logError('Failed to send documentation notifications', error);
   }
 };
 

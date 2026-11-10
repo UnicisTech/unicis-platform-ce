@@ -1,5 +1,6 @@
 import { countCourseProgress } from '@/lib/iap';
 import { prisma } from '@/lib/prisma';
+import { logError } from '@/lib/logger';
 
 //TODO: should include teamCourse an teamMember?
 export const getUserCourseProgress = async (
@@ -30,7 +31,7 @@ export const getUserCourseProgress = async (
 
     return courseProgress;
   } catch (error) {
-    console.error('Error fetching course progress:', error);
+    logError('Error fetching course progress:', error);
     throw error;
   }
 };
@@ -63,7 +64,7 @@ export const saveUserCourseProgress = async (
 
     return courseProgress;
   } catch (error) {
-    console.error('Error saving course progress:', error);
+    logError('Error saving course progress:', error);
     throw error;
   }
 };

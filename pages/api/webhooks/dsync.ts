@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
 import { handleEvents } from '@/lib/jackson/dsyncEvents';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -15,7 +16,7 @@ export default async function handler(
     }
 
     if (!verifyWebhookSignature(req)) {
-      console.error('Signature verification failed.');
+      logError('Signature verification failed.');
       res.end();
       return;
     }
@@ -24,7 +25,7 @@ export default async function handler(
 
     res.end();
   } catch (error: any) {
-    console.error(error);
+    logError('Unexpected error', error);
     res.end();
   }
 }

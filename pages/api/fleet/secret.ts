@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError } from '@/lib/logger';
 
 const getFleetErrorMessage = (error: any, fallback: string) =>
   error?.error?.message || error?.message || error?.msg || fallback;
@@ -181,7 +182,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       }
     }
 
-    console.error('[Fleet secret delete] Fleet API error:', {
+    logError('[Fleet secret delete] Fleet API error:', {
       status: response.status,
       message,
       error,

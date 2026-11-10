@@ -1,5 +1,6 @@
 import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
+import { logError } from '@/lib/logger';
 
 export const useCreateFleetAccount = () => {
   const createFleetAccount = async (
@@ -23,9 +24,9 @@ export const useCreateFleetAccount = () => {
       });
     } catch (err) {
       if (err instanceof Error) {
-        console.error('Error creating fleet account:', err.message);
+        logError('Error creating fleet account:', err.message);
       } else {
-        console.error('Error creating fleet account:', err);
+        logError('Error creating fleet account:', err);
       }
     }
   };

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { logError } from '@/lib/logger';
 
 export const getAvailableCategoriesForTeam = async (teamId: string) => {
   try {
@@ -18,7 +19,7 @@ export const getAvailableCategoriesForTeam = async (teamId: string) => {
 
     return categories;
   } catch (error) {
-    console.error('Error fetching categories:', error);
+    logError('Error fetching categories:', error);
     throw new Error('Could not fetch categories');
   }
 };
@@ -40,7 +41,7 @@ export const createCategory = async ({
     });
     return category;
   } catch (error) {
-    console.error('Error creating category:', error);
+    logError('Error creating category:', error);
     throw new Error('Failed to create category');
   }
 };

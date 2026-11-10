@@ -13,4 +13,6 @@ export const tokenMatchesHash = (token: string, expectedHash: string) => {
 };
 
 export const isPlausibleToken = (token: unknown): token is string =>
+  // A format check (type and pattern); the token itself is looked up by hash.
+  // bearer:disable javascript_lang_observable_timing
   typeof token === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(token);

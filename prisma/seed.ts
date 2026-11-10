@@ -13,7 +13,9 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error(error);
+    // Seed script: runs locally and logs only to its own console.
+    // bearer:disable javascript_lang_logger_leak
+    console.error(error instanceof Error ? error.message : 'Seed failed');
     process.exitCode = 1;
   })
   .finally(async () => {

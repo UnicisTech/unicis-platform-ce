@@ -6,6 +6,7 @@ import useTheme from 'hooks/useTheme';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import { useTranslation } from 'next-i18next';
 import { Button } from '@/components/shadcn/ui/button';
+import { logError } from '@/lib/logger';
 
 const AttachmentsCard = ({
   attachment,
@@ -60,7 +61,7 @@ const AttachmentsCard = ({
         window.URL.revokeObjectURL(url);
       } catch (error) {
         toast.error(t('errors.failedToDownloadFile'));
-        console.error(error);
+        logError('Unexpected error', error);
       }
     },
     [attachment.id, attachment.filename, taskNumber, teamSlug, t]

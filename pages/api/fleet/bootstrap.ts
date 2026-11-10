@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 type Body = {
   teamId: string;
@@ -17,7 +18,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  console.log('[Bootstrap] Handler called, method:', req.method);
+  logInfo('[Bootstrap] Handler called, method:', req.method);
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -25,18 +26,18 @@ export default async function handler(
 
   try {
     // Get authenticated user
-    console.log('[Bootstrap] Getting session...');
+    logInfo('[Bootstrap] Getting session...');
     const session = await getSession(req, res);
     const userId = session?.user?.id;
-    console.log('[Bootstrap] User ID from session:', userId);
+    logInfo('[Bootstrap] User ID from session:', userId);
 
     if (!userId) {
-      console.error('[Bootstrap] No user ID in session');
+      logError('[Bootstrap] No user ID in session');
       return res.status(401).json({ error: 'Unauthorized' });
     }
 
     const { teamId, password } = req.body as Body;
-    console.log(
+    logInfo(
       '[Bootstrap] Request body - teamId:',
       teamId,
       'password:',
@@ -82,14 +83,11 @@ export default async function handler(
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
 
     if (!fleetBase || !fleetServiceToken) {
-      console.error('Fleet configuration missing');
+      logError('Fleet configuration missing');
       return res.status(503).json({ error: 'FLEET_NOT_CONFIGURED' });
     }
 
-    console.log(
-      '[Bootstrap] Creating Fleet account for user:',
-      teamMember.user.email
-    );
+    logInfo('[Bootstrap] Creating Fleet account for a team member');
     const createRes = await fetch(`${fleetBase}/api/v1/account/create`, {
       method: 'POST',
       headers: {
@@ -105,7 +103,7 @@ export default async function handler(
       }),
     });
 
-    console.log(
+    logInfo(
       '[Bootstrap] Fleet account creation response status:',
       createRes.status
     );
@@ -120,7 +118,7 @@ export default async function handler(
           errorData?.msg?.toLowerCase().includes('already exists'));
 
       if (!isAlreadyExists) {
-        console.error(
+        logError(
           '[Bootstrap] Fleet account creation failed:',
           createRes.status,
           errorData
@@ -131,13 +129,13 @@ export default async function handler(
         });
       }
 
-      console.log(
+      logInfo(
         '[Bootstrap] Fleet account already exists, continuing with login'
       );
     }
 
     // Step 2: Login to get Fleet access token
-    console.log('[Bootstrap] Logging into Fleet account');
+    logInfo('[Bootstrap] Logging into Fleet account');
     const loginRes = await fetch(`${fleetBase}/api/v1/account/access`, {
       method: 'POST',
       headers: {
@@ -149,15 +147,11 @@ export default async function handler(
       }),
     });
 
-    console.log('[Bootstrap] Fleet login response status:', loginRes.status);
+    logInfo('[Bootstrap] Fleet login response status:', loginRes.status);
 
     if (!loginRes.ok) {
       const errorData = await loginRes.json().catch(() => ({}));
-      console.error(
-        '[Bootstrap] Fleet login failed:',
-        loginRes.status,
-        errorData
-      );
+      logError('[Bootstrap] Fleet login failed:', loginRes.status, errorData);
       return res.status(500).json({
         error: 'Failed to access Fleet account',
         details: errorData,
@@ -168,16 +162,12 @@ export default async function handler(
     const fleetToken = loginData.fleet_access?.secret_key;
 
     if (!fleetToken) {
-      console.error('No fleet token in login response');
+      logError('No fleet token in login response');
       return res.status(500).json({ error: 'No Fleet token received' });
     }
 
     // Step 3: Create team in Fleet
-    console.log(
-      '[Bootstrap] Creating Fleet team:',
-      teamMember.team.name,
-      teamMember.team.id
-    );
+    logInfo('[Bootstrap] Creating Fleet team');
     const createTeamRes = await fetch(`${fleetBase}/api/v1/team/create`, {
       method: 'POST',
       headers: {
@@ -190,24 +180,24 @@ export default async function handler(
       }),
     });
 
-    console.log(
+    logInfo(
       '[Bootstrap] Fleet team creation response status:',
       createTeamRes.status
     );
 
     if (!createTeamRes.ok) {
       const errorData = await createTeamRes.json().catch(() => ({}));
-      console.error(
+      logError(
         '[Bootstrap] Fleet team creation failed:',
         createTeamRes.status,
         errorData
       );
       // Don't fail - team might already exist, continue anyway
-      console.log('[Bootstrap] Continuing despite team creation error...');
+      logInfo('[Bootstrap] Continuing despite team creation error...');
     }
 
     // Step 4: Order Fleet secret
-    console.log('[Bootstrap] Ordering Fleet secret for team:', teamId);
+    logInfo('[Bootstrap] Ordering Fleet secret for team:', teamId);
     // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
     // bearer:disable javascript_lang_http_url_using_user_input
     const orderSecretRes = await fetch(
@@ -221,7 +211,7 @@ export default async function handler(
       }
     );
 
-    console.log(
+    logInfo(
       '[Bootstrap] Fleet secret order response status:',
       orderSecretRes.status
     );
@@ -233,11 +223,11 @@ export default async function handler(
         errorData?.message?.toLowerCase().includes('already exists');
 
       if (isAlreadyExists) {
-        console.log(
+        logInfo(
           '[Bootstrap] Fleet secret already exists, continuing with fetch flow'
         );
       } else {
-        console.error(
+        logError(
           '[Bootstrap] Fleet secret order failed:',
           orderSecretRes.status,
           errorData
@@ -264,7 +254,7 @@ export default async function handler(
 
     if (!secretGetRes.ok) {
       const errorData = await secretGetRes.json().catch(() => ({}));
-      console.error(
+      logError(
         '[Bootstrap] Fleet secret fetch failed:',
         secretGetRes.status,
         errorData
@@ -315,17 +305,17 @@ export default async function handler(
       },
     });
 
-    console.log('[Bootstrap] Bootstrap completed successfully');
+    logInfo('[Bootstrap] Bootstrap completed successfully');
     return res.status(200).json({
       success: true,
       fleetToken,
       secret: secretData,
     });
   } catch (err) {
-    console.error('[Bootstrap] Unhandled error:', err);
+    logError('[Bootstrap] Unhandled error:', err);
     if (err instanceof Error) {
-      console.error('[Bootstrap] Error message:', err.message);
-      console.error('[Bootstrap] Error stack:', err.stack);
+      logError('[Bootstrap] Error message:', err.message);
+      logError('[Bootstrap] Error stack:', err.stack);
     }
     return res.status(500).json({
       error: 'Internal server error',

@@ -1,6 +1,7 @@
 import env from '@/lib/env';
 import { isFleetMockEnabled } from './mock/config';
 import { clearFleetAccessToken } from './cookies';
+import { logInfo } from '@/lib/logger';
 
 // Certificate verification stays ON. Set FLEET_TLS_INSECURE=true only for a
 // Fleet server with a self-signed certificate (local or test setups). The
@@ -84,9 +85,8 @@ const fleetRequest = async (
 
   const url = `${normalizeFleetBase()}/api/${version}${endpoint}`;
 
-  console.log(`[fleet${version.toUpperCase()}] Request:`, {
+  logInfo(`[fleet${version.toUpperCase()}] Request:`, {
     url,
-    headers: options?.headers,
     method: options?.method || 'GET',
   });
 
@@ -95,7 +95,7 @@ const fleetRequest = async (
     credentials: 'include',
   });
 
-  console.log(`[fleet${version.toUpperCase()}] Response:`, {
+  logInfo(`[fleet${version.toUpperCase()}] Response:`, {
     url,
     status: response.status,
     ok: response.ok,

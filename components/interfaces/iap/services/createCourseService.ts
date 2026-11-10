@@ -1,4 +1,5 @@
 import { CourseContentType } from '@/generated/browser';
+import { logInfo } from '@/lib/logger';
 
 // 1. Helper functions
 export function allPropsUndefined(obj) {
@@ -54,7 +55,7 @@ export function validateCourse(formData: any, isEditing: boolean) {
     const isValid = allPropsUndefined(errors);
     return isValid ? undefined : errors;
   } catch (e: any) {
-    console.log('validateCourse error', e);
+    logInfo('validateCourse error', e);
     return {};
   }
 }

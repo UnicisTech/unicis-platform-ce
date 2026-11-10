@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 type Body = {
   teamId: string;
@@ -47,7 +48,7 @@ export default async function handler(
     // If userId not provided, sync current user
     const targetUserId = userId || currentUserId;
 
-    console.log('[SyncMember] Syncing user', targetUserId, 'to team', teamId);
+    logInfo('[SyncMember] Syncing user', targetUserId, 'to team', teamId);
 
     // Get team member from Platform
     const platformMember = await prisma.teamMember.findFirst({
@@ -82,13 +83,13 @@ export default async function handler(
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
 
     if (!fleetBase || !fleetServiceToken) {
-      console.error('Fleet configuration missing');
+      logError('Fleet configuration missing');
       return res.status(503).json({ error: 'FLEET_NOT_CONFIGURED' });
     }
 
     const fleetRole = mapPlatformRoleToFleetRole(platformMember.role);
 
-    console.log(
+    logInfo(
       '[SyncMember] Platform role:',
       platformMember.role,
       '-> Fleet role:',
@@ -113,14 +114,14 @@ export default async function handler(
       }
     );
 
-    console.log(
+    logInfo(
       '[SyncMember] Fleet add/update member response status:',
       memberRes.status
     );
 
     if (!memberRes.ok) {
       const errorData = await memberRes.json().catch(() => ({}));
-      console.error(
+      logError(
         '[SyncMember] Fleet sync member failed:',
         memberRes.status,
         errorData
@@ -134,7 +135,7 @@ export default async function handler(
 
     const memberData = await memberRes.json();
 
-    console.log('[SyncMember] Member synced successfully');
+    logInfo('[SyncMember] Member synced successfully');
     return res.status(200).json({
       success: true,
       message: 'Member synced to Fleet team',
@@ -143,9 +144,9 @@ export default async function handler(
       fleetMember: memberData,
     });
   } catch (err) {
-    console.error('[SyncMember] Unhandled error:', err);
+    logError('[SyncMember] Unhandled error:', err);
     if (err instanceof Error) {
-      console.error('[SyncMember] Error message:', err.message);
+      logError('[SyncMember] Error message:', err.message);
     }
     return res.status(500).json({
       error: 'Internal server error',

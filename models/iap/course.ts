@@ -1,5 +1,6 @@
 import type { CourseContentType } from '@/generated/browser';
 import { prisma } from '@/lib/prisma';
+import { logError } from '@/lib/logger';
 
 export const getTeamCourses = async (
   teamId: string,
@@ -24,7 +25,7 @@ export const getTeamCourses = async (
     });
     return teamCourses;
   } catch (error) {
-    console.error('Error fetching courses for team:', error);
+    logError('Error fetching courses for team:', error);
     throw new Error('Failed to fetch courses for team');
   }
 };

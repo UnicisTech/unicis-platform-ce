@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 /**
  * Ensures Fleet secret exists for the current user
@@ -66,7 +67,7 @@ export default async function handler(
 
     // 403 - User doesn't have permission (e.g., member role)
     if (getRes.status === 403) {
-      console.log(
+      logInfo(
         `[EnsureSecret] User ${userId} doesn't have permission to access secret (member role)`
       );
       return res.status(200).json({ exists: false, forbidden: true });
@@ -89,7 +90,7 @@ export default async function handler(
 
       if (createRes.ok) {
         const secret = await createRes.json();
-        console.log(
+        logInfo(
           '[EnsureSecret] Created secret for user',
           String(userId),
           'in team',
@@ -98,7 +99,7 @@ export default async function handler(
         return res.status(201).json({ created: true, secret });
       } else {
         const errorData = await createRes.json().catch(() => ({}));
-        console.error(
+        logError(
           '[EnsureSecret] Failed to create secret:',
           createRes.status,
           errorData
@@ -111,13 +112,13 @@ export default async function handler(
 
     // Other error
     const errorText = await getRes.text();
-    console.error('[EnsureSecret] Unexpected error:', getRes.status, errorText);
+    logError('[EnsureSecret] Unexpected error:', getRes.status, errorText);
     return res.status(500).json({
       error: 'Failed to check secret existence',
       status: getRes.status,
     });
   } catch (err) {
-    console.error('[EnsureSecret] Unhandled error:', err);
+    logError('[EnsureSecret] Unhandled error:', err);
     return res.status(500).json({
       error: 'Internal server error',
       message: err instanceof Error ? err.message : String(err),

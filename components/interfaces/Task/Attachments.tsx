@@ -8,6 +8,7 @@ import useCanAccess from 'hooks/useCanAccess';
 import { useTranslation } from 'next-i18next';
 import { EmptyState } from '@/components/shared';
 import useTheme from 'hooks/useTheme';
+import { logError } from '@/lib/logger';
 
 const Attachments = ({
   task,
@@ -106,7 +107,7 @@ const Attachments = ({
         mutateTask();
       } catch (error: any) {
         toast.error(error?.message || t('errors.unexpectedError'));
-        console.error(error);
+        logError('Unexpected error', error);
       }
     }
   };

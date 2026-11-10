@@ -12,6 +12,7 @@ import {
 import { captureModuleError, type TrackedModule } from '@/lib/error-tracking';
 import { hasPolicyHub } from '@/lib/subscriptions';
 import { validateApiRequestBody } from '@/lib/api-validation';
+import { logError } from '@/lib/logger';
 
 export type DocHandler = (
   req: NextApiRequest,
@@ -112,7 +113,7 @@ export const sendDocError = (
       .status(message === 'Unauthorized' ? 401 : 403)
       .json({ data: null, error: { message } });
   }
-  console.error(error);
+  logError('Unexpected error', error);
   captureModuleError(module, error);
   return res
     .status(500)

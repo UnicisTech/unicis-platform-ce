@@ -1,13 +1,14 @@
 import fleetFetcher from '@/lib/fleet/fleetFetcher';
 import { TaskAnalysis, TaskResultAnalysis } from '@/types/fleet';
 import useSWR, { mutate } from 'swr';
+import { logInfo } from '@/lib/logger';
 
 export const useDistributorAnalysis = (teamId: string) => {
   const url = `/manager/${teamId}/analysis/tasks`;
   const { data, error, isLoading } = useSWR<TaskAnalysis>(url, fleetFetcher, {
     shouldRetryOnError: false,
     onError: (err) => {
-      console.log(
+      logInfo(
         '[useDistributorAnalysis] No task analysis data available:',
         err.message
       );
@@ -34,7 +35,7 @@ export const useDistributorResultAnalysis = (teamId: string) => {
     {
       shouldRetryOnError: false,
       onError: (err) => {
-        console.log(
+        logInfo(
           '[useDistributorResultAnalysis] No query result analysis data available:',
           err.message
         );

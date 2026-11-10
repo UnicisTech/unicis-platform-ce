@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -44,7 +45,7 @@ export default async function handler(
 
     if (!changeRes.ok) {
       const text = await changeRes.text();
-      console.error('Fleet change password failed:', text);
+      logError('Fleet change password failed:', text);
       return res
         .status(changeRes.status)
         .json({ error: 'CHANGE_PASSWORD_FAILED' });
@@ -53,7 +54,7 @@ export default async function handler(
     const data = await changeRes.json();
     return res.status(200).json(data);
   } catch (err) {
-    console.error('Fleet change password error:', err);
+    logError('Fleet change password error:', err);
     return res.status(500).json({ error: 'FAILED_TO_CHANGE_PASSWORD' });
   }
 }

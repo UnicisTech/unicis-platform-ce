@@ -26,7 +26,9 @@
     "migrate:tasks": "tsx scripts/migrations/2025-11-23-task-properties-migration.ts",
     "migrate:framework-keys": "tsx scripts/migrations/2026-06-16-framework-key-rename-migration.ts",
     "migrate:data": "npm run migrate:teams && npm run migrate:tasks && npm run migrate:framework-keys",
-    "test:integration": "tsx --test __tests__/integration/*.test.ts"
+    "test:integration": "tsx --test __tests__/integration/*.test.ts",
+    "sbom": "bash scripts/sbom/generate-sbom.sh",
+    "sbom:check": "bash scripts/sbom/generate-sbom.sh --check"
   },
   "dependencies": {
     "@boxyhq/metrics": "^0.2.10",

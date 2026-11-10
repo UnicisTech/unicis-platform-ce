@@ -12,6 +12,7 @@ import {
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
+import { logError, logInfo } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -139,9 +140,9 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
           userId: memberId,
         }),
       });
-      console.log('[Members] Synced role to Fleet for user', String(memberId));
+      logInfo('[Members] Synced role to Fleet for user', String(memberId));
     } catch (error) {
-      console.error('[Members] Failed to sync role to Fleet:', error);
+      logError('[Members] Failed to sync role to Fleet:', error);
       // Don't fail the request if Fleet sync fails
     }
   }

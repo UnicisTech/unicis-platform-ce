@@ -23,6 +23,10 @@ run({
   crontab,
   concurrency: Number.isFinite(concurrency) ? concurrency : 5,
 }).catch((error) => {
-  console.error('[worker] Fatal error:', error);
+  // bearer:disable javascript_lang_logger_leak
+  console.error(
+    '[worker] Fatal error:',
+    error instanceof Error ? error.message : 'unknown'
+  );
   process.exit(1);
 });

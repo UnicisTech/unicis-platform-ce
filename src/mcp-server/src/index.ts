@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import express from 'express';
+import helmet from 'helmet';
 import { registerTaskTools } from './tools/tasks.js';
 import {
   registerComplianceTools,
@@ -57,6 +58,8 @@ registerIncidentTools(server);
 
 async function runHTTP(): Promise<void> {
   const app = express();
+  app.disable('x-powered-by');
+  app.use(helmet());
   app.use(express.json());
 
   // Health check
@@ -77,6 +80,8 @@ async function runHTTP(): Promise<void> {
 
   const port = parseInt(process.env.PORT || '3000', 10);
   app.listen(port, () => {
+    // The port is a number parsed from PORT.
+    // bearer:disable javascript_lang_logger_leak
     console.error(`Unicis MCP server running on http://localhost:${port}/mcp`);
   });
 }
@@ -95,12 +100,22 @@ const transport = process.env.TRANSPORT || 'stdio';
 
 if (transport === 'http') {
   runHTTP().catch((err) => {
-    console.error('Server error:', err);
+    // Only the message is written; the error object can carry request data.
+    // bearer:disable javascript_lang_logger_leak
+    console.error(
+      'Server error:',
+      err instanceof Error ? err.message : 'unknown'
+    );
     process.exit(1);
   });
 } else {
   runStdio().catch((err) => {
-    console.error('Server error:', err);
+    // Only the message is written; the error object can carry request data.
+    // bearer:disable javascript_lang_logger_leak
+    console.error(
+      'Server error:',
+      err instanceof Error ? err.message : 'unknown'
+    );
     process.exit(1);
   });
 }

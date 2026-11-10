@@ -49,6 +49,8 @@ export const getServerSideProps = async (
   const { locale, query }: GetServerSidePropsContext = context;
   const slug = query.slug as string;
   const enrollmentToken =
+    // A type check on a query value, not a secret comparison.
+    // bearer:disable javascript_lang_observable_timing
     typeof query.fleetEnrollToken === 'string' ? query.fleetEnrollToken : null;
   const team = await getTeam({ slug });
 

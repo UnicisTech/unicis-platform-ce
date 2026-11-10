@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getCurrentPlan, hasRequiredPlan } from '@/lib/subscriptions';
 import env from '@/lib/env';
 import { getSession } from '@/lib/session';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -72,7 +73,7 @@ export default async function handler(
 
     return res.status(200).json({ hasPlan: true });
   } catch (error) {
-    console.error('Error checking plan:', error);
+    logError('Error checking plan:', error);
     return res
       .status(500)
       .json({ error: 'Internal Server Error', hasPlan: false });

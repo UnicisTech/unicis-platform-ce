@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { generateToken, validateEmail } from '@/lib/common';
 import { sendFleetPasswordResetEmail } from '@/lib/email/sendFleetPasswordResetEmail';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -50,18 +51,15 @@ export default async function handler(
     );
 
     if (!fleetAccountRes.ok) {
-      console.log(
-        '[FleetForgotPassword] No Fleet account found for user:',
-        email
-      );
+      logInfo('[FleetForgotPassword] No Fleet account found');
       return res
         .status(404)
         .json({ error: 'No Fleet account found for this user' });
     }
 
-    console.log('[FleetForgotPassword] Fleet account exists for user:', email);
+    logInfo('[FleetForgotPassword] Fleet account exists');
   } catch (error) {
-    console.error('[FleetForgotPassword] Error checking Fleet account:', error);
+    logError('[FleetForgotPassword] Error checking Fleet account:', error);
     return res.status(500).json({ error: 'Failed to verify Fleet account' });
   }
 

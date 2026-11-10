@@ -20,6 +20,7 @@ import { serializeForApi } from '@/lib/serialize';
 import { captureModuleError } from '@/lib/error-tracking';
 import { trackServerEvent } from '@/lib/matomo/server';
 import { MatomoEvent } from '@/lib/matomo/events';
+import { logError } from '@/lib/logger';
 
 const taskParametersSchema = z.object({
   slug: z.string().min(1),
@@ -162,7 +163,7 @@ export default async function handler(
     captureModuleError('incident', error, {
       method: req.method,
     });
-    console.error('Incident report operation failed', error);
+    logError('Incident report operation failed', error);
     return res.status(500).json({
       data: null,
       error: { message: 'Unable to save incident report' },
