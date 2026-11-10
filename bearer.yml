@@ -5,4 +5,4 @@
 # path findings there are not exploitable.
 scan:
   skip-path:
-    - "scripts/**"
+    - 'scripts/**'

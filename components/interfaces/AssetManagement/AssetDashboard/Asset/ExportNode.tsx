@@ -55,7 +55,7 @@ const ExportNode = ({
     },
   });
 
-  const onSubmit = (data: FormValues) => {
+  const onSubmit = (_data: FormValues) => {
     setVisible(false);
   };
 

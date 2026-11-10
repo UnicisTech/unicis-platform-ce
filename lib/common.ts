@@ -5,7 +5,6 @@ import {
   fleetAccessTokenCookieName,
   legacyFleetAccessTokenCookieName,
 } from '@/lib/fleet/cookies';
-import { logInfo } from '@/lib/logger';
 
 export const createRandomString = (length = 6) => {
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';

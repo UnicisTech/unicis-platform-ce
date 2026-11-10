@@ -366,10 +366,10 @@ bearer scan . --format html --output bearer-report.html    # HTML report
 
 Every merge request runs two extra jobs ([.gitlab-ci.yml](.gitlab-ci.yml)):
 
-| Job           | Stage      | What it does                                                                                                                                                                                                                                                                                               |
-| ------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bearer_scan` | `security` | Scans the code, saves `bearer-report.html` as a job artifact, shows findings in the merge request security widget, prints them in the log and **fails the pipeline if there is any finding**. It also runs on the default branch. Someone has to fix the findings and push until the scan reports zero.    |
-| `sbom_syft`   | `sbom`     | Regenerates `sbom-cyclonedx.xml` and `sbom-spdx.json` with Syft and fails if they differ from the committed files. CI never pushes commits (GitLab Free has no project access tokens): run `npm run sbom` and commit the two files, or download them from the job's artifacts. |
+| Job           | Stage      | What it does                                                                                                                                                                                                                                                                                            |
+| ------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bearer_scan` | `security` | Scans the code, saves `bearer-report.html` as a job artifact, shows findings in the merge request security widget, prints them in the log and **fails the pipeline if there is any finding**. It also runs on the default branch. Someone has to fix the findings and push until the scan reports zero. |
+| `sbom_syft`   | `sbom`     | Regenerates `sbom-cyclonedx.xml` and `sbom-spdx.json` with Syft and fails if they differ from the committed files. CI never pushes commits (GitLab Free has no project access tokens): run `npm run sbom` and commit the two files, or download them from the job's artifacts.                          |
 
 To make the gate binding, enable **Settings > Merge requests > Pipelines must succeed** and protect `main`. Tool versions are pinned in the `BEARER_VERSION` and `SYFT_VERSION` variables.
 

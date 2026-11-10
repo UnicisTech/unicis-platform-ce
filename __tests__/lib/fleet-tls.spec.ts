@@ -3,10 +3,13 @@ jest.mock('../../lib/env', () => ({ __esModule: true, default: {} }));
 jest.mock('../../lib/fleet/mock/config', () => ({
   isFleetMockEnabled: () => false,
 }));
-jest.mock('../../lib/fleet/cookies', () => ({ clearFleetAccessToken: jest.fn() }));
+jest.mock('../../lib/fleet/cookies', () => ({
+  clearFleetAccessToken: jest.fn(),
+}));
 
 const load = () => {
   jest.isolateModules(() => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('../../lib/fleet/apiBase');
   });
   return process.env.NODE_TLS_REJECT_UNAUTHORIZED;
