@@ -94,6 +94,32 @@ export const createLicenseStore = ({
     };
   };
 
+  const state = (
+    row: StoredRow | null,
+    hostingType: HostingType
+  ): LicenseState => {
+    if (!row) return { status: 'unverified' };
+    if (row.lastAuthoritativeStatus !== 'VERIFIED') {
+      const statuses = {
+        UNVERIFIED: 'unverified',
+        INVALID: 'invalid',
+        REVOKED: 'revoked',
+        EXPIRED: 'expired',
+        CLOCK_ERROR: 'clock-error',
+      } as const;
+      return { status: statuses[row.lastAuthoritativeStatus] };
+    }
+    try {
+      return {
+        status: 'verified',
+        snapshot: restore(row, hostingType).snapshot,
+        refreshUnavailable: row.refreshUnavailable,
+      };
+    } catch {
+      return { status: 'invalid' };
+    }
+  };
+
   const persist = async (
     tx: Prisma.TransactionClient,
     teamId: string,
@@ -346,26 +372,19 @@ export const createLicenseStore = ({
         where: { teamId },
         select: storedSelect,
       });
-      if (!row) return { status: 'unverified' };
-      if (row.lastAuthoritativeStatus !== 'VERIFIED') {
-        const statuses = {
-          UNVERIFIED: 'unverified',
-          INVALID: 'invalid',
-          REVOKED: 'revoked',
-          EXPIRED: 'expired',
-          CLOCK_ERROR: 'clock-error',
-        } as const;
-        return { status: statuses[row.lastAuthoritativeStatus] };
-      }
-      try {
-        return {
-          status: 'verified',
-          snapshot: restore(row, hostingType).snapshot,
-          refreshUnavailable: row.refreshUnavailable,
-        };
-      } catch {
-        return { status: 'invalid' };
-      }
+      return state(row, hostingType);
+    },
+    /** One committed row supplies both display and effective access state. */
+    async getDetails(teamId: string, hostingType: HostingType) {
+      team(teamId);
+      const row = await db.teamLicense.findUnique({
+        where: { teamId },
+        select: storedSelect,
+      });
+      return {
+        summary: row ? summarize(row, hostingType) : null,
+        state: state(row, hostingType),
+      };
     },
     async getKey(teamId: string): Promise<string | null> {
       team(teamId);

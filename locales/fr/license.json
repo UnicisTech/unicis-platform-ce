@@ -1,0 +1,53 @@
+{
+  "title": "Licence de l’équipe",
+  "description": "Activez ou vérifiez la licence payante de cette équipe.",
+  "team-id": "Identifiant de l’équipe",
+  "issuance-hint": "Indiquez cet identifiant et le type d’hébergement lors de votre demande de licence.",
+  "hosting-type": "Type d’hébergement",
+  "hosting-saas": "Hébergé par Unicis (SaaS)",
+  "hosting-selfhosted": "Auto-hébergé",
+  "status": "État de la licence",
+  "effective-tier": "Accès actuellement autorisé",
+  "licensed-tier": "Dernière offre payante confirmée",
+  "expiry": "Expiration de la licence",
+  "last-check": "Dernière vérification réussie",
+  "key": "Clé enregistrée",
+  "none": "Aucune",
+  "loading": "Chargement de l’état de la licence…",
+  "retry": "Réessayer",
+  "activation-label": "Clé de licence",
+  "activate": "Activer la licence",
+  "replace": "Remplacer la licence",
+  "recheck": "Vérifier à nouveau",
+  "online-disabled": "La vérification en ligne des licences est désactivée pour cette installation.",
+  "grace-notice": "La dernière licence confirmée reste temporairement active pendant le retard de vérification.",
+  "success-activated": "Licence activée.",
+  "success-rechecked": "Licence vérifiée et état mis à jour.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "Aucune licence vérifiée",
+    "verified": "Valide",
+    "invalid": "Invalide",
+    "revoked": "Révoquée",
+    "expired": "Expirée",
+    "clock-error": "L’horloge du serveur doit être vérifiée",
+    "grace": "Vérification retardée ; accès temporaire",
+    "grace-exhausted": "Vérification en retard ; accès payant terminé"
+  },
+  "errors": {
+    "session": "Reconnectez-vous pour gérer la licence.",
+    "forbidden": "Seul un administrateur de l’équipe peut gérer sa licence.",
+    "request": "La demande n’a pas pu être traitée. Rechargez la page et réessayez.",
+    "rate-limit": "Trop de demandes de licence. Attendez une minute puis réessayez.",
+    "invalid": "La licence est invalide, inactive, expirée ou destinée à une autre équipe ou un autre type d’hébergement.",
+    "verification": "LicenseGate est inaccessible ou sa réponse n’a pas pu être vérifiée. Réessayez plus tard.",
+    "unavailable": "La gestion des licences est indisponible. Réessayez ou contactez l’exploitant.",
+    "not-online": "Aucune licence en ligne à vérifier.",
+    "busy": "Une vérification est déjà en cours. Réessayez dans un instant.",
+    "conflict": "La licence a changé pendant cette demande. Son état a été actualisé."
+  }
+}

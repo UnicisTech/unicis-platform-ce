@@ -1,0 +1,53 @@
+{
+  "title": "Team license",
+  "description": "Activate or check the paid license for this team.",
+  "team-id": "Team ID",
+  "issuance-hint": "Provide this team ID and hosting type when requesting a license.",
+  "hosting-type": "Hosting type",
+  "hosting-saas": "Hosted by Unicis (SaaS)",
+  "hosting-selfhosted": "Self-hosted",
+  "status": "License status",
+  "effective-tier": "Current licensed access",
+  "licensed-tier": "Last confirmed paid plan",
+  "expiry": "License expires",
+  "last-check": "Last successful check",
+  "key": "Saved key",
+  "none": "None",
+  "loading": "Loading license status…",
+  "retry": "Try again",
+  "activation-label": "License key",
+  "activate": "Activate license",
+  "replace": "Replace license",
+  "recheck": "Check again",
+  "online-disabled": "Online license verification is disabled for this deployment.",
+  "grace-notice": "The last confirmed license remains active temporarily while verification is delayed.",
+  "success-activated": "License activated.",
+  "success-rechecked": "License checked and status updated.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "No verified license",
+    "verified": "Valid",
+    "invalid": "Invalid",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "clock-error": "Server clock needs attention",
+    "grace": "Verification delayed; temporary access",
+    "grace-exhausted": "Verification overdue; paid access ended"
+  },
+  "errors": {
+    "session": "Sign in again to manage the license.",
+    "forbidden": "Only a team administrator can manage its license.",
+    "request": "The request could not be processed. Reload the page and try again.",
+    "rate-limit": "Too many license requests. Wait a minute and try again.",
+    "invalid": "The license is invalid, inactive, expired, or issued for another team or hosting type.",
+    "verification": "LicenseGate could not be reached or its response could not be verified. Try again later.",
+    "unavailable": "License management is unavailable. Try again or contact the deployment operator.",
+    "not-online": "There is no online license to recheck.",
+    "busy": "A license check is already running. Try again shortly.",
+    "conflict": "The license changed during this request. Its status has been refreshed."
+  }
+}

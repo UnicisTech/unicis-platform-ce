@@ -1,0 +1,258 @@
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'next-i18next';
+import useSWR from 'swr';
+import { Loader2 } from 'lucide-react';
+import {
+  ManagementCard,
+  ManagementCardContent,
+  ManagementCardHeader,
+} from '@/components/shared/ManagementCard';
+import { Button } from '@/components/shadcn/ui/button';
+import { Input } from '@/components/shadcn/ui/input';
+import { Label } from '@/components/shadcn/ui/label';
+import type {
+  LicenseManagementErrorCode,
+  LicenseManagementResponse,
+} from '@/types/license';
+
+const fetchStatus = async (url: string): Promise<LicenseManagementResponse> => {
+  const response = await fetch(url, {
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+  if (!response.ok) throw new Error('License status unavailable');
+  return response.json();
+};
+
+/** Rendered only for a session ADMIN by the settings page. The API repeats
+ * authorization against current membership; this component grants no access.
+ */
+const TeamLicenseSettings = ({
+  teamId,
+  teamSlug,
+}: {
+  teamId: string;
+  teamSlug: string;
+}) => {
+  const { t, i18n } = useTranslation('license');
+  const url = `/api/teams/${encodeURIComponent(teamSlug)}/license`;
+  const {
+    data: response,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR(url, fetchStatus, {
+    shouldRetryOnError: false,
+  });
+  const data = response?.data?.teamId === teamId ? response.data : null;
+  const [licenseKey, setLicenseKey] = useState('');
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<{
+    error: boolean;
+    text: string;
+  } | null>(null);
+  const errors: Record<LicenseManagementErrorCode, string> = {
+    UNAUTHENTICATED: t('errors.session'),
+    FORBIDDEN: t('errors.forbidden'),
+    INVALID_REQUEST: t('errors.request'),
+    INVALID_ORIGIN: t('errors.request'),
+    UNSUPPORTED_MEDIA_TYPE: t('errors.request'),
+    PAYLOAD_TOO_LARGE: t('errors.request'),
+    RATE_LIMITED: t('errors.rate-limit'),
+    METHOD_NOT_ALLOWED: t('errors.request'),
+    LICENSE_INVALID: t('errors.invalid'),
+    LICENSE_VERIFICATION_UNAVAILABLE: t('errors.verification'),
+    LICENSE_MANAGEMENT_UNAVAILABLE: t('errors.unavailable'),
+    LICENSE_ONLINE_DISABLED: t('online-disabled'),
+    LICENSE_NOT_ONLINE: t('errors.not-online'),
+    LICENSE_BUSY: t('errors.busy'),
+    LICENSE_CONFLICT: t('errors.conflict'),
+  };
+  const tiers = {
+    COMMUNITY: t('tiers.community'),
+    PREMIUM: t('tiers.premium'),
+    ULTIMATE: t('tiers.ultimate'),
+  };
+  const statuses = {
+    unverified: t('statuses.unverified'),
+    verified: t('statuses.verified'),
+    invalid: t('statuses.invalid'),
+    revoked: t('statuses.revoked'),
+    expired: t('statuses.expired'),
+    'clock-error': t('statuses.clock-error'),
+    grace: t('statuses.grace'),
+    'grace-exhausted': t('statuses.grace-exhausted'),
+  };
+  const date = (value: string | null) =>
+    value
+      ? new Intl.DateTimeFormat(i18n.language, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(new Date(value))
+      : t('none');
+
+  const submit = async (recheck: boolean) => {
+    if (pending) return;
+    setPending(true);
+    setMessage(null);
+    const body = recheck ? {} : { licenseKey: licenseKey.trim() };
+    // Clear the input on submission, including failed candidates. Never put the
+    // credential in SWR, storage, navigation, analytics or error messages.
+    setLicenseKey('');
+    try {
+      const result = await fetch(recheck ? `${url}/recheck` : url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Unicis-License-Request': '1',
+        },
+        body: JSON.stringify(body),
+      });
+      const json = (await result.json()) as LicenseManagementResponse;
+      if (result.ok && json.data?.teamId === teamId && !json.error) {
+        await mutate(json, { revalidate: false });
+        setMessage({
+          error: false,
+          text: recheck ? t('success-rechecked') : t('success-activated'),
+        });
+      } else {
+        // A recheck may have persisted an authoritative rejection or outage.
+        await mutate();
+        const code = json.error?.code;
+        setMessage({
+          error: true,
+          text:
+            code && Object.hasOwn(errors, code)
+              ? errors[code]
+              : t('errors.unavailable'),
+        });
+      }
+    } catch {
+      setMessage({ error: true, text: t('errors.unavailable') });
+      await mutate().catch(() => undefined);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const activate = (event: FormEvent) => {
+    event.preventDefault();
+    void submit(false);
+  };
+
+  return (
+    <ManagementCard>
+      <ManagementCardHeader title={t('title')} description={t('description')} />
+      <ManagementCardContent className="space-y-4 p-4">
+        <div className="space-y-1 text-sm">
+          <Label>{t('team-id')}</Label>
+          <p className="break-all font-mono">{teamId}</p>
+          <p className="text-muted-foreground">{t('issuance-hint')}</p>
+        </div>
+        {isLoading && <p role="status">{t('loading')}</p>}
+        {error && (
+          <div role="alert" className="space-y-2">
+            <p>{t('errors.unavailable')}</p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void mutate().catch(() => undefined)}
+            >
+              {t('retry')}
+            </Button>
+          </div>
+        )}
+        {data && (
+          <>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-muted-foreground">{t('hosting-type')}</dt>
+                <dd>
+                  {data.hostingType === 'saas'
+                    ? t('hosting-saas')
+                    : t('hosting-selfhosted')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('status')}</dt>
+                <dd>{statuses[data.status]}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('effective-tier')}</dt>
+                <dd>{tiers[data.effectiveTier]}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('licensed-tier')}</dt>
+                <dd>
+                  {data.licensedTier ? tiers[data.licensedTier] : t('none')}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('expiry')}</dt>
+                <dd>{date(data.licenseExpiresAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('last-check')}</dt>
+                <dd>{date(data.verifiedAt)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t('key')}</dt>
+                <dd>{data.keyLast4 ? `••••${data.keyLast4}` : t('none')}</dd>
+              </div>
+            </dl>
+            {data.status === 'grace' && (
+              <p role="status">{t('grace-notice')}</p>
+            )}
+            {!data.onlineEnabled && <p role="status">{t('online-disabled')}</p>}
+          </>
+        )}
+        <form onSubmit={activate} className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor={`license-key-${teamId}`}>
+              {t('activation-label')}
+            </Label>
+            <Input
+              id={`license-key-${teamId}`}
+              type="password"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={1024}
+              value={licenseKey}
+              onChange={(event) => setLicenseKey(event.target.value)}
+              disabled={pending || !data?.onlineEnabled}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="submit"
+              disabled={pending || !data?.onlineEnabled || !licenseKey.trim()}
+            >
+              {pending && (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              )}
+              {data?.source ? t('replace') : t('activate')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={
+                pending || !data?.onlineEnabled || data.source !== 'ONLINE'
+              }
+              onClick={() => void submit(true)}
+            >
+              {t('recheck')}
+            </Button>
+          </div>
+        </form>
+        {message && (
+          <p role={message.error ? 'alert' : 'status'}>{message.text}</p>
+        )}
+      </ManagementCardContent>
+    </ManagementCard>
+  );
+};
+
+export default TeamLicenseSettings;

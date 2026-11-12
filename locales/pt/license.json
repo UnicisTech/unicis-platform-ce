@@ -1,0 +1,53 @@
+{
+  "title": "Licença da equipe",
+  "description": "Ative ou verifique a licença paga desta equipe.",
+  "team-id": "ID da equipe",
+  "issuance-hint": "Informe este ID e o tipo de hospedagem ao solicitar uma licença.",
+  "hosting-type": "Tipo de hospedagem",
+  "hosting-saas": "Hospedado pela Unicis (SaaS)",
+  "hosting-selfhosted": "Hospedagem própria",
+  "status": "Status da licença",
+  "effective-tier": "Acesso autorizado atualmente",
+  "licensed-tier": "Último plano pago confirmado",
+  "expiry": "Validade da licença",
+  "last-check": "Última verificação bem-sucedida",
+  "key": "Chave salva",
+  "none": "Nenhuma",
+  "loading": "Carregando o status da licença…",
+  "retry": "Tentar novamente",
+  "activation-label": "Chave de licença",
+  "activate": "Ativar licença",
+  "replace": "Substituir licença",
+  "recheck": "Verificar novamente",
+  "online-disabled": "A verificação de licenças online está desativada para esta instalação.",
+  "grace-notice": "A última licença confirmada permanece ativa temporariamente enquanto a verificação está atrasada.",
+  "success-activated": "Licença ativada.",
+  "success-rechecked": "Licença verificada e status atualizado.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "Nenhuma licença verificada",
+    "verified": "Válida",
+    "invalid": "Inválida",
+    "revoked": "Revogada",
+    "expired": "Expirada",
+    "clock-error": "Verifique o relógio do servidor",
+    "grace": "Verificação atrasada; acesso temporário",
+    "grace-exhausted": "Prazo de verificação excedido; acesso pago encerrado"
+  },
+  "errors": {
+    "session": "Entre novamente para gerenciar a licença.",
+    "forbidden": "Somente um administrador da equipe pode gerenciar a licença.",
+    "request": "Não foi possível processar a solicitação. Recarregue a página e tente novamente.",
+    "rate-limit": "Muitas solicitações de licença. Aguarde um minuto e tente novamente.",
+    "invalid": "A licença é inválida, está inativa, expirou ou foi emitida para outra equipe ou tipo de hospedagem.",
+    "verification": "Não foi possível acessar o LicenseGate ou verificar sua resposta. Tente novamente mais tarde.",
+    "unavailable": "O gerenciamento de licenças está indisponível. Tente novamente ou contate o operador.",
+    "not-online": "Não há licença online para verificar novamente.",
+    "busy": "Uma verificação já está em andamento. Tente novamente em instantes.",
+    "conflict": "A licença mudou durante esta solicitação. O status foi atualizado."
+  }
+}

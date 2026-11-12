@@ -1,8 +1,8 @@
 # LicenseGate: implementation plan
 
-Created: 2026-11-08; updated: 2026-11-10.
+Created: 2026-11-08; updated: 2026-11-12.
 
-**Status: iterations 1–3 completed on 2026-11-09 and simplified on 2026-11-10; iteration 4 completed on 2026-11-10; iterations 5–14 have not started.** Iteration 1 produced the [access inventory](licensegate-access-inventory.en.md), [source index](licensegate-access-inventory.json), and [shared v1 contract](licensegate-contract-v1.en.md). Iteration 2 adds the server entitlement policy; iteration 3 adds additive storage, encryption, and signature verification. Existing API/UI entry points have not switched to the new authority. The migration has been applied only to a disposable PostgreSQL database; the application database and deployment are unchanged. The private LicenseGate GitLab repository is still pending from the customer. Each subsequent iteration should have its own change and verification; split feature enforcement into smaller changes per feature group.
+**Status: iterations 1–4 are complete; iteration 5 has a local baseline but still needs production deployment evidence; iteration 6's signed backend is implemented and verified locally; iteration 7 is implemented and tested locally on 2026-11-12. Iterations 8–14 have not started.** The [issuer report](licensegate-implementation-report.en.md) covers the separate repository. The new management API/UI uses verified licenses; other existing feature entry points have not switched authority yet. The migration has been applied only to disposable PostgreSQL databases; the application database and production deployments are unchanged. Each subsequent iteration should have its own change and verification; split feature enforcement into smaller changes per feature group.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -19,7 +19,7 @@ Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.m
 
 ## Iteration order and dependencies
 
-Iterations 1–4 are complete; all remaining iterations are **not started**. Iteration 5 requires the private LicenseGate repository and Docker deployment details from the customer/DevOps. Test fixtures must not become a production license provider.
+Iterations 1–4 and local iteration 7 are complete. Iterations 5–6 have local source/build/backend evidence; actual SOC source parity, production database history, operator browser acceptance, and deployment remain release requirements. Iteration 7 uses the actual modified issuer source in isolated tests. Test fixtures must not become a production license provider.
 
 | Iteration | Deliverable                                                       | Depends on                                                                   |
 | --------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -110,7 +110,7 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 ## 5. Establish the private LicenseGate source and Docker baseline
 
-**Dependency: the customer supplies the empty private GitLab repository; DevOps supplies deployment information.**
+**Dependency: use the user's copied LicenseGate source; confirm the private GitLab remote and deployed baseline with DevOps.** Give the implementing agent the [issuer handoff](licensegate-issuer-handoff.en.md) and [shared contract](licensegate-contract-v1.en.md). A local source copy does not prove that it matches the running Docker image.
 
 - [ ] Obtain redacted Compose configuration, image tags/digests, available source/build paths and revision, database volume details, and backup/restore procedures. Identify what is actually deployed; do not assume it matches current upstream.
 - [ ] Populate the private repository with the appropriate upstream history and any existing local changes. Preserve ELv2 notices, mark modifications, and record upstream tracking and the base commit.
@@ -118,22 +118,39 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 **Complete when:** DevOps can reproduce the baseline from a pinned commit and run it without replacing the live service or losing persistent data. This iteration does not deploy the new licensing protocol.
 
+**Local evidence available:** the issuer agent reports Docker baseline/final image builds, migration over populated synthetic records, rollback compatibility, and source/image hash comparison. The GitLab remote is configured in the local checkout; its implementation was uncommitted at review. Actual deployed images, source parity, migration history, volumes, and restoration evidence remain outstanding. See the [report](licensegate-implementation-report.en.md); do not mark production baseline acceptance complete based on local tests.
+
 ## 6. Extend LicenseGate with signed online license data
 
-- [ ] Store authoritative Unicis tier, team binding, hosting type, and expiry, with operator editing through the existing administration flow. Do not trust equivalent values supplied by the license holder or logged request metadata.
-- [ ] Add the versioned online verification endpoint from iteration 1. Put the key in the HTTPS request body, authenticate current results/freshness, and sign the complete relevant response, including definitive negative outcomes. Preserve existing API compatibility.
-- [ ] Use a dedicated entitlement-signing key, separate from the account's generic RSA challenge-signing key. Restrict algorithms, supply public-key/key-ID configuration, and establish a rotation procedure without distributing private material.
-- [ ] Verify expiry, deactivation, tier changes, wrong team/hosting type, and safe error/log behavior. Do not let arbitrary challenge data become authoritative signed entitlements.
+- [x] Store authoritative Unicis tier, team binding, hosting type, and expiry, with operator editing through the existing administration flow. Do not trust equivalent values supplied by the license holder or logged request metadata.
+- [x] Add the versioned online verification endpoint from iteration 1. Put the key in the HTTPS request body, authenticate current results/freshness, and sign the complete relevant response, including definitive negative outcomes. Preserve existing API compatibility.
+- [x] Use a dedicated entitlement-signing key, separate from the account's generic RSA challenge-signing key. Restrict algorithms, supply public-key/key-ID configuration, and establish a rotation procedure without distributing private material.
+- [x] Verify expiry, deactivation, tier changes, wrong team/hosting type, and safe error/log behavior. Do not let arbitrary challenge data become authoritative signed entitlements.
 
 **Complete when:** an isolated LicenseGate deployment passes real signature and lifecycle checks using dedicated test licenses. The platform can consume the documented contract; production deployment is a separate coordinated step.
 
+**Local backend complete:** the [issuer report](licensegate-implementation-report.en.md) and the platform's fresh cross-repository checks establish v1 interoperability. The existing LicenseGate frontend has inherited type-check failures and still needs operator browser acceptance. Confirm actual SOC baseline, commit/image version, provisioning, and final HTTPS/trust before enabling production requests. Offline issuance is not included.
+
 ## 7. Add team-admin activation and connect the real online flow
 
-- [ ] Add team-scoped status, activation/replacement, and recheck endpoints with the agreed ADMIN permission, request validation, rate limiting, and audit events. Keep license management available when the team lacks paid access. Add minimal lifecycle logging that does not disappear behind the current [Ultimate-only audit gate](../../lib/retraced.ts).
-- [ ] Add the team license settings UI: current licensed tier, status, expiry, last successful check, masked key, activation, and recheck. Expose the team identifier needed for manual issuance. Do not add an instance-admin role or a self-service LicenseGate customer portal.
-- [ ] Connect to the modified service from iteration 6 and verify actual signatures. Changing expiry/tier in LicenseGate must update the platform at its next refresh using the same key; retain the previous valid license if a replacement candidate fails.
+- [x] Add team-scoped status, activation/replacement, and recheck endpoints with the agreed ADMIN permission, request validation, rate limiting, and audit events. Keep license management available when the team lacks paid access. Add minimal lifecycle logging that does not disappear behind the current [Ultimate-only audit gate](../../lib/retraced.ts).
+- [x] Add the team license settings UI: current licensed tier, status, expiry, last successful check, masked key, activation, and recheck. Expose the team identifier needed for manual issuance. Do not add an instance-admin role or a self-service LicenseGate customer portal.
+- [x] Connect to the modified service from iteration 6 and verify actual signatures. Changing expiry/tier in LicenseGate must update the platform at its next refresh using the same key; retain the previous valid license if a replacement candidate fails.
 
 **Complete when:** one team's ADMIN can activate and recheck its license, unauthorized users cannot manage it, and team A cannot inspect or change team B's license. Online SaaS and self-hosted licenses cannot cross hosting types.
+
+**Implemented locally (2026-11-12):**
+
+- [Management handlers](../../lib/licensing/management.ts), [session/database wiring](../../lib/licensing/management-server.ts), and the two team-scoped Pages API routes provide GET status, POST activation/replacement, and POST recheck. Real current membership must be ADMIN; OWNER, other roles, and Authorization-header/bearer requests are rejected before license state or network work. Management has no paid-plan prerequisite.
+- POST requires the configured `APP_URL` origin, `X-Unicis-License-Request: 1`, and JSON. A bounded raw parser rejects duplicate/extra fields, malformed UTF-8, compression, and bodies over 4 KiB; credentials do not become `req.body`. A shared process budget permits five mutation attempts per team per minute; multiple replicas still need coordinated ingress limiting. Operational JSON lifecycle logs contain only action/time/actor/team/result, independently of the paid audit feature.
+- The [settings card](../../components/team/TeamLicenseSettings.tsx) is rendered only for the session ADMIN's current team. It shows team ID/hosting, effective and last confirmed paid tiers, status, expiry, last successful check, and masked key. It clears submitted credentials and reloads committed status after a rejected recheck. The new namespace covers all seven configured languages.
+- [Runtime status](../../lib/licensing/runtime.ts) derives display and effective access from one committed row. Invalid replacement candidates preserve the prior credential/proof; authenticated recheck denials persist their terminal state, and later outages cannot restore paid access. No schema additions were needed.
+- [Cross-repository integration](../../tests/integration/license-issuer.ts) reads the actual modified issuer checkout and uses a tmpfs MySQL database, temporary PostgreSQL database, generated ephemeral signing key, and trusted loopback HTTPS bridge. It exercises SaaS/self-hosted activation, renewal/tier changes, scheduled refresh, invalid/cross-hosting replacement, revocation/outage, expiry/restoration, and current database role removal. Authentication is a fixture session; production `getSession` wiring and role checks are covered separately by Jest. This is not a live SOC or full browser/NextAuth acceptance test.
+- Separate smoke checks start the actual Next.js application against disposable PostgreSQL and authenticate through NextAuth with a temporary signed session JWT. HTTP checks confirm anonymous/OWNER rejection, Community status, same-origin protection, disabled online verification, and one shared budget across the actual activation/recheck routes. Headless Chrome renders the settings card with a real session and confirms Community status and disabled online controls; external browser requests are blocked. The screenshot was visually inspected. This smoke uses online verification disabled, not the deployed issuer.
+
+**Validation:** 44 Jest suites / 436 tests; 29 independent platform PostgreSQL/queue/HTTPS tests plus 10 actual-issuer integration tests (including the parent test); type checking, scoped ESLint, formatting, and real Next.js/NextAuth/Chrome smoke checks. The full i18n checker still fails on exactly the same 300 preexisting issue entries as HEAD; the new namespace adds none. Temporary databases and test services are stopped after validation. The original customer draft is unchanged.
+
+**Release conditions remain:** deploy/configure the reviewed issuer, apply the platform migration through the normal controlled process, verify final-origin HTTPS/public-key provisioning and a production browser session, and select production durations before setting `LICENSEGATE_ALLOW_NETWORK=true`. Existing feature enforcement remains iterations 8–11, and offline support remains 12–13. No customer key or production database/service was changed.
 
 ## 8. Apply server enforcement in small feature batches
 

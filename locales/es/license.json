@@ -1,0 +1,53 @@
+{
+  "title": "Licencia del equipo",
+  "description": "Activa o comprueba la licencia de pago de este equipo.",
+  "team-id": "ID del equipo",
+  "issuance-hint": "Indica este ID y el tipo de alojamiento al solicitar una licencia.",
+  "hosting-type": "Tipo de alojamiento",
+  "hosting-saas": "Alojado por Unicis (SaaS)",
+  "hosting-selfhosted": "Alojamiento propio",
+  "status": "Estado de la licencia",
+  "effective-tier": "Acceso autorizado actualmente",
+  "licensed-tier": "Último plan de pago confirmado",
+  "expiry": "Vencimiento de la licencia",
+  "last-check": "Última comprobación correcta",
+  "key": "Clave guardada",
+  "none": "Ninguna",
+  "loading": "Cargando el estado de la licencia…",
+  "retry": "Reintentar",
+  "activation-label": "Clave de licencia",
+  "activate": "Activar licencia",
+  "replace": "Reemplazar licencia",
+  "recheck": "Comprobar de nuevo",
+  "online-disabled": "La comprobación de licencias en línea está desactivada para esta instalación.",
+  "grace-notice": "La última licencia confirmada permanece activa temporalmente mientras se retrasa la comprobación.",
+  "success-activated": "Licencia activada.",
+  "success-rechecked": "Licencia comprobada y estado actualizado.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "Sin licencia verificada",
+    "verified": "Válida",
+    "invalid": "Inválida",
+    "revoked": "Revocada",
+    "expired": "Caducada",
+    "clock-error": "Revisa el reloj del servidor",
+    "grace": "Comprobación retrasada; acceso temporal",
+    "grace-exhausted": "Comprobación pendiente; acceso de pago finalizado"
+  },
+  "errors": {
+    "session": "Vuelve a iniciar sesión para gestionar la licencia.",
+    "forbidden": "Solo un administrador del equipo puede gestionar su licencia.",
+    "request": "No se pudo procesar la solicitud. Recarga la página e inténtalo de nuevo.",
+    "rate-limit": "Demasiadas solicitudes de licencia. Espera un minuto y vuelve a intentarlo.",
+    "invalid": "La licencia no es válida, está inactiva, ha caducado o pertenece a otro equipo o tipo de alojamiento.",
+    "verification": "No se pudo contactar con LicenseGate o verificar su respuesta. Inténtalo más tarde.",
+    "unavailable": "La gestión de licencias no está disponible. Inténtalo de nuevo o contacta con el operador.",
+    "not-online": "No hay ninguna licencia en línea que comprobar.",
+    "busy": "Ya hay una comprobación en curso. Inténtalo de nuevo en un momento.",
+    "conflict": "La licencia cambió durante esta solicitud. Su estado se ha actualizado."
+  }
+}

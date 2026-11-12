@@ -14,7 +14,10 @@ const spec = (
   runAt,
   maxAttempts: 5,
 });
-type Runtime = ReturnType<typeof getLicenseRuntime>;
+type Runtime = Pick<
+  ReturnType<typeof getLicenseRuntime>,
+  'policy' | 'listOnline' | 'refresh'
+>;
 
 export const createLicenseTasks = (
   getRuntime: () => Runtime = getLicenseRuntime,

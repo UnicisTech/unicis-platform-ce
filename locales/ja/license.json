@@ -1,0 +1,53 @@
+{
+  "title": "チームのライセンス",
+  "description": "このチームの有料ライセンスを有効化または確認します。",
+  "team-id": "チームID",
+  "issuance-hint": "ライセンスを申請する際は、このチームIDとホスティング種別を伝えてください。",
+  "hosting-type": "ホスティング種別",
+  "hosting-saas": "Unicisによるホスティング（SaaS）",
+  "hosting-selfhosted": "セルフホスト",
+  "status": "ライセンスの状態",
+  "effective-tier": "現在ライセンスで許可されているアクセス",
+  "licensed-tier": "最後に確認された有料プラン",
+  "expiry": "ライセンスの有効期限",
+  "last-check": "最後に成功した確認",
+  "key": "保存済みのキー",
+  "none": "なし",
+  "loading": "ライセンスの状態を読み込み中…",
+  "retry": "再試行",
+  "activation-label": "ライセンスキー",
+  "activate": "ライセンスを有効化",
+  "replace": "ライセンスを置換",
+  "recheck": "再確認",
+  "online-disabled": "この環境ではオンラインでのライセンス確認が無効になっています。",
+  "grace-notice": "確認が遅れている間、最後に確認されたライセンスは一時的に有効です。",
+  "success-activated": "ライセンスを有効化しました。",
+  "success-rechecked": "ライセンスを確認し、状態を更新しました。",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "確認済みのライセンスなし",
+    "verified": "有効",
+    "invalid": "無効",
+    "revoked": "取り消し済み",
+    "expired": "期限切れ",
+    "clock-error": "サーバーの時刻を確認してください",
+    "grace": "確認遅延中・一時的なアクセス",
+    "grace-exhausted": "確認期限超過・有料アクセス終了"
+  },
+  "errors": {
+    "session": "ライセンスを管理するには、再度ログインしてください。",
+    "forbidden": "ライセンスを管理できるのはチーム管理者のみです。",
+    "request": "リクエストを処理できませんでした。ページを再読み込みして、もう一度お試しください。",
+    "rate-limit": "ライセンスへのリクエストが多すぎます。1分待ってから再試行してください。",
+    "invalid": "ライセンスが無効、停止中、期限切れ、または別のチームやホスティング種別向けです。",
+    "verification": "LicenseGateに接続できないか、応答を検証できませんでした。後でもう一度お試しください。",
+    "unavailable": "ライセンス管理を利用できません。再試行するか、環境の運用担当者にお問い合わせください。",
+    "not-online": "再確認できるオンラインライセンスがありません。",
+    "busy": "ライセンスの確認はすでに実行中です。しばらくしてから再試行してください。",
+    "conflict": "リクエスト中にライセンスが変更されました。状態を更新しました。"
+  }
+}

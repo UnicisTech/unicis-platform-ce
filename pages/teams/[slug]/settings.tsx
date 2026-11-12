@@ -12,8 +12,9 @@ import type { GetServerSidePropsContext } from 'next';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { getTeamAccess } from '@/lib/teams';
+import TeamLicenseSettings from '@/components/team/TeamLicenseSettings';
 
-const Settings = ({ teamFeatures }) => {
+const Settings = ({ teamFeatures, licenseAdminTeamId }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
 
@@ -34,6 +35,13 @@ const Settings = ({ teamFeatures }) => {
       <TeamTab activeTab="settings" team={team} teamFeatures={teamFeatures} />
       <div className="space-y-6">
         <TeamSettings team={team} />
+        {licenseAdminTeamId === team.id && (
+          <TeamLicenseSettings
+            key={team.id}
+            teamId={team.id}
+            teamSlug={team.slug}
+          />
+        )}
         <CSCSettings team={team} />
         <AccessControl resource="task" actions={['read']} slug={team.slug}>
           <TaskRecurrencesSettings team={team} />
@@ -59,8 +67,12 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   return {
     props: {
-      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+      ...(locale
+        ? await serverSideTranslations(locale, ['common', 'license'])
+        : {}),
       teamFeatures: access.teamFeatures,
+      licenseAdminTeamId:
+        access.teamMember.role === 'ADMIN' ? access.team.id : null,
     },
   };
 }

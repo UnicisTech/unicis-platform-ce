@@ -1,4 +1,5 @@
 import { createLicenseStore, LicenseStoreError } from '@/models/license';
+import type { TeamLicenseStatus } from '@/types/license';
 import {
   licenseNetworkAllowed,
   readLicenseRuntimeConfig,
@@ -30,6 +31,36 @@ export const createLicenseRuntime = ({
 }) => ({
   policy: config.policy,
   listOnline: store.listOnline,
+  async status(teamId: string): Promise<TeamLicenseStatus> {
+    const { summary, state } = await store.getDetails(
+      teamId,
+      config.hostingType
+    );
+    const entitlement = resolveEntitlement({
+      teamId,
+      hostingType: config.hostingType,
+      license: state,
+      onlinePolicy: config.policy,
+      nowMs: now(),
+    });
+    return {
+      teamId,
+      hostingType: config.hostingType,
+      source: summary?.source ?? null,
+      status: entitlement.status,
+      effectiveTier: entitlement.tier,
+      licensedTier: summary?.lastLicensedTier ?? null,
+      expiresAt: summary?.expiresAt ?? null,
+      licenseExpiresAt: summary?.licenseExpiresAt ?? null,
+      verifiedAt: summary?.verifiedAt ?? null,
+      graceUntil:
+        entitlement.graceUntilMs === undefined
+          ? null
+          : new Date(entitlement.graceUntilMs).toISOString(),
+      keyLast4: summary?.keyLast4 ?? null,
+      onlineEnabled: allowNetwork(),
+    };
+  },
   async entitlement(teamId: string) {
     return resolveEntitlement({
       teamId,
@@ -48,7 +79,7 @@ export const createLicenseRuntime = ({
       now,
     });
   },
-  /** Internal activation primitive; authenticated ADMIN endpoints are iteration 7. */
+  /** Internal primitive; the management API authenticates the real team ADMIN. */
   async activate(teamId: string, licenseKey: string): Promise<RefreshOutcome> {
     if (!allowNetwork()) return { kind: 'disabled' };
     const expectedVersion = await store.getVersion(teamId);

@@ -1,0 +1,53 @@
+{
+  "title": "Teamlizenz",
+  "description": "Die kostenpflichtige Lizenz dieses Teams aktivieren oder prüfen.",
+  "team-id": "Team-ID",
+  "issuance-hint": "Geben Sie diese Team-ID und die Hosting-Art bei der Lizenzanfrage an.",
+  "hosting-type": "Hosting-Art",
+  "hosting-saas": "Von Unicis gehostet (SaaS)",
+  "hosting-selfhosted": "Selbst gehostet",
+  "status": "Lizenzstatus",
+  "effective-tier": "Aktuell lizenzierter Zugriff",
+  "licensed-tier": "Zuletzt bestätigter kostenpflichtiger Tarif",
+  "expiry": "Lizenz gültig bis",
+  "last-check": "Letzte erfolgreiche Prüfung",
+  "key": "Gespeicherter Schlüssel",
+  "none": "Keiner",
+  "loading": "Lizenzstatus wird geladen…",
+  "retry": "Erneut versuchen",
+  "activation-label": "Lizenzschlüssel",
+  "activate": "Lizenz aktivieren",
+  "replace": "Lizenz ersetzen",
+  "recheck": "Erneut prüfen",
+  "online-disabled": "Die Online-Lizenzprüfung ist für diese Installation deaktiviert.",
+  "grace-notice": "Die zuletzt bestätigte Lizenz bleibt bei verzögerter Prüfung vorübergehend aktiv.",
+  "success-activated": "Lizenz aktiviert.",
+  "success-rechecked": "Lizenz geprüft und Status aktualisiert.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "Keine bestätigte Lizenz",
+    "verified": "Gültig",
+    "invalid": "Ungültig",
+    "revoked": "Widerrufen",
+    "expired": "Abgelaufen",
+    "clock-error": "Serveruhr muss geprüft werden",
+    "grace": "Prüfung verzögert; vorübergehender Zugriff",
+    "grace-exhausted": "Prüfung überfällig; kostenpflichtiger Zugriff beendet"
+  },
+  "errors": {
+    "session": "Melden Sie sich erneut an, um die Lizenz zu verwalten.",
+    "forbidden": "Nur ein Teamadministrator darf die Lizenz verwalten.",
+    "request": "Die Anfrage konnte nicht verarbeitet werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "rate-limit": "Zu viele Lizenzanfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "invalid": "Die Lizenz ist ungültig, inaktiv, abgelaufen oder für ein anderes Team oder eine andere Hosting-Art ausgestellt.",
+    "verification": "LicenseGate ist nicht erreichbar oder die Antwort konnte nicht bestätigt werden. Versuchen Sie es später erneut.",
+    "unavailable": "Die Lizenzverwaltung ist nicht verfügbar. Versuchen Sie es erneut oder wenden Sie sich an den Betreiber.",
+    "not-online": "Es gibt keine Online-Lizenz zur erneuten Prüfung.",
+    "busy": "Eine Lizenzprüfung läuft bereits. Versuchen Sie es gleich erneut.",
+    "conflict": "Die Lizenz wurde während dieser Anfrage geändert. Der Status wurde aktualisiert."
+  }
+}

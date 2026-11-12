@@ -1,0 +1,53 @@
+{
+  "title": "Licenza del team",
+  "description": "Attiva o verifica la licenza a pagamento di questo team.",
+  "team-id": "ID del team",
+  "issuance-hint": "Fornisci questo ID e il tipo di hosting quando richiedi una licenza.",
+  "hosting-type": "Tipo di hosting",
+  "hosting-saas": "Ospitato da Unicis (SaaS)",
+  "hosting-selfhosted": "Hosting autonomo",
+  "status": "Stato della licenza",
+  "effective-tier": "Accesso attualmente autorizzato",
+  "licensed-tier": "Ultimo piano a pagamento confermato",
+  "expiry": "Scadenza della licenza",
+  "last-check": "Ultima verifica riuscita",
+  "key": "Chiave salvata",
+  "none": "Nessuna",
+  "loading": "Caricamento dello stato della licenza…",
+  "retry": "Riprova",
+  "activation-label": "Chiave di licenza",
+  "activate": "Attiva licenza",
+  "replace": "Sostituisci licenza",
+  "recheck": "Verifica di nuovo",
+  "online-disabled": "La verifica online delle licenze è disattivata per questa installazione.",
+  "grace-notice": "L’ultima licenza confermata resta temporaneamente attiva mentre la verifica è in ritardo.",
+  "success-activated": "Licenza attivata.",
+  "success-rechecked": "Licenza verificata e stato aggiornato.",
+  "tiers": {
+    "community": "Community",
+    "premium": "Premium",
+    "ultimate": "Ultimate"
+  },
+  "statuses": {
+    "unverified": "Nessuna licenza verificata",
+    "verified": "Valida",
+    "invalid": "Non valida",
+    "revoked": "Revocata",
+    "expired": "Scaduta",
+    "clock-error": "Controllare l’orologio del server",
+    "grace": "Verifica in ritardo; accesso temporaneo",
+    "grace-exhausted": "Verifica scaduta; accesso a pagamento terminato"
+  },
+  "errors": {
+    "session": "Accedi di nuovo per gestire la licenza.",
+    "forbidden": "Solo un amministratore del team può gestire la licenza.",
+    "request": "Impossibile elaborare la richiesta. Ricarica la pagina e riprova.",
+    "rate-limit": "Troppe richieste di licenza. Attendi un minuto e riprova.",
+    "invalid": "La licenza non è valida, è inattiva, è scaduta oppure è destinata a un altro team o tipo di hosting.",
+    "verification": "LicenseGate non è raggiungibile oppure la risposta non è verificabile. Riprova più tardi.",
+    "unavailable": "La gestione delle licenze non è disponibile. Riprova o contatta il gestore.",
+    "not-online": "Nessuna licenza online da verificare.",
+    "busy": "Una verifica è già in corso. Riprova tra poco.",
+    "conflict": "La licenza è cambiata durante questa richiesta. Lo stato è stato aggiornato."
+  }
+}
