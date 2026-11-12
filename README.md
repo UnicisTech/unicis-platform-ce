@@ -155,6 +155,10 @@ Full setup guide → [Getting Started](#-getting-started)
   <img src="public/readme/unicis-demo.gif" alt="Unicis Platform walkthrough — navigating tasks, cybersecurity controls, privacy modules, and the compliance dashboard" width="100%">
 </p>
 
+<p align="center">
+  <img src="public/readme/unicis-demo-new-modules-draft.gif" alt="Unicis Platform walkthrough — the new modules" width="100%">
+</p>
+
 ## 🤖 MCP Server — AI Assistant Integration
 
 The [Unicis MCP Server](src/mcp-server) is an open-source [Model Context Protocol](https://modelcontextprotocol.io/) server, now maintained in this repository at `src/mcp-server`, that connects AI assistants directly to Unicis Platform. Once configured, you can manage your entire GRC workflow through natural language in Claude, Cursor, VS Code Copilot, or any MCP-compatible client.
