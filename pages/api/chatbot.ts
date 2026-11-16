@@ -1,8 +1,8 @@
 import { getSession } from '@/lib/session';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { isPrismaError } from '@/lib/errors';
 import { openai } from '@/lib/chatbot';
-import { getTeamAccess } from '@/lib/teams';
+import { getAiAccess, getAiMembership } from '@/lib/ai/access';
+import { FEATURE_TIER } from '@/lib/licensing/features';
 import env from '@/lib/env';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 
@@ -53,6 +53,8 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const { method } = req;
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Vary', 'Cookie');
 
   try {
     switch (method) {
@@ -60,38 +62,31 @@ export default async function handler(
         await handlePOST(req, res);
         break;
       default:
-        res.setHeader('Allow', 'PUT');
+        res.setHeader('Allow', 'POST');
         res.status(405).json({
           error: { message: `Method ${method} Not Allowed` },
         });
     }
-  } catch (error: any) {
-    const message = error.message || 'Something went wrong';
-    const status = error.status || 500;
-
-    if (isPrismaError(error)) {
-      return res.status(status).json({ error: 'Prisma Error' });
-    }
-
-    res.status(status).json({ error: { message } });
+  } catch {
+    res.status(503).json({ error: { message: 'errors.somethingWentWrong' } });
   }
 }
 
 const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await getSession(req, res);
-  if (!session) {
+  if (!session?.user?.id) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const access = await getTeamAccess(req, res, req.query);
-  if (!access) {
-    return res.status(401).json({ error: { message: 'Unauthorized' } });
+  const slug = req.query.slug;
+  if (typeof slug !== 'string' || !slug || slug.length > 256) {
+    return res.status(400).json({ error: { message: 'Invalid team slug' } });
   }
-
-  if (access.plan === 'COMMUNITY') {
-    return res.status(403).json({
-      error: { message: 'errors.aiChatbotNotAvailableOnCommunityPlan' },
-    });
+  const member = await getAiMembership(session.user.id, slug);
+  if (!member) {
+    return res
+      .status(403)
+      .json({ error: { message: 'Insufficient team permissions' } });
   }
 
   const messages: ChatCompletionMessageParam[] = Array.isArray(req.body)
@@ -117,8 +112,17 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // TODO: maybe it make sence to create separete file in models/ folder,
-  // and preconfigured functions like createCompletions(message)
+  // Check committed, verified state immediately before starting new inference.
+  const access = await getAiAccess(member.teamId, member.role);
+  if (!access.canExecute) {
+    return res.status(403).json({
+      error: {
+        code: 'LICENSE_REQUIRED',
+        requiredTier: FEATURE_TIER.aiChat,
+        message: 'ai-license-required',
+      },
+    });
+  }
   const completion = await openai.chat.completions.create({
     max_tokens: 512,
     messages,

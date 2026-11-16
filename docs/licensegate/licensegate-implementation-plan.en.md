@@ -1,8 +1,8 @@
 # LicenseGate: implementation plan
 
-Created: 2026-11-08; updated: 2026-11-13.
+Created: 2026-11-08; updated: 2026-11-16.
 
-**Status: iterations 1–4 and local iteration 7 are complete. Iteration 8's first Asset Management batch is implemented for existing platform-owned operations, read pages, and UI; direct Fleet calls are explicitly deferred, and other feature groups remain pending.** Iteration 5 still needs production baseline evidence; iteration 6's signed backend is implemented and verified locally. The [issuer report](licensegate-implementation-report.en.md) covers the separate repository. The platform migration has been applied only to disposable databases; production deployments are unchanged. Continue feature enforcement in separate reviewable batches.
+**Status: iterations 1–4 and local iteration 7 are complete. Iteration 8 includes the existing platform-owned Asset Management operations/read UI and the AI execution/UI batch. Direct Fleet calls are explicitly deferred; API-key, audit, and framework batches remain pending.** Iteration 5 still needs production baseline evidence; iteration 6's signed backend is implemented and verified locally. The [issuer report](licensegate-implementation-report.en.md) covers the separate repository. The platform migration has been applied only to disposable databases; production deployments are unchanged. Continue feature enforcement in separate reviewable batches.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -154,9 +154,10 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 ## 8. Apply server enforcement in small feature batches
 
-**Current agreed batch (2026-11-13):** implement Asset Management against the current branch. The user explicitly deferred reworking browser-to-Fleet requests for later coordination with the colleague. Keep the mock transport and real direct transport intact; do not block this batch on their replacement or claim those calls are server-enforced.
+**Asset Management batch (2026-11-13):** implement Asset Management against the current branch. The user explicitly deferred reworking browser-to-Fleet requests for later coordination with the colleague. Keep the mock transport and real direct transport intact; do not block this batch on their replacement or claim those calls are server-enforced.
 
 - [x] Add license checks to existing platform-owned Asset APIs, shared authorized server-rendered reads, and read-only UI state. Replace subscription/env authority with the fixed Ultimate feature threshold for this module.
+- [x] Apply verified Premium/Ultimate checks to AI execution and metadata-driven chat UI (2026-11-16); preserve existing messages after license loss.
 - [ ] **Deferred by user:** move direct browser Fleet write/execute calls behind authenticated, team-bound platform operations and inventory independent remote schedules (F08). This remains necessary for full enforcement; license loss must not trigger disconnect or retention deletion.
 - [ ] Repeat as separate changes for the feature groups identified in iteration 1. Preserve framework-specific access; do not turn the whole compliance module into a paid-only feature when Community includes GDPR/MVSP.
 - [x] For this Asset batch, authenticate and check current team/resource permission before the license. Classify secret GET as credential issuance and pending enrollment callbacks as provisioning; enforce in handlers before outbound calls or writes.
@@ -178,7 +179,17 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 **Results (2026-11-13):** 49 Jest suites / 519 tests pass; 34 platform PostgreSQL/queue/HTTPS integration tests pass (the optional actual-issuer test is skipped because issuer code was not changed in this batch). Type checking, scoped ESLint, formatting, and actual Next.js/NextAuth/Chrome checks pass. HTTP checks cover eight unlicensed operations, Premium denial, current membership, and billing/env non-authority. Browser checks verify existing assets/queries in Community and revoked states, Ultimate mutation controls, and nonmember 404; screenshots were inspected. The full i18n checker retains exactly 300 preexisting issue entries with no additions. Temporary test credentials/data are removed and the test services stopped afterwards.
 
-**Next:** continue iteration 8 with the next feature group in a separate batch; finish the deferred Fleet mediation and external-work inventory before claiming complete Asset enforcement or the production acceptance matrix.
+### AI batch — 2026-11-16
+
+- [AI access](../../lib/ai/access.ts) checks current database membership and the existing `team.read` permission before resolving local verified entitlements. All four existing team roles retain AI eligibility with Premium/Ultimate; no new role or bearer authentication is introduced.
+- [`POST /api/chatbot`](../../pages/api/chatbot.ts) accepts the same conversation and success envelope. It resolves the requested slug from current membership and checks `aiChat` as an **execute** operation immediately before invoking the configured model. Community, invalid, expired, revoked, or exhausted-grace state cannot start inference. Billing/subscription objects and caller-supplied plan/team IDs grant nothing. The response is private/no-store; license denial is `403 LICENSE_REQUIRED` with required tier `PREMIUM`. Provider/internal failures return a generic 503 without provider credentials or database details. Unsupported methods now correctly advertise `Allow: POST`.
+- [`GET /api/teams/[slug]/ai-access`](../../pages/api/teams/[slug]/ai-access.ts) exposes only team-bound tier/status/execute permission and expiry/grace dates to current session members, with no-store caching. No keys, tokens, model requests, or billing data are returned.
+- The [chat](../../components/shared/shell/AiChat.tsx) uses that metadata rather than raw subscription state. Sending is disabled while loading, unavailable, unlicensed, or submitting. Polling and a [shared deadline hook](../../hooks/useLicenseDeadline.ts) observe license expiry/grace; Asset retains the same deadline behavior through this hook. A server 403 revalidates metadata. Existing in-memory messages remain visible after license loss and sending resumes after renewed access arrives. Team changes reset local history, abort the pending browser request, and discard its response. There is no new conversation persistence. A model request already started with valid access may finish; browser cancellation does not promise cancellation of remote computation.
+- Four new strings cover all seven locales. The OpenAPI chatbot description now documents the team slug and license requirement; no signed protocol or database schema change is needed.
+
+**AI validation:** 52 Jest suites / 575 tests pass, including 56 new API/hook/component tests for current membership, tiers/status, billing non-authority, provider non-invocation on denial, expiry/grace timers, read-only history, renewal, duplicate submissions, and team switching. Five new PostgreSQL integration tests exercise real encrypted signed grants, pending/active billing separation, expiry without a worker, tampered proof, and signed revocation without removing team data. Type checking, scoped ESLint, formatting, and diff checks pass. The i18n checker has the same 300 preexisting issues as HEAD, with no additions. Model responses are mocked in handler/component tests; PostgreSQL tests use the actual verifier/store/runtime and no model calls. Production AI, LicenseGate, and application databases are untouched; the temporary local database is stopped after validation.
+
+**Next:** continue iteration 8 with API-key management, then audit and framework-specific enforcement in separate batches. Finish the deferred Fleet mediation and external-work inventory before claiming complete Asset enforcement or the production acceptance matrix.
 
 ## 9. Enforce user, administrator, and framework limits per team
 

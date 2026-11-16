@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
 import type { AssetAccess } from '@/types/asset-access';
+import useLicenseDeadline from '@/hooks/useLicenseDeadline';
 
 const useAssetAccess = (slug?: string) => {
   const { data, error, isLoading } = useSWR<{ data: AssetAccess }>(
@@ -10,27 +10,9 @@ const useAssetAccess = (slug?: string) => {
     fetcher,
     { refreshInterval: 30000, shouldRetryOnError: false }
   );
-  const [observedAt, observe] = useState(Date.now);
   const access = error ? undefined : data?.data;
-  const deadline = Math.min(
-    ...[access?.expiresAt, access?.graceUntil]
-      .filter((value): value is string => !!value)
-      .map((value) => new Date(value).getTime())
-  );
-  useEffect(() => {
-    if (!Number.isFinite(deadline)) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const check = () => {
-      const time = Date.now();
-      observe(time);
-      if (Number.isFinite(deadline) && time < deadline)
-        timer = setTimeout(check, Math.min(deadline - time, 2147483647));
-    };
-    timer = setTimeout(check, 0);
-    return () => clearTimeout(timer);
-  }, [deadline]);
-  const licensed =
-    !!access?.licensed && Number.isFinite(deadline) && observedAt < deadline;
+  const beforeDeadline = useLicenseDeadline(access);
+  const licensed = !!access?.licensed && beforeDeadline;
   return {
     access,
     licensed,

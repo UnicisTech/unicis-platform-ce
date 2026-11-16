@@ -1374,10 +1374,18 @@ paths:
       summary: Send messages to the AI assistant
       description: |
         Sends a conversation to the AI assistant and returns a response.
-        Requires an active session and a non-COMMUNITY subscription plan.
+        Requires an active session, current membership in the requested team,
+        and a verified Premium or Ultimate license. Billing records do not grant access.
         Currently only available via session auth (not Bearer token).
       security:
         - cookieAuth: []
+      parameters:
+        - in: query
+          name: slug
+          required: true
+          schema:
+            type: string
+          description: Team slug; membership and license access are checked server-side.
       requestBody:
         required: true
         content:

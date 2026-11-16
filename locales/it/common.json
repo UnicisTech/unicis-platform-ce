@@ -1718,5 +1718,9 @@
   "opens-in-new-tab": "(si apre in una nuova scheda)",
   "asset-name": "Asset Name",
   "query-failed": "Query failed",
-  "risk-deleted": "Risk deleted."
+  "risk-deleted": "Risk deleted.",
+  "ai-license-required": "Per nuove richieste IA è necessaria una licenza Premium o Ultimate verificata.",
+  "ai-access-unavailable": "Impossibile verificare l’accesso all’IA. I messaggi esistenti restano disponibili; riprova più tardi.",
+  "ai-license-read-only": "I messaggi esistenti restano disponibili. Per inviare nuove richieste è necessaria una licenza Premium o Ultimate verificata.",
+  "ai-send": "Invia messaggio"
 }

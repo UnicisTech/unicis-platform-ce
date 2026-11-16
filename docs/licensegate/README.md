@@ -1,6 +1,6 @@
 # LicenseGate documentation
 
-Updated: 2026-11-13. Start here when continuing the licensing work.
+Updated: 2026-11-16. Start here when continuing the licensing work.
 
 ## Reading order
 
@@ -25,9 +25,11 @@ Updated: 2026-11-13. Start here when continuing the licensing work.
 
 ## Current handoff
 
-Iterations 1–4 and local iteration 7 are complete. Iteration 8 now includes the existing platform-owned Asset Management routes, authorized read pages, and license-aware UI controls. **Direct browser-to-Fleet write/execute calls remain unchanged and deferred at the user's request (2026-11-13); this is not complete enforcement of the external Fleet backend.** Other feature groups in iteration 8 and iterations 9–14 remain pending. Iteration 5 still needs actual SOC source/image/database evidence; iteration 6 is implemented and verified locally, with operator browser acceptance and production deployment pending. See the [issuer report](licensegate-implementation-report.en.md) and [iteration 8](licensegate-implementation-plan.en.md#8-apply-server-enforcement-in-small-feature-batches).
+Iterations 1–4 and local iteration 7 are complete. Iteration 8 now includes the existing platform-owned Asset Management routes, authorized read pages, license-aware UI controls, and Premium AI execution checks. **Direct browser-to-Fleet write/execute calls remain unchanged and deferred at the user's request (2026-11-13); this is not complete enforcement of the external Fleet backend.** API-key management, audit generation, and framework-specific enforcement are the remaining feature batches in iteration 8; iterations 9–14 remain pending. Iteration 5 still needs actual SOC source/image/database evidence; iteration 6 is implemented and verified locally, with operator browser acceptance and production deployment pending. See the [issuer report](licensegate-implementation-report.en.md) and [iteration 8](licensegate-implementation-plan.en.md#8-apply-server-enforcement-in-small-feature-batches).
 
 The [management API](../../lib/licensing/management-server.ts) and [settings card](../../components/team/TeamLicenseSettings.tsx) let an actual session team ADMIN inspect, activate/replace, and recheck its license, including on Community. OWNER and synthetic bearer ADMIN access are excluded from license management. Asset business operations retain their separate existing RBAC: existing platform provisioning/credential paths require verified Ultimate, while authorized data reads and explicit security revocation remain available. See the [Asset guards](../../lib/fleet/access.ts) and current [inventory delta](licensegate-access-inventory.en.md#asset-management-update--2026-11-13). One release cutover will switch all feature groups together; no application database migration or production deployment has occurred.
+
+The [AI batch](../../lib/ai/access.ts) uses actual session membership and verified Premium/Ultimate access immediately before each model invocation. [AI metadata](../../pages/api/teams/[slug]/ai-access.ts) drives the chat UI; billing objects cannot enable sending. Existing in-memory messages stay visible after license loss, with new sends disabled. Switching teams resets that history and aborts the browser request. See the [AI inventory delta](licensegate-access-inventory.en.md#ai-update--2026-11-16) and iteration 8 for validation scope.
 
 The eight-field model, strict signature verifier, encryption, and refresh worker remain in use. Tier/expiry/masked key are derived from authenticated data; encrypted fields stay out of ordinary Prisma responses. The original stock-API test key is retired from future testing. New cross-repository tests create disposable licenses with typed team/hosting/tier and no native scope/IP/validation-point restrictions. Offline issuance/import and clock enforcement remain iterations 12–13. The source index remains the historical iteration-1 snapshot. Validation and isolated test setup are recorded under [iteration 7](licensegate-implementation-plan.en.md#7-add-team-admin-activation-and-connect-the-real-online-flow) and in the [contract](licensegate-contract-v1.en.md#7-persistence-and-configuration).
 

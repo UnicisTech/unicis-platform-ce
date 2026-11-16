@@ -29,6 +29,17 @@ This section is a current implementation delta; the source index and matrices be
 
 F07's page/membership and paywall issues are addressed in this batch; F08 remains open by explicit scope. F09's legacy transport behavior is unchanged and is not used by the licensing transport. User/admin/framework quota work remains iteration 9. Existing `AssetDashboard/Asset/ExportNode.tsx` is a preexisting export form placeholder, not a working PDF/CSV exporter; do not count it as completed end-to-end export acceptance.
 
+## AI update — 2026-11-16
+
+This delta supersedes the historical AI row below. Existing allocations and role eligibility are unchanged.
+
+- `POST /api/chatbot` requires a real session, a valid slug, and current database membership with `team.read`, then verified Premium/Ultimate immediately before starting model inference. It no longer calls the subscription-based `getTeamAccess`. Caller plan/team IDs and active/pending billing rows are not access authority. Denied valid requests produce `403 LICENSE_REQUIRED` without a provider call; internal/provider errors do not disclose private details.
+- `GET /api/teams/[slug]/ai-access` exposes safe team-bound entitlement metadata to current session members. It returns no credentials and starts no computation. Both routes are private/no-store and remain session-only.
+- `AiChat` uses verified server metadata, observes expiry/grace deadlines, and disables new sends while unavailable or unlicensed. Existing in-memory messages remain readable and sending can resume after renewal. Team changes reset local history and abort/discard the old browser request; no persistent history or remote cancellation guarantee is added.
+- The deadline timer is shared with Asset through `useLicenseDeadline`, preserving the existing Asset expiry behavior. There are no further Fleet transport changes. API-key management, audit emission, framework-specific writes, and quotas remain separate batches.
+
+Validation: 56 new Jest API/hook/component tests plus five PostgreSQL tests over actual encrypted signed state; see iteration 8 in the plan. No production model or issuer calls are part of these tests. The JSON source index stays the historical iteration-1 snapshot.
+
 ## Canonical plan baseline
 
 Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing allocations; server RBAC remains an independent requirement.

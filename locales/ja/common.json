@@ -1718,5 +1718,9 @@
   "opens-in-new-tab": "(新しいタブで開きます)",
   "asset-name": "Asset Name",
   "query-failed": "Query failed",
-  "risk-deleted": "Risk deleted."
+  "risk-deleted": "Risk deleted.",
+  "ai-license-required": "新しいAIリクエストには、検証済みのPremiumまたはUltimateライセンスが必要です。",
+  "ai-access-unavailable": "AIへのアクセスを確認できませんでした。既存のメッセージは引き続き表示できます。後でもう一度お試しください。",
+  "ai-license-read-only": "既存のメッセージは引き続き表示できます。新しいリクエストを送信するには、検証済みのPremiumまたはUltimateライセンスが必要です。",
+  "ai-send": "メッセージを送信"
 }
