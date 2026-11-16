@@ -1,4 +1,3 @@
-import useHasPlan from '@/hooks/useHasPlan';
 import {
   Cog6ToothIcon,
   DocumentMagnifyingGlassIcon,
@@ -13,7 +12,6 @@ import classNames from 'classnames';
 import useCanAccess from 'hooks/useCanAccess';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
-import { useEffect } from 'react';
 import { TeamFeature } from 'types';
 
 interface TeamTabProps {
@@ -25,14 +23,6 @@ interface TeamTabProps {
 const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
   const { canAccess } = useCanAccess(team.slug);
   const { t } = useTranslation(['common', 'fleet']);
-  const { hasPlan, checkedHasPlan, checkedPlanSlug } = useHasPlan();
-
-  useEffect(() => {
-    hasPlan(team.slug);
-  }, [hasPlan, team.slug]);
-
-  const hasCurrentTeamPlan =
-    checkedPlanSlug === team.slug && checkedHasPlan === true;
 
   const navigations = [
     {
@@ -130,10 +120,7 @@ const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
     });
   }
 
-  if (
-    canAccess('asset_settings', ['create', 'update', 'read', 'delete']) &&
-    hasCurrentTeamPlan
-  ) {
+  if (canAccess('asset_settings', ['read'])) {
     navigations.push({
       name: t('fleet:asset-management', { defaultValue: 'Asset Management' }),
       href: `/teams/${team.slug}/asset-management`,

@@ -6,8 +6,6 @@ import middleware from '../middleware';
 
 jest.mock('next-auth/jwt', () => ({ getToken: jest.fn() }));
 
-const originalInternalUrl = process.env.NEXT_INTERNAL_APP_URL;
-
 const request = (pathname: string) =>
   new NextRequest(new URL(pathname, 'http://localhost:4002'), {
     headers: { cookie: 'next-auth.session-token=test-token' },
@@ -22,16 +20,10 @@ describe('Middleware route authorization', () => {
     fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
     } as Response);
-    process.env.NEXT_INTERNAL_APP_URL = 'http://127.0.0.1:4002';
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
-    if (originalInternalUrl === undefined) {
-      delete process.env.NEXT_INTERNAL_APP_URL;
-    } else {
-      process.env.NEXT_INTERNAL_APP_URL = originalInternalUrl;
-    }
   });
 
   it.each([
@@ -86,21 +78,17 @@ describe('Middleware route authorization', () => {
     '/teams/acme/asset/node/details',
     '/teams/acme/asset-management',
     '/teams/acme/asset-management/packs',
-  ])('checks the plan for the asset route %s', async (pathname) => {
-    (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
+  ])(
+    'preserves authenticated Asset reading without a billing redirect: %s',
+    async (pathname) => {
+      (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
 
-    const response = await middleware(request(pathname));
+      const response = await middleware(request(pathname));
 
-    expect(response.headers.get('x-middleware-next')).toBe('1');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0][0])).toBe(
-      'http://127.0.0.1:4002/api/check-plan'
-    );
-    expect(fetchMock.mock.calls[0][1]).toMatchObject({
-      method: 'POST',
-      headers: { cookie: 'next-auth.session-token=test-token' },
-    });
-  });
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
 
   it.each([
     '/teams/acme/assets/node',
@@ -116,34 +104,13 @@ describe('Middleware route authorization', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each([401, 403, 500])(
-    'redirects to billing when the plan check returns %s',
-    async (status) => {
-      (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
-      fetchMock.mockResolvedValue({ ok: false, status } as Response);
-
-      const response = await middleware(request('/teams/acme/asset/node'));
-
-      expect(response.status).toBe(307);
-      expect(new URL(response.headers.get('location')!).pathname).toBe(
-        '/teams/acme/billing'
-      );
-      expect(fetchMock.mock.calls[0][1].body).toBe(
-        JSON.stringify({ slug: 'acme' })
-      );
-    }
-  );
-
-  it('redirects to billing when the plan check cannot be reached', async () => {
+  it('keeps read pages available independently of an unreachable plan service', async () => {
     (getToken as jest.Mock).mockResolvedValue({ sub: 'user-1' });
     fetchMock.mockRejectedValue(new Error('Connection failed'));
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const response = await middleware(request('/teams/acme/asset/node'));
 
-    expect(response.status).toBe(307);
-    expect(new URL(response.headers.get('location')!).pathname).toBe(
-      '/teams/acme/billing'
-    );
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

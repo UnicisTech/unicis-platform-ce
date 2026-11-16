@@ -143,7 +143,7 @@ const Nodes = ({
                 ) : null
               )}
 
-              {!readOnly && canAccess('team_fleet_node', ['read']) && (
+              {!readOnly && canAccess('team_fleet_node', ['create']) && (
                 <Button
                   variant="default"
                   size="sm"

@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Nodes from './Asset/Nodes';
 import { Team, User } from '@/generated/client';
 import AssetsAnalysis from './AssetAnalysis';
 import { useNodes } from '@/hooks/fleets/Nodes/useNodes';
 import AssetTaskAnalysis from './AssetTaskAnalysis';
 import useCanAccess from '@/hooks/useCanAccess';
-import useHasPlan from '@/hooks/useHasPlan';
 import { useRouter } from 'next/router';
 import FleetConnectRequired from '../FleetConnectRequired';
 import AddAsset from './Asset/AddAsset';
@@ -98,7 +97,7 @@ const AssetsContent = ({ team, user, isAuditor }: AssetsContentProps) => {
       <AssetsEmptyState
         team={team}
         user={user}
-        canAddAsset={!isAuditor && canAccess('team_fleet_node', ['read'])}
+        canAddAsset={!isAuditor && canAccess('team_fleet_node', ['create'])}
       />
     );
   }
@@ -126,7 +125,6 @@ const AssetsContent = ({ team, user, isAuditor }: AssetsContentProps) => {
 
 const Assets = ({ team, user }: AssetsProps) => {
   const { canAccess } = useCanAccess(team.slug);
-  const { hasPlan, checkedHasPlan } = useHasPlan();
 
   const router = useRouter();
   const enrollmentToken =
@@ -137,33 +135,23 @@ const Assets = ({ team, user }: AssetsProps) => {
   const userRole = (user as any).role;
   const isAuditor = userRole === 'AUDITOR';
 
-  useEffect(() => {
-    hasPlan(team.slug);
-  }, [hasPlan, team.slug]);
-
   if (!canAccess('asset_dashboard', ['read'])) {
-    return null;
-  }
-
-  if (checkedHasPlan === undefined) {
     return null;
   }
 
   return (
     <div className="space-y-4">
-      {checkedHasPlan && (
-        <FleetConnectRequired
-          user={user}
-          teamId={team.id}
-          enrollmentToken={enrollmentToken}
-        >
-          {({ isAuthenticated }) =>
-            isAuthenticated && (
-              <AssetsContent team={team} user={user} isAuditor={isAuditor} />
-            )
-          }
-        </FleetConnectRequired>
-      )}
+      <FleetConnectRequired
+        user={user}
+        teamId={team.id}
+        enrollmentToken={enrollmentToken}
+      >
+        {({ isAuthenticated }) =>
+          isAuthenticated && (
+            <AssetsContent team={team} user={user} isAuditor={isAuditor} />
+          )
+        }
+      </FleetConnectRequired>
     </div>
   );
 };

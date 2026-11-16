@@ -37,6 +37,7 @@ import {
   fleetAccessTokenCookieOptions,
 } from '@/lib/fleet/cookies';
 import { useVerifyFleetAsses } from '@/hooks/fleets/useVerifyFleetAsses';
+import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
 
 const passwordSchema = Yup.object({
   password: Yup.string()
@@ -50,6 +51,7 @@ const passwordSchema = Yup.object({
 const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
   const { t } = useTranslation(['common', 'fleet']);
   const teamId = team.id;
+  const { canWrite } = useCurrentAssetAccess(teamId);
   const [safe, setSafe] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
@@ -67,6 +69,7 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
     initialValues: { password: '' },
     validationSchema: passwordSchema,
     onSubmit: async ({ password }) => {
+      if (!canWrite) return;
       try {
         console.log('[FleetSecret] Bootstrapping Fleet...');
         const response = await bootstrapFleet(teamId, password);
@@ -119,7 +122,11 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
       />
 
       <ManagementCardContent className="p-4">
-        {!user ? (
+        {!canWrite ? (
+          <p className="text-sm text-muted-foreground">
+            {t('fleet:license-secret-restricted')}
+          </p>
+        ) : !user ? (
           <FleetStatus status="access-not-granted" />
         ) : (
           <>
@@ -168,7 +175,16 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
       </ManagementCardContent>
 
       <ManagementCardFooter className="sm:justify-between">
-        {!hasSecret ? (
+        {!canWrite ? (
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isDeleting}
+            onClick={() => setDeleteConfirmVisible(true)}
+          >
+            {t('fleet:fleet-secret-reset')}
+          </Button>
+        ) : !hasSecret ? (
           <Button
             type="button"
             disabled={isLoading}
@@ -205,7 +221,7 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
       <RenewFleetSecret
         teamId={teamId}
         setVisible={setRenewVisible}
-        visible={renewVisible}
+        visible={renewVisible && canWrite}
       />
 
       <ConfirmationDialog

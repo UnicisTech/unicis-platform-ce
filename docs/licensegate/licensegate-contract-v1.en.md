@@ -1,8 +1,10 @@
 # LicenseGate: shared contract v1
 
-Updated: 2026-11-12.
+Updated: 2026-11-13.
 
 **Status: platform policy, crypto/storage, online refresh, and ADMIN management API/UI are implemented in iterations 2–4 and 7. The modified issuer's iteration-6 backend passes local interoperability checks; no production cutover or issuer API deployment has occurred.** The migration has been tested only against disposable databases. Actual SOC source/image/database parity and final HTTPS/trust still need confirmation. Stock endpoints cannot implement this contract. The shared offline verifier exists, but issuance, real file import, and clock enforcement remain iterations 12–13. This contract follows the [agreements](licensegate-questions-and-answers.en.md), [code inventory](licensegate-access-inventory.en.md), and [implementation plan](licensegate-implementation-plan.en.md).
+
+Iteration 8's current Asset batch guards existing platform-owned provisioning/credential operations and preserves authorized reads/UI. `GET /api/teams/[slug]/asset-access` returns feature metadata only (`teamId`, effective tier/status, read/settings/write flags, feature eligibility, signed expiry/grace deadline), never a key or proof. Membership/RBAC precede license checks. Asset's Ultimate threshold is fixed by the typed map, not billing or environment flags. The user explicitly deferred browser-to-Fleet mediation; the direct external write/execute path and remote schedules are not yet server-enforced. See the [current inventory delta](licensegate-access-inventory.en.md#asset-management-update--2026-11-13); no wire/signature changes are introduced by this batch.
 
 ## 1. Authority and scope
 

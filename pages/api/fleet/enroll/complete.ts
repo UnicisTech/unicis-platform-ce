@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
+import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 export default async function handler(
   req: NextApiRequest,
@@ -97,6 +101,15 @@ export default async function handler(
 
   if (!fleetPassword) {
     return res.status(400).json({ error: 'FLEET_PASSWORD_REQUIRED' });
+  }
+
+  // The enrollment capability supplies its own immutable team/user context.
+  // Recheck current membership and license when the pending work is executed.
+  try {
+    await requireAssetAccess(enrollment.user.id, enrollment.teamId);
+  } catch (error) {
+    if (sendAssetAccessError(error, res)) return;
+    return res.status(503).json({ error: 'ASSET_ACCESS_UNAVAILABLE' });
   }
 
   const fleetBase = process.env.FLEET_API_URL;

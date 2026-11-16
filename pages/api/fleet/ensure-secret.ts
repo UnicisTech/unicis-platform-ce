@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 /**
  * Ensures Fleet secret exists for the current user
@@ -27,6 +31,8 @@ export default async function handler(
     if (!teamId) {
       return res.status(400).json({ error: 'teamId is required' });
     }
+
+    await requireAssetAccess(userId, teamId, 'team_fleet_connect', 'create');
 
     const fleetBase = process.env.FLEET_API_URL;
     const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
@@ -109,6 +115,7 @@ export default async function handler(
       status: getRes.status,
     });
   } catch (err) {
+    if (sendAssetAccessError(err, res)) return;
     console.error('[EnsureSecret] Unhandled error:', err);
     return res.status(500).json({
       error: 'Internal server error',

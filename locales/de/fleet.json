@@ -177,5 +177,9 @@
   "fleet-pack-queries-label": "Paketabfragen",
   "fleet-scheduled-queries": "Geplante Abfragen",
   "fleet-null": "Null",
-  "fleet-show-raw-config": "Rohe Konfiguration anzeigen"
+  "fleet-show-raw-config": "Rohe Konfiguration anzeigen",
+  "license-read-only-title": "Asset Management ist schreibgeschützt",
+  "license-read-only-description": "Zum Hinzufügen von Geräten oder Ändern der Konfiguration ist eine Ultimate-Lizenz erforderlich. Vorhandene Daten können weiterhin angezeigt werden.",
+  "license-access-unavailable": "Der Lizenzstatus ist nicht verfügbar. Änderungen sind deaktiviert; vorhandene Daten bleiben zugänglich.",
+  "license-secret-restricted": "Registrierungsschlüssel erfordern eine aktive Ultimate-Lizenz."
 }

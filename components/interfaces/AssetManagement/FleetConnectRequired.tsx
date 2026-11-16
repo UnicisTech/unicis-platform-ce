@@ -31,6 +31,8 @@ import {
   getFleetMockBadgeLabel,
   isFleetMockEnabled,
 } from '@/lib/fleet/mock/config';
+import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
+import AssetLicenseNotice from './AssetLicenseNotice';
 
 interface FleetConnectRequiredProps {
   user: Partial<User>;
@@ -70,6 +72,7 @@ const FleetConnectRequired = ({
 }: FleetConnectRequiredProps) => {
   const { t } = useTranslation(['common', 'fleet']);
   const mockEnabled = isFleetMockEnabled();
+  const { licensed, canWrite } = useCurrentAssetAccess(teamId);
   const [visible, setVisible] = useState(false);
   const [enrollmentDialogDismissed, setEnrollmentDialogDismissed] =
     useState(false);
@@ -104,7 +107,10 @@ const FleetConnectRequired = ({
   const isAuthenticated =
     !isDeleted && (authOverride ?? (!isValidating && accessAuthenticated));
   const shouldOpenEnrollmentDialog = Boolean(
-    enrollmentToken && !isAuthenticated && !enrollmentDialogDismissed
+    licensed &&
+      enrollmentToken &&
+      !isAuthenticated &&
+      !enrollmentDialogDismissed
   );
   const connectDialogOpen = visible || shouldOpenEnrollmentDialog;
 
@@ -151,7 +157,7 @@ const FleetConnectRequired = ({
           return;
         }
 
-        if (enrollmentToken) {
+        if (licensed && enrollmentToken) {
           await fetch('/api/fleet/enroll/complete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -165,7 +171,7 @@ const FleetConnectRequired = ({
               err
             );
           });
-        } else if (teamId && user.email) {
+        } else if (licensed && teamId && user.email) {
           await fetch('/api/fleet/enroll/complete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -188,7 +194,7 @@ const FleetConnectRequired = ({
           fleetAccessTokenCookieOptions
         );
 
-        if (teamId) {
+        if (teamId && licensed) {
           await fetch('/api/fleet/sync-member', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -197,13 +203,14 @@ const FleetConnectRequired = ({
             console.error('[FleetConnect] Failed to sync member:', err);
           });
 
-          await fetch('/api/fleet/ensure-secret', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ teamId }),
-          }).catch((err) => {
-            console.error('[FleetConnect] Failed to ensure secret:', err);
-          });
+          if (canWrite)
+            await fetch('/api/fleet/ensure-secret', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ teamId }),
+            }).catch((err) => {
+              console.error('[FleetConnect] Failed to ensure secret:', err);
+            });
         }
 
         toast.success(t('fleet:fleet-connected'));
@@ -245,7 +252,7 @@ const FleetConnectRequired = ({
         const login = await accessFleetAccount(user.email!, newPassword);
         console.log('[FleetConnect] Login successful after password change');
 
-        if (enrollmentToken) {
+        if (licensed && enrollmentToken) {
           await fetch('/api/fleet/enroll/complete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -259,7 +266,7 @@ const FleetConnectRequired = ({
               err
             );
           });
-        } else if (teamId && user.email) {
+        } else if (licensed && teamId && user.email) {
           await fetch('/api/fleet/enroll/complete', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -282,7 +289,7 @@ const FleetConnectRequired = ({
           fleetAccessTokenCookieOptions
         );
 
-        if (teamId) {
+        if (teamId && licensed) {
           await fetch('/api/fleet/sync-member', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -291,13 +298,14 @@ const FleetConnectRequired = ({
             console.error('[FleetConnect] Failed to sync member:', err);
           });
 
-          await fetch('/api/fleet/ensure-secret', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ teamId }),
-          }).catch((err) => {
-            console.error('[FleetConnect] Failed to ensure secret:', err);
-          });
+          if (canWrite)
+            await fetch('/api/fleet/ensure-secret', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ teamId }),
+            }).catch((err) => {
+              console.error('[FleetConnect] Failed to ensure secret:', err);
+            });
         }
 
         toast.success(t('fleet:fleet-password-updated'));
@@ -315,6 +323,7 @@ const FleetConnectRequired = ({
     initialValues: { password: '', confirmPassword: '' },
     validationSchema: bootstrapSchema,
     onSubmit: async ({ password }) => {
+      if (!canWrite) return;
       if (!teamId) {
         toast.error(t('fleet:team-id-required'));
         return;
@@ -414,7 +423,7 @@ const FleetConnectRequired = ({
                 : '-',
             })}
           </p>
-          {isTeamAdmin && (
+          {isTeamAdmin && canWrite && (
             <Button
               className="mt-6"
               size="sm"
@@ -494,6 +503,7 @@ const FleetConnectRequired = ({
   if (isAuthenticated)
     return (
       <>
+        <AssetLicenseNotice teamId={teamId} />
         {children({ isAuthenticated, logout })}
         {mockEnabled && (
           <div className="pointer-events-none fixed right-4 bottom-4 z-[100] rounded-full border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-950 shadow-lg dark:border-amber-500 dark:bg-amber-950 dark:text-amber-100">
@@ -505,6 +515,7 @@ const FleetConnectRequired = ({
 
   return (
     <>
+      <AssetLicenseNotice teamId={teamId} />
       <div className="hero rounded ring-1 ring-gray-300">
         <div className="hero-content text-center">
           <div className="max-w-md">
@@ -512,12 +523,12 @@ const FleetConnectRequired = ({
               {t('fleet:fleet-connection-required')}
             </h1>
             <p className="py-6">
-              {isTeamAdmin
+              {isTeamAdmin && canWrite
                 ? t('fleet:fleet-bootstrap-prompt')
                 : t('fleet:fleet-connection-prompt')}
             </p>
             <div className="flex gap-2 justify-center">
-              {isTeamAdmin && (
+              {isTeamAdmin && canWrite && (
                 <Button size="sm" onClick={() => setShowBootstrap(true)}>
                   {t('fleet:fleet-order-secret')}
                 </Button>

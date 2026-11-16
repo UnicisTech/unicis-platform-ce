@@ -13,7 +13,7 @@ import {
 /**
  * Asset Management tab content for the team dashboard — total + per-platform
  * host cards, mirroring the cards shown on the full Asset Management page.
- * Only ever mounted once the three-gate check (see useAssetModuleAccess)
+ * Only mounted once the read-access check (see useAssetModuleAccess)
  * has confirmed the team can see this tab.
  */
 const AssetManagementAnalysis = ({ team }: { team: { id: string } }) => {

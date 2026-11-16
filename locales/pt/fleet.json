@@ -177,5 +177,9 @@
   "fleet-pack-queries-label": "Consultas do pacote",
   "fleet-scheduled-queries": "Consultas agendadas",
   "fleet-null": "Nulo",
-  "fleet-show-raw-config": "Mostrar configuração bruta"
+  "fleet-show-raw-config": "Mostrar configuração bruta",
+  "license-read-only-title": "O gerenciamento de ativos está em modo somente leitura",
+  "license-read-only-description": "É necessária uma licença Ultimate para adicionar dispositivos ou alterar a configuração. Os dados existentes continuam disponíveis para consulta.",
+  "license-access-unavailable": "O status da licença está indisponível. As alterações estão desativadas e os dados existentes continuam acessíveis.",
+  "license-secret-restricted": "Os segredos de inscrição exigem uma licença Ultimate ativa."
 }

@@ -10,6 +10,25 @@ The [file index](licensegate-access-inventory.json) covers all 81 Pages API file
 
 The index is a static catalog, not proof that a handler is secure. Manual review focused on shared authentication/plan helpers, feature gates, membership mutations, framework writes, external Fleet calls, billing, MCP, and workers. Delegated authentication/SCIM dispatch and downstream integrations still need focused implementation tests. Push-notification subscriptions are unrelated to paid plan subscriptions.
 
+## Asset Management update — 2026-11-13
+
+This section is a current implementation delta; the source index and matrices below remain the historical iteration-1 baseline. The user directed this batch to use current Asset code and defer reworking direct browser Fleet requests.
+
+| Entry point                                                                         | Current classification / check                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/api/fleet/bootstrap`, new `/enroll` requests                                      | Current ADMIN/OWNER team permission and verified Ultimate before provisioning/email/state changes                                                                                                |
+| `/api/fleet/ensure-secret`, `GET /secret`                                           | Current credential-management permission and Ultimate; reading an enrollment capability is not an ordinary data read                                                                             |
+| `/api/fleet/sync-member`                                                            | Current requester membership, own-user or ADMIN/OWNER scope, current target membership, then Ultimate before Fleet role/membership writes                                                        |
+| `POST /api/fleet/connection` reconnect                                              | Existing ADMIN/OWNER permission and Ultimate before reconnecting                                                                                                                                 |
+| `/api/fleet/enroll/complete`, `/enroll/verify`                                      | Existing session/token/service authentication, immutable stored enrollment binding, current target membership, then Ultimate before pending provisioning; completed/duplicate no-ops stay no-ops |
+| Connection status, explicit disconnect/secret revocation, existing account recovery | Retained control-plane behavior; no automatic transition on license loss                                                                                                                         |
+| Eleven Asset SSR loaders                                                            | Current membership plus canonical resource read permission; no subscription/env paywall. Nonmembers get no team props; members/auditors cannot read settings without that permission             |
+| `/api/teams/[slug]/asset-access` and UI                                             | Safe session-member metadata; license-aware mutation affordances, retained reads, local expiry/grace observation, read-only notice                                                               |
+| `/api/check-plan` compatibility                                                     | Verified Ultimate threshold; no subscription or env grant. Former `useHasPlan`/Asset plan flags removed                                                                                          |
+| `fleetV1` / `fleetV2`, Fleet backend schedules                                      | **Deferred:** browser calls and independent external work remain outside these server guards; mock mode only intercepts them in development                                                      |
+
+F07's page/membership and paywall issues are addressed in this batch; F08 remains open by explicit scope. F09's legacy transport behavior is unchanged and is not used by the licensing transport. User/admin/framework quota work remains iteration 9. Existing `AssetDashboard/Asset/ExportNode.tsx` is a preexisting export form placeholder, not a working PDF/CSV exporter; do not count it as completed end-to-end export acceptance.
+
 ## Canonical plan baseline
 
 Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing allocations; server RBAC remains an independent requirement.

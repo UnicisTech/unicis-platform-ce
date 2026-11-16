@@ -1,6 +1,12 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import {
+  AssetAccessError,
+  requireAssetAccess,
+  requireAssetPermission,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 type Body = {
   teamId: string;
@@ -46,6 +52,19 @@ export default async function handler(
     // If userId not provided, sync current user
     const targetUserId = userId || currentUserId;
 
+    const requester = await requireAssetPermission(
+      currentUserId,
+      teamId,
+      'asset_dashboard',
+      'read'
+    );
+    if (
+      targetUserId !== currentUserId &&
+      requester.role !== 'ADMIN' &&
+      requester.role !== 'OWNER'
+    )
+      throw new AssetAccessError(403, 'PERMISSION_DENIED');
+
     console.log('[SyncMember] Syncing user', targetUserId, 'to team', teamId);
 
     // Get team member from Platform
@@ -76,6 +95,8 @@ export default async function handler(
         .status(404)
         .json({ error: 'User is not a member of this team' });
     }
+
+    await requireAssetAccess(currentUserId, teamId);
 
     const fleetBase = process.env.FLEET_API_URL;
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
@@ -140,6 +161,7 @@ export default async function handler(
       fleetMember: memberData,
     });
   } catch (err) {
+    if (sendAssetAccessError(err, res)) return;
     console.error('[SyncMember] Unhandled error:', err);
     if (err instanceof Error) {
       console.error('[SyncMember] Error message:', err.message);

@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
+import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 export default async function handler(
   req: NextApiRequest,
@@ -40,6 +44,13 @@ export default async function handler(
 
   if (enrollment.expiresAt <= now) {
     return res.status(410).json({ error: 'TOKEN_EXPIRED' });
+  }
+
+  try {
+    await requireAssetAccess(enrollment.user.id, enrollment.teamId);
+  } catch (error) {
+    if (sendAssetAccessError(error, res)) return;
+    return res.status(503).json({ error: 'ASSET_ACCESS_UNAVAILABLE' });
   }
 
   return res.status(200).json({

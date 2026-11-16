@@ -2,6 +2,10 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { sendFleetEnrollEmail } from '@/lib/email/sendFleetEnrollEmail';
 import { getSession } from '@/lib/session';
+import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 import crypto from 'crypto';
 
 type Body = {
@@ -139,6 +143,14 @@ export default async function handler(
       });
     }
 
+    await requireAssetAccess(
+      currentUserId,
+      team.id,
+      'team_fleet_connect',
+      'create',
+      'write'
+    );
+
     const tempPassword = generateTempPassword();
 
     const createRes = await fetch(
@@ -229,6 +241,7 @@ export default async function handler(
       expiresAt: enrollment.expiresAt,
     });
   } catch (err) {
+    if (sendAssetAccessError(err, res)) return;
     console.error('Fleet enroll API error:', err);
     return res.status(500).json({ error: 'FAILED_TO_ENROLL' });
   }

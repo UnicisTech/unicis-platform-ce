@@ -1,13 +1,16 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
-import { getCurrentPlan, hasRequiredPlan } from '@/lib/subscriptions';
-import env from '@/lib/env';
+import { hasRequiredPlan } from '@/lib/subscriptions';
+import { getTeamEntitlement } from '@/lib/licensing/access';
+import { FEATURE_TIER } from '@/lib/licensing/features';
+import { isAllowed } from '@/lib/permissions';
 import { getSession } from '@/lib/session';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  res.setHeader('Cache-Control', 'private, no-store');
   if (req.method !== 'POST') {
     return res
       .status(405)
@@ -23,7 +26,7 @@ export default async function handler(
 
   const { slug } = req.body;
 
-  if (!slug) {
+  if (typeof slug !== 'string' || !slug || slug.length > 256) {
     return res.status(400).json({ error: 'Missing team slug', hasPlan: false });
   }
 
@@ -43,28 +46,17 @@ export default async function handler(
           userId,
         },
       },
-      select: { id: true },
+      select: { id: true, role: true },
     });
 
-    if (!membership) {
+    if (!membership || !isAllowed(membership.role, 'asset_dashboard', 'read')) {
       return res
         .status(403)
         .json({ error: 'Insufficient permissions', hasPlan: false });
     }
 
-    const subscription = await prisma.subscription.findUnique({
-      where: { teamId: team.id },
-    });
-
-    if (!subscription) {
-      return res
-        .status(403)
-        .json({ error: 'No active subscription', hasPlan: false });
-    }
-
-    const currentPlan = getCurrentPlan(subscription);
-
-    if (!hasRequiredPlan(currentPlan, env.assetRequiredPlan)) {
+    const entitlement = await getTeamEntitlement(team.id);
+    if (!hasRequiredPlan(entitlement.tier, FEATURE_TIER.assetManagement)) {
       return res
         .status(403)
         .json({ error: 'Insufficient plan', hasPlan: false });

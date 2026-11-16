@@ -177,5 +177,9 @@
   "fleet-pack-queries-label": "パッククエリ",
   "fleet-scheduled-queries": "スケジュールされたクエリ",
   "fleet-null": "Null",
-  "fleet-show-raw-config": "生の設定を表示"
+  "fleet-show-raw-config": "生の設定を表示",
+  "license-read-only-title": "資産管理は読み取り専用です",
+  "license-read-only-description": "デバイスの追加や設定の変更にはUltimateライセンスが必要です。既存のデータは引き続き表示できます。",
+  "license-access-unavailable": "ライセンスの状態を確認できません。変更は無効になっていますが、既存のデータは引き続き利用できます。",
+  "license-secret-restricted": "登録用シークレットには有効なUltimateライセンスが必要です。"
 }

@@ -1,6 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import {
+  requireAssetAccess,
+  requireAssetPermission,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 const getFleetErrorMessage = (error: any, fallback: string) =>
   error?.error?.message || error?.message || error?.msg || fallback;
@@ -13,6 +18,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const { method } = req;
 
   try {
@@ -30,6 +36,7 @@ export default async function handler(
         });
     }
   } catch (error: any) {
+    if (sendAssetAccessError(error, res)) return;
     const message = error.message || 'Something went wrong';
     const status = error.status || 500;
 
@@ -53,6 +60,8 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       .status(400)
       .json({ error: { message: 'teamId query param is required' } });
   }
+
+  await requireAssetAccess(userId, teamId, 'team_fleet_connect', 'create');
 
   const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
@@ -111,6 +120,9 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       .status(400)
       .json({ error: { message: 'teamId query param is required' } });
   }
+
+  // Explicit credential revocation remains available after license loss.
+  await requireAssetPermission(userId, teamId, 'team_fleet_connect', 'delete');
 
   const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);

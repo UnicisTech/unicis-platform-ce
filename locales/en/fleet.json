@@ -178,5 +178,9 @@
   "fleet-pack-queries-label": "Pack queries",
   "fleet-scheduled-queries": "Scheduled queries",
   "fleet-null": "Null",
-  "fleet-show-raw-config": "Show raw config"
+  "fleet-show-raw-config": "Show raw config",
+  "license-read-only-title": "Asset Management is read-only",
+  "license-read-only-description": "An Ultimate license is required to add devices or change configuration. Existing data remains available for viewing.",
+  "license-access-unavailable": "License status is unavailable. Changes are disabled while existing data remains available.",
+  "license-secret-restricted": "Enrollment secrets require an active Ultimate license."
 }

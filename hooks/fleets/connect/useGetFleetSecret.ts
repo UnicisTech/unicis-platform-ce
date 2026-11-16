@@ -1,11 +1,14 @@
 import useSWR, { mutate } from 'swr';
 import { platformFleet, type FleetApiError } from '@/lib/fleet/apiBase';
 import type { FleetSecret } from '@/types/fleet';
+import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
 
 export const useGetFleetSecret = (teamId: string) => {
-  const url = teamId
-    ? `/api/fleet/secret?teamId=${encodeURIComponent(teamId)}`
-    : null;
+  const { canWrite } = useCurrentAssetAccess(teamId);
+  const url =
+    teamId && canWrite
+      ? `/api/fleet/secret?teamId=${encodeURIComponent(teamId)}`
+      : null;
   const { data, error, isLoading } = useSWR<FleetSecret | null>(
     url,
     async (endpoint: string) => {

@@ -1,5 +1,3 @@
-import { normalizeSubscriptionPlan } from './subscriptions';
-
 const env = {
   databaseUrl: `${process.env.DATABASE_URL}`,
   appUrl: `${process.env.APP_URL}`,
@@ -9,7 +7,6 @@ const env = {
   agentVersion: `${process.env.OSQUERY_AGENT_VERSION || '5.16.0'}`,
   fleetUseTlsServerCerts:
     process.env.NEXT_PUBLIC_FLEET_USE_TLS_SERVER_CERTS === 'true',
-  assetRequiredPlan: normalizeSubscriptionPlan(process.env.ASSET_REQUIRED_PLAN),
 
   product: 'unicis-platform',
   // redirectAfterSignIn: '/teams',

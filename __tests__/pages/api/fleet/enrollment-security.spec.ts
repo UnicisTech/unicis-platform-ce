@@ -3,6 +3,12 @@ import enroll from '../../../../pages/api/fleet/enroll';
 import { createMockReq, createMockRes } from '../../../helpers/mockReqRes';
 import { prisma } from '../../../../lib/prisma';
 import { getSession } from '../../../../lib/session';
+import { getTeamEntitlement } from '../../../../lib/licensing/access';
+import { resolveEntitlement } from '../../../../lib/licensing/policy';
+
+jest.mock('../../../../lib/licensing/access', () => ({
+  getTeamEntitlement: jest.fn(),
+}));
 
 jest.mock('../../../../lib/session', () => ({
   getSession: jest.fn(),
@@ -59,6 +65,27 @@ describe('Fleet enrollment authorization', () => {
     process.env.FLEET_API_URL = 'https://fleet.example.com';
     process.env.FLEET_SERVICE_TOKEN = 'service-token';
     global.fetch = jest.fn();
+    mockedPrisma.teamMember.findUnique.mockResolvedValue({ role: 'MEMBER' });
+    const now = Date.now();
+    (getTeamEntitlement as jest.Mock).mockResolvedValue(
+      resolveEntitlement({
+        teamId: 'team-1',
+        hostingType: 'saas',
+        nowMs: now,
+        onlinePolicy: { checkIntervalMs: 60000, gracePeriodMs: 3600000 },
+        license: {
+          status: 'verified',
+          snapshot: {
+            teamId: 'team-1',
+            hostingType: 'saas',
+            source: 'ONLINE',
+            tier: 'ULTIMATE',
+            expiresAtMs: now + 3600000,
+            verifiedAtMs: now,
+          },
+        },
+      })
+    );
   });
 
   afterAll(() => {

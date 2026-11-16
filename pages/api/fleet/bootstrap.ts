@@ -2,6 +2,10 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import crypto from 'crypto';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
 
 type Body = {
   teamId: string;
@@ -76,6 +80,14 @@ export default async function handler(
         .status(403)
         .json({ error: 'Must be team admin or owner to bootstrap' });
     }
+
+    await requireAssetAccess(
+      userId,
+      teamId,
+      'team_fleet_connect',
+      'create',
+      'write'
+    );
 
     const fleetBase = process.env.FLEET_API_URL;
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
@@ -317,6 +329,7 @@ export default async function handler(
       secret: secretData,
     });
   } catch (err) {
+    if (sendAssetAccessError(err, res)) return;
     console.error('[Bootstrap] Unhandled error:', err);
     if (err instanceof Error) {
       console.error('[Bootstrap] Error message:', err.message);

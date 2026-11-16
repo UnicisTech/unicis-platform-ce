@@ -2,6 +2,10 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
 import {
+  requireAssetAccess,
+  sendAssetAccessError,
+} from '@/lib/asset-management';
+import {
   fleetAccessTokenCookieName,
   legacyFleetAccessTokenCookieName,
 } from '@/lib/fleet/cookies';
@@ -124,6 +128,13 @@ export default async function handler(
         }
 
         if (action === 'reconnect') {
+          await requireAssetAccess(
+            userId,
+            teamId,
+            'team_fleet_connect',
+            'update',
+            'write'
+          );
           const connection = await prisma.fleetConnection.upsert({
             where: { teamId },
             update: {
@@ -151,6 +162,7 @@ export default async function handler(
         return res.status(405).json({ error: 'Method not allowed' });
     }
   } catch (error) {
+    if (sendAssetAccessError(error, res)) return;
     const status = (error as Error & { status?: number }).status ?? 500;
     const message =
       error instanceof Error ? error.message : 'Internal server error';

@@ -1,6 +1,6 @@
 # LicenseGate: questions and proposed answers
 
-Updated: 2026-11-12.
+Updated: 2026-11-13.
 
 This records our discussion of the customer's [original draft](Licensegate-platform.md), dated 2026-10-09, and the customer confirmations received on 2026-11-07. **Agreed** means accepted in our discussion; **Confirmed by customer** identifies customer-approved decisions. **Preliminarily agreed** items still need customer approval. Other answers remain **Not agreed yet** or **Deferred**. LicenseGate capabilities still require technical verification.
 
@@ -13,6 +13,8 @@ On 2026-11-10, we agreed to one cutover for all teams before release, with no tr
 On 2026-11-08, we agreed on combined delivery of signed license data: automatic API refresh for online deployments and manual file import for offline deployments. Manual token replacement for online renewals was rejected. The online path is now implemented and tested locally in iterations 6–7; production deployment and offline issuance/import remain pending.
 
 On 2026-11-12, the user retired the previously used stock-API test key from further checks. New protocol tests use dedicated disposable synthetic licenses. That historical key does not need scope removal or migration for this work.
+
+Implementation scope on 2026-11-13: the user authorized the first iteration-8 Asset Management batch against the current code, explicitly deferring reworking direct browser-to-Fleet requests for later coordination with the colleague. Existing platform APIs/read pages/UI can be integrated now. This defers the remaining enforcement boundary; it does not establish that client controls protect the external Fleet backend.
 
 | #   | Question                                                                       | Proposed answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

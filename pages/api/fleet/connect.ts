@@ -29,10 +29,28 @@ export default async function handler(
 
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await getSession(req, res);
+  const userId = session?.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: { message: 'Unauthorized' } });
+  }
 
-  const user = await prisma.user.findFirstOrThrow({
-    where: { id: session?.user.id },
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      firstName: true,
+      lastName: true,
+      image: true,
+      emailVerified: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
+  if (!user)
+    return res.status(404).json({ error: { message: 'User not found' } });
 
+  res.setHeader('Cache-Control', 'private, no-store');
   res.status(200).json({ data: user });
 };
