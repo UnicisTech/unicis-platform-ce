@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 import { PackWithRelationships } from '@/types/fleet';
 import { useEffect, useState } from 'react';
@@ -21,7 +21,7 @@ export const useGetPackId = (teamId: string, packId: string) => {
       try {
         const response = await fleetV1(`/manager/${teamId}/pack/${packId}`, {
           method: 'GET',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         });
 
         if (!response.ok) {

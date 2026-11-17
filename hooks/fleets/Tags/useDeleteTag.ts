@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useDeleteTag = () => {
@@ -8,7 +8,7 @@ export const useDeleteTag = () => {
         `/manager/${fleetTeamId}/tag/${tagId}/delete`,
         {
           method: 'DELETE',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         }
       );
 

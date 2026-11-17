@@ -1,33 +1,29 @@
 import { defaultHeaders } from '@/lib/common';
-import { fleetV1 } from '@/lib/fleet/apiBase';
+import { platformFleet } from '@/lib/fleet/apiBase';
 import { useCallback } from 'react';
 
 export interface FleetLoginResponse {
-  msg: string;
-  access_token: string;
-  refresh_token: string;
-  user: any;
+  message?: string;
   fleet_access: {
-    secret_key: string;
     is_active: boolean;
-    expiration_date: string;
+    expiration_date: string | null;
   };
   is_temporary_password?: boolean;
 }
 
 export const useAccessFleetAccount = () => {
   const accessFleetAccount = useCallback(
-    async (email: string, password: string): Promise<FleetLoginResponse> => {
-      const response = await fleetV1(`/account/access`, {
+    async (password: string): Promise<FleetLoginResponse> => {
+      const response = await platformFleet('/api/fleet/access', {
         method: 'POST',
         headers: defaultHeaders,
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ password }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data?.msg || 'Fleet login failed');
+        throw new Error(data?.error?.message || 'Fleet login failed');
       }
 
       return data;

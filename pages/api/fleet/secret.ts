@@ -1,6 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
-import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import { prisma } from '@/lib/prisma';
+import {
+  expireFleetAccessTokenCookies,
+  getFleetAccessTokenFromCookieStore,
+} from '@/lib/fleet/cookies';
 
 const getFleetErrorMessage = (error: any, fallback: string) =>
   error?.error?.message || error?.message || error?.msg || fallback;
@@ -14,17 +18,21 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const { method } = req;
+  res.setHeader('Cache-Control', 'no-store');
 
   try {
     switch (method) {
       case 'GET':
         await handleGET(req, res);
         break;
+      case 'POST':
+        await handlePOST(req, res);
+        break;
       case 'DELETE':
         await handleDELETE(req, res);
         break;
       default:
-        res.setHeader('Allow', 'GET, DELETE');
+        res.setHeader('Allow', 'GET, POST, DELETE');
         res.status(405).json({
           error: { message: `Method ${method} Not Allowed` },
         });
@@ -36,6 +44,23 @@ export default async function handler(
     res.status(status).json({ error: { message } });
   }
 }
+
+const requireTeamAdmin = async (teamId: string, userId: string) => {
+  const membership = await prisma.teamMember.findFirst({
+    where: {
+      teamId,
+      userId,
+      role: { in: ['OWNER', 'ADMIN'] },
+    },
+    select: { id: true },
+  });
+
+  if (!membership) {
+    const error = new Error('Insufficient permissions');
+    (error as Error & { status?: number }).status = 403;
+    throw error;
+  }
+};
 
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await getSession(req, res);
@@ -54,6 +79,8 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'teamId query param is required' } });
   }
 
+  await requireTeamAdmin(teamId, userId);
+
   const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
@@ -70,7 +97,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const response = await fetch(
-    `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+    `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`,
     {
       method: 'GET',
       headers: {
@@ -82,6 +109,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
+    if (response.status === 401) expireFleetAccessTokenCookies(res);
     const message = getFleetErrorMessage(error, 'Failed to fetch Fleet secret');
 
     return res.status(response.status).json({
@@ -93,6 +121,66 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const data = await response.json();
   return res.status(200).json(data);
+};
+
+const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
+  const session = await getSession(req, res);
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return res.status(401).json({ error: { message: 'Unauthorized' } });
+  }
+
+  const teamId =
+    typeof req.body?.teamId === 'string' ? req.body.teamId : undefined;
+  const action = req.body?.action;
+
+  if (!teamId) {
+    return res.status(400).json({ error: { message: 'teamId is required' } });
+  }
+
+  if (action !== 'order' && action !== 'renew') {
+    return res.status(400).json({ error: { message: 'Unsupported action' } });
+  }
+
+  await requireTeamAdmin(teamId, userId);
+
+  const fleetBase = process.env.FLEET_API_URL;
+  const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
+
+  if (!fleetBase) {
+    return res.status(503).json({ error: { message: 'FLEET_NOT_CONFIGURED' } });
+  }
+
+  if (!fleetToken) {
+    return res
+      .status(401)
+      .json({ error: { message: 'Fleet not authenticated' } });
+  }
+
+  const suffix = action === 'renew' ? '/renew' : '';
+  const response = await fetch(
+    `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret${suffix}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
+      },
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 401) expireFleetAccessTokenCookies(res);
+    return res.status(response.status).json({
+      error: {
+        message: getFleetErrorMessage(data, 'Fleet secret request failed'),
+      },
+    });
+  }
+
+  return res.status(response.status).json(data);
 };
 
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -112,6 +200,8 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'teamId query param is required' } });
   }
 
+  await requireTeamAdmin(teamId, userId);
+
   const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
@@ -127,7 +217,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  const fleetSecretUrl = `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`;
+  const fleetSecretUrl = `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`;
   const fleetHeaders = {
     'Content-Type': 'application/json',
     'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
@@ -140,6 +230,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
+    if (response.status === 401) expireFleetAccessTokenCookies(res);
     const message = getFleetErrorMessage(
       error,
       'Failed to delete Fleet secret'
@@ -156,6 +247,7 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if (!verifyResponse.ok) {
       const verifyError = await verifyResponse.json().catch(() => ({}));
+      if (verifyResponse.status === 401) expireFleetAccessTokenCookies(res);
       const verifyMessage = getFleetErrorMessage(
         verifyError,
         'Failed to fetch Fleet secret'

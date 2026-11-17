@@ -1,10 +1,5 @@
 import { enc, lib } from 'crypto-js';
-import Cookies from 'js-cookie';
 import type { NextApiRequest } from 'next';
-import {
-  fleetAccessTokenCookieName,
-  legacyFleetAccessTokenCookieName,
-} from '@/lib/fleet/cookies';
 
 export const createRandomString = (length = 6) => {
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
@@ -17,25 +12,6 @@ export const createRandomString = (length = 6) => {
   }
 
   return string;
-};
-
-export const fleetAuthAPIHeaders = async () => {
-  const token =
-    Cookies.get(fleetAccessTokenCookieName) ||
-    Cookies.get(legacyFleetAccessTokenCookieName);
-  // const { ufa } = await useUFA();
-  // console.log('UFA: ', ufa);
-
-  console.log('[fleetAuthAPIHeaders] token from cookie:', token);
-  console.log('[fleetAuthAPIHeaders] token length:', token?.length);
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Unicis-Fleet-API-Authorization': `UnicisBearer ${token}`,
-    // 'Unicis-Fleet-API-UFA': `UnicisBearer ${ufa}`
-  };
-
-  return headers;
 };
 
 export function generateToken(length = 64) {

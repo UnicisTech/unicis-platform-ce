@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 import { Query } from '@/types/fleet';
 import { useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ export const useGetDistributedIdResult = (
           `/manager/${teamId}/queries/distributed/${distributorId}/results/delete/${resultId}`,
           {
             method: 'DELETE',
-            headers: await fleetAuthAPIHeaders(),
+            headers: defaultHeaders,
           }
         );
 

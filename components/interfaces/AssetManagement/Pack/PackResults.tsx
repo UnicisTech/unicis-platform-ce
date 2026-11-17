@@ -3,7 +3,7 @@ import { useResults } from '@/hooks/fleets/results/useResults';
 import { useTranslation } from 'next-i18next';
 import { format } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 import ResultNodeInfo from '../ResultNodeInfo';
 import ResultErrorMessage from '../ResultErrorMessage';
@@ -35,7 +35,7 @@ const PackResults = ({ teamId, packId }: PackResultsProps) => {
     const fetchFallbackPackResults = async () => {
       setIsFallbackLoading(true);
       try {
-        const headers = await fleetAuthAPIHeaders();
+        const headers = defaultHeaders;
 
         const packRes = await fleetV1(`/manager/${teamId}/pack/${packId}`, {
           method: 'GET',

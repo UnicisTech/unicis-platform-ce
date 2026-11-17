@@ -1,10 +1,18 @@
-import fleetFetcher from '@/lib/fleet/fleetFetcher';
+import { platformFleet } from '@/lib/fleet/apiBase';
 import { FleetTeam } from '@/types/fleet';
 import useSWR, { mutate } from 'swr';
 
 export const useGetTeam = (teamId: string) => {
-  const url = `/team/${teamId}`;
-  const { data, error, isLoading } = useSWR<FleetTeam>(url, fleetFetcher);
+  const url = teamId
+    ? `/api/fleet/team?teamId=${encodeURIComponent(teamId)}`
+    : null;
+  const { data, error, isLoading } = useSWR<FleetTeam>(
+    url,
+    async (endpoint: string) => {
+      const response = await platformFleet(endpoint, { method: 'GET' });
+      return response.json();
+    }
+  );
 
   const mutateTeam = async () => {
     mutate(url);

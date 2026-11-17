@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useDeleteAssetLog = () => {
@@ -12,7 +12,7 @@ export const useDeleteAssetLog = () => {
         `/manager/${fleetTeamId}/node/${nodeId}/delete/log/${logId}`,
         {
           method: 'DELETE',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         }
       );
 

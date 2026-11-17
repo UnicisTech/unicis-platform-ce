@@ -800,6 +800,33 @@ export const createFleetPlatformMockHandler = (
           );
     }
 
+    if (method === 'POST' && pathname === '/api/fleet/access') {
+      state.access = {
+        ...state.access,
+        is_active: true,
+        is_expired: false,
+        updated_at: new Date().toISOString(),
+      };
+
+      return jsonResponse({
+        message: 'Fleet mock access granted',
+        is_temporary_password: false,
+        fleet_access: {
+          is_active: true,
+          expiration_date: state.access.expiration_date,
+        },
+      });
+    }
+
+    if (method === 'POST' && pathname === '/api/fleet/access/logout') {
+      state.access = {
+        ...state.access,
+        is_active: false,
+        updated_at: new Date().toISOString(),
+      };
+      return new Response(null, { status: 204 });
+    }
+
     if (pathname === '/api/fleet/connection') {
       if (method === 'GET' || method === 'POST') {
         return jsonResponse(mockFleetConnection);
@@ -820,6 +847,43 @@ export const createFleetPlatformMockHandler = (
       if (method === 'DELETE') {
         state.secret = { ...state.secret, secret: '', team_id: teamId };
         return jsonResponse({ msg: 'Fleet mock secret deleted' });
+      }
+      if (method === 'POST') {
+        const body = parseJsonBody(options);
+        const action = body.action;
+
+        if (action !== 'order' && action !== 'renew') {
+          return jsonResponse(
+            { error: { message: 'Unsupported action' } },
+            400
+          );
+        }
+
+        state.secret = {
+          ...state.secret,
+          id: `mock-fleet-secret-${++secretSequence}`,
+          secret: `FLEET_MOCK_${String(action).toUpperCase()}_SECRET_${secretSequence}_NOT_REAL`,
+          team_id:
+            typeof body.teamId === 'string' ? body.teamId : state.team.id,
+          updated_at: new Date().toISOString(),
+        };
+        return jsonResponse(state.secret, action === 'order' ? 201 : 200);
+      }
+    }
+
+    if (pathname === '/api/fleet/team') {
+      const teamId = searchParams.get('teamId') || state.team.id;
+
+      if (method === 'GET') {
+        return jsonResponse({ ...state.team, id: teamId });
+      }
+      if (method === 'POST') {
+        const body = parseJsonBody(options);
+        state.team = {
+          ...state.team,
+          id: typeof body.teamId === 'string' ? body.teamId : state.team.id,
+        };
+        return jsonResponse(state.team, 201);
       }
     }
 
@@ -847,7 +911,6 @@ export const createFleetPlatformMockHandler = (
 
       return jsonResponse({
         success: true,
-        fleetToken,
         secret: { id: state.secret.id, secret: state.secret.secret },
       });
     }
