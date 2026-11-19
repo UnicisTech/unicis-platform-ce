@@ -1,0 +1,44 @@
+import { getTeamAccess } from '@/lib/teams';
+import { getTeamMember } from '@/models/team';
+import { getSession } from '@/lib/session';
+import { subscriptions } from '@/lib/subscriptions';
+import env from '@/lib/env';
+import { createMockReq, createMockRes } from '../helpers/mockReqRes';
+
+const communityFeatures = { ...subscriptions.COMMUNITY.teamFeatures };
+
+jest.mock('../../models/team', () => ({ getTeamMember: jest.fn() }));
+jest.mock('../../lib/session', () => ({ getSession: jest.fn() }));
+jest.mock('../../lib/properties', () => ({
+  parseTeamProperties: () => ({ properties: {} }),
+}));
+jest.mock('../../lib/env', () => ({
+  __esModule: true,
+  default: { teamFeatures: { apiKey: true } },
+}));
+beforeEach(() => {
+  jest.clearAllMocks();
+  (getSession as jest.Mock).mockResolvedValue({ user: { id: 'user-a' } });
+});
+it.each([
+  ['COMMUNITY', 'ACTIVE', true],
+  ['ULTIMATE', 'PENDING', true],
+  ['ULTIMATE', 'ACTIVE', false],
+  ['COMMUNITY', 'ACTIVE', false],
+] as const)(
+  'uses deployment availability for API-key navigation: %s/%s/%s',
+  async (plan, status, enabled) => {
+    env.teamFeatures.apiKey = enabled;
+    (getTeamMember as jest.Mock).mockResolvedValue({
+      team: { id: 'team-a', subscription: { plan, status } },
+    });
+    const access = await getTeamAccess(createMockReq(), createMockRes(), {
+      slug: 'team-a',
+    });
+    expect(access?.teamFeatures.apiKey).toBe(enabled);
+    expect(access?.teamFeatures.sso).toBe(
+      subscriptions.COMMUNITY.teamFeatures.sso
+    );
+    expect(subscriptions.COMMUNITY.teamFeatures).toEqual(communityFeatures);
+  }
+);

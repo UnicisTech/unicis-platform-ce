@@ -543,9 +543,37 @@ components:
       properties:
         name:
           type: string
+          minLength: 1
+          maxLength: 100
           description: Display name for the API key
       required:
         - name
+
+    ApiKeyAccess:
+      type: object
+      description: Safe management access metadata; neither this object nor an API key grants a paid plan.
+      properties:
+        teamId:
+          type: string
+        tier:
+          type: string
+          enum: [COMMUNITY, PREMIUM, ULTIMATE]
+        status:
+          type: string
+        canRead:
+          type: boolean
+        canCreate:
+          type: boolean
+        canRevoke:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        graceUntil:
+          type: string
+          format: date-time
+          nullable: true
 
   responses:
     Unauthorized:
@@ -1314,7 +1342,7 @@ paths:
       operationId: listApiKeys
       tags: [API Keys]
       summary: List API keys for a team
-      description: Returns all API keys (without the secret). Requires `team_api_key:read` permission. Only available when the API key feature is enabled.
+      description: Returns API key metadata without secrets or hashes, plus safe management access metadata. Requires `team_api_key:read` permission and an enabled deployment feature. Reading remains available after license loss; session and scoped Bearer authentication are supported.
       responses:
         '200':
           description: List of API keys
@@ -1327,6 +1355,8 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/ApiKey'
+                  access:
+                    $ref: '#/components/schemas/ApiKeyAccess'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1338,7 +1368,7 @@ paths:
       operationId: createApiKey
       tags: [API Keys]
       summary: Create a new API key
-      description: Generates a new API key for the team. The raw key is returned only once in the response. Requires `team_api_key:create` permission.
+      description: Generates a new API key for the authorized team. The raw key is returned once in a private, no-store response. Requires `team_api_key:create`, an enabled deployment feature, and a verified Premium or Ultimate license, for session and Bearer callers alike. Billing records cannot grant access. Replacement uses new-key creation followed by explicit revocation; there is no rotation endpoint.
       requestBody:
         required: true
         content:
@@ -1359,6 +1389,33 @@ paths:
                       apiKey:
                         type: string
                         description: The raw API key (shown only once)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/teams/{slug}/api-keys/{apiKeyId}:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - in: path
+        name: apiKeyId
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: revokeApiKey
+      tags: [API Keys]
+      summary: Revoke an API key belonging to the authorized team
+      description: Requires `team_api_key:delete` and an enabled deployment feature. Explicit revocation remains available after license loss. The key ID is always bound to the authenticated team; missing and other-team IDs both return 404.
+      responses:
+        '200':
+          description: API key revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyDataResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':

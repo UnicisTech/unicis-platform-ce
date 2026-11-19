@@ -1722,5 +1722,6 @@
   "ai-license-required": "新しいAIリクエストには、検証済みのPremiumまたはUltimateライセンスが必要です。",
   "ai-access-unavailable": "AIへのアクセスを確認できませんでした。既存のメッセージは引き続き表示できます。後でもう一度お試しください。",
   "ai-license-read-only": "既存のメッセージは引き続き表示できます。新しいリクエストを送信するには、検証済みのPremiumまたはUltimateライセンスが必要です。",
-  "ai-send": "メッセージを送信"
+  "ai-send": "メッセージを送信",
+  "api-key-license-required": "APIキーの作成には、検証済みのPremiumまたはUltimateライセンスが必要です。既存のキーは引き続き表示・取り消しできます。"
 }

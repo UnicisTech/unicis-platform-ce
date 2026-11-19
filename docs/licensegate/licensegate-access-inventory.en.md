@@ -36,9 +36,21 @@ This delta supersedes the historical AI row below. Existing allocations and role
 - `POST /api/chatbot` requires a real session, a valid slug, and current database membership with `team.read`, then verified Premium/Ultimate immediately before starting model inference. It no longer calls the subscription-based `getTeamAccess`. Caller plan/team IDs and active/pending billing rows are not access authority. Denied valid requests produce `403 LICENSE_REQUIRED` without a provider call; internal/provider errors do not disclose private details.
 - `GET /api/teams/[slug]/ai-access` exposes safe team-bound entitlement metadata to current session members. It returns no credentials and starts no computation. Both routes are private/no-store and remain session-only.
 - `AiChat` uses verified server metadata, observes expiry/grace deadlines, and disables new sends while unavailable or unlicensed. Existing in-memory messages remain readable and sending can resume after renewal. Team changes reset local history and abort/discard the old browser request; no persistent history or remote cancellation guarantee is added.
-- The deadline timer is shared with Asset through `useLicenseDeadline`, preserving the existing Asset expiry behavior. There are no further Fleet transport changes. API-key management, audit emission, framework-specific writes, and quotas remain separate batches.
+- The deadline timer is shared with Asset through `useLicenseDeadline`, preserving the existing Asset expiry behavior. There are no further Fleet transport changes. API-key management is covered by the following delta; audit emission, framework-specific writes, and quotas remain separate batches.
 
 Validation: 56 new Jest API/hook/component tests plus five PostgreSQL tests over actual encrypted signed state; see iteration 8 in the plan. No production model or issuer calls are part of these tests. The JSON source index stays the historical iteration-1 snapshot.
+
+## API-key update — 2026-11-16
+
+This delta supersedes the historical API-key management row below; the plan allocation and existing role permissions are unchanged.
+
+- The existing GET/POST collection route and DELETE item route now share explicit session/Bearer authorization and current `team_api_key` permission checks. Deployment disablement remains an availability control. POST requires verified Premium/Ultimate before generating any new credential, including when called by a Bearer key or MCP. The existing authentication helper remains license-independent; its `lastUsedAt` update is control-plane accounting, not paid business work.
+- GET keeps the `data` metadata array and adds safe `access` metadata for UI controls. It never returns raw credentials or hashes. DELETE is available after license loss and atomically filters both key ID and authorized team ID, correcting the old cross-team deletion risk. Unknown and foreign IDs return the same 404. All management responses are private/no-store; the one-time creation response remains compatible.
+- The session page no longer uses a subscription paywall; current ADMIN/OWNER read permission and deployment availability apply. Existing settings-page consumers now receive API-key deployment availability, independent of billing, from `getTeamAccess`. Navigation retains the resource-read link after downgrade and hides it when deployment availability is disabled. This flag does not grant paid creation.
+- UI creation uses verified metadata and the shared expiry/grace timer, including an already-open dialog. Lists/revocation remain available after loss; a newly issued secret can still be copied until close. Team changes reset the dialog and abort/discard its old response. No rotation endpoint exists: replacement is creation followed by explicit revocation. API keys are not automatically deleted on license loss.
+- Full enforcement of other API/MCP operations remains their feature batches and iteration 11; do not describe authentication itself as a blanket paid-feature guard. The JSON source index remains the historical iteration-1 snapshot.
+
+Validation: 77 new Jest tests and six PostgreSQL tests over actual signed/encrypted license state and stored credential hashes; details are in iteration 8. Audit and framework-specific writes are the remaining feature batches.
 
 ## Canonical plan baseline
 

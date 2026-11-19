@@ -16,12 +16,11 @@ import {
   WithLoadingAndError,
 } from '@/components/shared';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
-import fetcher from '@/lib/fetcher';
 import type { ApiKey, Team } from 'types';
 import { useTranslation } from 'next-i18next';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
-import useSWR from 'swr';
+import useApiKeys from '@/hooks/useApiKeys';
 import type { ApiResponse } from 'types';
 import NewAPIKey from './NewAPIKey';
 
@@ -36,10 +35,8 @@ const APIKeys = ({ team }: APIKeysProps) => {
   const [confirmationDialogVisible, setConfirmationDialogVisible] =
     useState(false);
 
-  const { data, isLoading, error, mutate } = useSWR<{ data: ApiKey[] }>(
-    `/api/teams/${team.slug}/api-keys`,
-    fetcher
-  );
+  const { apiKeys, isLoading, error, mutate, canCreate, canRevoke } =
+    useApiKeys(team);
 
   const deleteApiKey = async (apiKey: ApiKey | null) => {
     if (!apiKey) return;
@@ -64,8 +61,6 @@ const APIKeys = ({ team }: APIKeysProps) => {
     }
   };
 
-  const apiKeys = data?.data ?? [];
-
   return (
     <WithLoadingAndError isLoading={isLoading} error={error}>
       <ManagementCard>
@@ -73,7 +68,11 @@ const APIKeys = ({ team }: APIKeysProps) => {
           title={t('api-keys')}
           description={t('api-keys-description')}
           action={
-            <Button size="sm" onClick={() => setCreateModalVisible(true)}>
+            <Button
+              size="sm"
+              disabled={!canCreate}
+              onClick={() => setCreateModalVisible(true)}
+            >
               {t('create-api-key')}
             </Button>
           }
@@ -81,6 +80,11 @@ const APIKeys = ({ team }: APIKeysProps) => {
 
         {/* Content */}
         <ManagementCardContent className="p-4">
+          {!canCreate && (
+            <p role="status" className="mb-4 text-sm text-muted-foreground">
+              {t('api-key-license-required')}
+            </p>
+          )}
           {apiKeys.length === 0 ? (
             <EmptyState
               title={t('no-api-key-title')}
@@ -125,6 +129,7 @@ const APIKeys = ({ team }: APIKeysProps) => {
                           <Button
                             size="sm"
                             variant="destructive"
+                            disabled={!canRevoke}
                             onClick={() => {
                               setSelectedApiKey(apiKey);
                               setConfirmationDialogVisible(true);
@@ -158,6 +163,10 @@ const APIKeys = ({ team }: APIKeysProps) => {
         team={team}
         createModalVisible={createModalVisible}
         setCreateModalVisible={setCreateModalVisible}
+        canCreate={canCreate}
+        refreshAccess={() => {
+          void mutate().catch(() => undefined);
+        }}
       />
     </WithLoadingAndError>
   );

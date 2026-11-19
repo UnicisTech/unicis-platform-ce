@@ -1722,5 +1722,6 @@
   "ai-license-required": "Se necesita una licencia Premium o Ultimate verificada para nuevas solicitudes de IA.",
   "ai-access-unavailable": "No se pudo comprobar el acceso a la IA. Los mensajes existentes siguen disponibles; inténtalo más tarde.",
   "ai-license-read-only": "Tus mensajes existentes siguen disponibles. Se necesita una licencia Premium o Ultimate verificada para enviar nuevas solicitudes.",
-  "ai-send": "Enviar mensaje"
+  "ai-send": "Enviar mensaje",
+  "api-key-license-required": "Para crear claves API se necesita una licencia Premium o Ultimate verificada. Puedes seguir consultando y revocando las claves existentes."
 }

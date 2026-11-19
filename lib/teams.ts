@@ -7,6 +7,7 @@ import { getSession } from './session';
 import { getTeamMember } from 'models/team';
 import { getCurrentPlan, subscriptions } from './subscriptions';
 import { parseTeamProperties } from '@/lib/properties';
+import env from '@/lib/env';
 
 export async function getTeamAccess(
   req: NextApiRequest | GetServerSidePropsContext['req'],
@@ -25,7 +26,12 @@ export async function getTeamAccess(
   const team = teamMember.team;
 
   const plan = getCurrentPlan(team.subscription);
-  const teamFeatures = subscriptions[plan].teamFeatures;
+  const teamFeatures = {
+    ...subscriptions[plan].teamFeatures,
+    // Metadata/revocation navigation survives license loss. Paid creation is
+    // authorized separately; this flag describes deployment availability only.
+    apiKey: env.teamFeatures.apiKey,
+  };
 
   return {
     session,

@@ -25,7 +25,7 @@ const APIKeysContainer = ({ teamFeatures }: { teamFeatures: TeamFeature }) => {
   return (
     <>
       <TeamTab activeTab="api-keys" team={team} teamFeatures={teamFeatures} />
-      <APIKeys team={team} />
+      <APIKeys key={team.id} team={team} />
     </>
   );
 };

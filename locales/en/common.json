@@ -1708,5 +1708,6 @@
   "ai-license-required": "A verified Premium or Ultimate license is required for new AI requests.",
   "ai-access-unavailable": "AI access could not be checked. Existing messages remain available; try again later.",
   "ai-license-read-only": "Your existing messages remain available. A verified Premium or Ultimate license is required to send new requests.",
-  "ai-send": "Send message"
+  "ai-send": "Send message",
+  "api-key-license-required": "Creating API keys requires a verified Premium or Ultimate license. You can still view and revoke existing keys."
 }

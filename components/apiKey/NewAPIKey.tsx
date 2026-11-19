@@ -1,6 +1,6 @@
 import type { Team } from 'types';
 import { useTranslation } from 'next-i18next';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useSWRConfig } from 'swr';
 import { Loader2 } from 'lucide-react';
@@ -21,12 +21,16 @@ interface NewAPIKeyProps {
   team: Team;
   createModalVisible: boolean;
   setCreateModalVisible: (visible: boolean) => void;
+  canCreate: boolean;
+  refreshAccess: () => void;
 }
 
 const NewAPIKey = ({
   team,
   createModalVisible,
   setCreateModalVisible,
+  canCreate,
+  refreshAccess,
 }: NewAPIKeyProps) => {
   const { t } = useTranslation('common');
   const { mutate } = useSWRConfig();
@@ -34,35 +38,52 @@ const NewAPIKey = ({
   const [name, setName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!canCreate || submitting || requestRef.current || !name.trim()) return;
     setSubmitting(true);
-
-    const res = await fetch(`/api/teams/${team.slug}/api-keys`, {
-      method: 'POST',
-      body: JSON.stringify({ name }),
-    });
-
-    const { data, error } = (await res.json()) as ApiResponse<{
-      apiKey: string;
-    }>;
-
-    setSubmitting(false);
-
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-
-    if (data.apiKey) {
-      mutate(`/api/teams/${team.slug}/api-keys`);
-      setCreatedKey(data.apiKey);
-      setName('');
+    const controller = new AbortController();
+    requestRef.current = controller;
+    try {
+      const res = await fetch(`/api/teams/${team.slug}/api-keys`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim() }),
+        signal: controller.signal,
+      });
+      const { data, error } = (await res.json()) as ApiResponse<{
+        apiKey: string;
+      }>;
+      if (controller.signal.aborted) return;
+      if (!res.ok || error) {
+        if (res.status === 403) refreshAccess();
+        const message = error?.message || 'errors.somethingWentWrong';
+        toast.error(t(message, message));
+        return;
+      }
+      if (data?.apiKey) {
+        void mutate(`/api/teams/${team.slug}/api-keys`).catch(() => undefined);
+        setCreatedKey(data.apiKey);
+        setName('');
+      }
+    } catch {
+      if (!controller.signal.aborted)
+        toast.error(t('errors.somethingWentWrong'));
+    } finally {
+      if (!controller.signal.aborted) {
+        requestRef.current = null;
+        setSubmitting(false);
+      }
     }
   };
 
   const handleClose = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setSubmitting(false);
     setCreateModalVisible(false);
     setCreatedKey(null);
     setName('');
@@ -118,12 +139,17 @@ const NewAPIKey = ({
             </DialogHeader>
 
             <div className="grid gap-4 py-4">
+              {!canCreate && (
+                <p role="status">{t('api-key-license-required')}</p>
+              )}
               <div className="grid gap-1">
                 <Label htmlFor="name">{t('name')}</Label>
                 <Input
                   id="name"
                   name="name"
                   required
+                  disabled={!canCreate || submitting}
+                  maxLength={100}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="My API Key"
@@ -139,7 +165,7 @@ const NewAPIKey = ({
 
               <Button
                 type="submit"
-                disabled={submitting || !name}
+                disabled={!canCreate || submitting || !name.trim()}
                 className="ml-2"
               >
                 {submitting && (

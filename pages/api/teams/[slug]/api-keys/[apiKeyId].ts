@@ -1,22 +1,21 @@
 import { deleteApiKey } from 'models/apiKey';
-import { throwIfNoTeamAccess } from 'models/team';
-import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
-import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
+import {
+  authorizeApiKeyManagement,
+  sendApiKeyError,
+} from '@/lib/api-keys/server';
 
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   const { method } = req;
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Vary', 'Cookie, Authorization');
 
   try {
-    if (!env.teamFeatures.apiKey) {
-      throw new ApiError(404, 'Not Found');
-    }
-
     switch (method) {
       case 'DELETE':
         await handleDELETE(req, res);
@@ -27,22 +26,21 @@ export default async function handler(
           error: { message: `Method ${method} Not Allowed` },
         });
     }
-  } catch (error: any) {
-    const message = error.message || 'Something went wrong';
-    const status = error.status || 500;
-
-    res.status(status).json({ error: { message } });
+  } catch (error) {
+    sendApiKeyError(error, res);
   }
 }
 
 // Delete an API key
 const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
-  const teamMember = await throwIfNoTeamAccess(req, res);
-  throwIfNotAllowed(teamMember, 'team_api_key', 'delete');
+  const teamMember = await authorizeApiKeyManagement(req, res, 'delete');
 
-  const { apiKeyId } = req.query as { apiKeyId: string };
+  const { apiKeyId } = req.query;
+  if (typeof apiKeyId !== 'string' || !apiKeyId || apiKeyId.length > 256)
+    throw new ApiError(400, 'Invalid API key identifier');
 
-  await deleteApiKey(apiKeyId);
+  const removed = await deleteApiKey(apiKeyId, teamMember.teamId);
+  if (removed.count === 0) throw new ApiError(404, 'API key not found');
 
   recordMetric('apikey.removed');
 

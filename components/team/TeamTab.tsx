@@ -108,10 +108,7 @@ const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
     });
   }
 
-  if (
-    teamFeatures?.apiKey &&
-    canAccess('team_api_key', ['create', 'update', 'read', 'delete'])
-  ) {
+  if (teamFeatures?.apiKey && canAccess('team_api_key', ['read'])) {
     navigations.push({
       name: t('settings-tabs.api-keys'),
       href: `/teams/${team.slug}/api-keys`,

@@ -1722,5 +1722,6 @@
   "ai-license-required": "Für neue KI-Anfragen ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich.",
   "ai-access-unavailable": "Der KI-Zugriff konnte nicht geprüft werden. Vorhandene Nachrichten bleiben verfügbar. Versuchen Sie es später erneut.",
   "ai-license-read-only": "Ihre bisherigen Nachrichten bleiben verfügbar. Für neue Anfragen ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich.",
-  "ai-send": "Nachricht senden"
+  "ai-send": "Nachricht senden",
+  "api-key-license-required": "Zum Erstellen von API-Schlüsseln ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich. Vorhandene Schlüssel können weiterhin angezeigt und widerrufen werden."
 }

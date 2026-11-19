@@ -1722,5 +1722,6 @@
   "ai-license-required": "Une licence Premium ou Ultimate vérifiée est requise pour les nouvelles requêtes IA.",
   "ai-access-unavailable": "L’accès à l’IA n’a pas pu être vérifié. Les messages existants restent disponibles ; réessayez plus tard.",
   "ai-license-read-only": "Vos messages existants restent disponibles. Une licence Premium ou Ultimate vérifiée est requise pour envoyer de nouvelles requêtes.",
-  "ai-send": "Envoyer le message"
+  "ai-send": "Envoyer le message",
+  "api-key-license-required": "La création de clés API nécessite une licence Premium ou Ultimate vérifiée. Vous pouvez toujours consulter et révoquer les clés existantes."
 }

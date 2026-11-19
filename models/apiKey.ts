@@ -56,10 +56,11 @@ export const findApiKeyByHash = async (hashedKey: string) => {
   });
 };
 
-export const deleteApiKey = async (id: string) => {
-  return prisma.apiKey.delete({
+export const deleteApiKey = async (id: string, teamId: string) => {
+  return prisma.apiKey.deleteMany({
     where: {
       id,
+      teamId,
     },
   });
 };
