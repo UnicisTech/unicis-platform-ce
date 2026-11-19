@@ -52,6 +52,16 @@ This delta supersedes the historical API-key management row below; the plan allo
 
 Validation: 77 new Jest tests and six PostgreSQL tests over actual signed/encrypted license state and stored credential hashes; details are in iteration 8. Audit and framework-specific writes are the remaining feature batches.
 
+## Fleet server integration update — 2026-11-19
+
+This delta supersedes the initial browser-transport deferral in the 2026-11-13 Asset section. The user approved integrating `fleet-server-side-api` and adapting its paid entry paths before committing the merge.
+
+- `fleetV1`/`fleetV2` now target relative platform URLs. The server proxy accepts only its explicit manager route/method allowlist and binds membership to the path team. Its policy distinguishes data reads, paid writes, and distributed execution; the existing Asset guard checks current RBAC before verified Ultimate, before mock or upstream handling. Unsupported paths/versions do not become an arbitrary proxy.
+- Covered node/query/pack/tag/distributed mutations require Ultimate. Authorized data reads remain available without licensing I/O. Secret order/renew and Fleet-team creation require Ultimate; secret GET remains capability issuance, while explicit DELETE revocation and Fleet-team metadata remain available under their existing authorization. License denial does not disconnect Fleet, remove cookies, or schedule retention cleanup.
+- The five merge conflicts preserve existing licensing with the colleague's HttpOnly server-cookie login/bootstrap/logout flow. The global TLS bypass and browser credential/header logging are removed (F09's code issue addressed); deployment CA/trust must be verified against the real Fleet origin.
+- F08's covered application-request mediation is implemented. Existing independently issued Fleet credentials and remote schedules remain a separate operational boundary; a proxy guard does not stop already-running external schedules. Live Fleet/issuer/browser acceptance and that inventory remain release work. The preexisting export placeholder remains unchanged.
+- 51 new policy/route tests accompany the wiring; 63 suites / 732 tests pass in total. Real signed-state/storage tests remain separate existing coverage. This batch uses mocked upstream/storage and does not prove live device enrollment or deployed issuer signing. The JSON source index stays the historical iteration-1 snapshot.
+
 ## Canonical plan baseline
 
 Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing allocations; server RBAC remains an independent requirement.

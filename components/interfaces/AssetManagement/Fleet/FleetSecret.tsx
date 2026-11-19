@@ -27,15 +27,10 @@ import { useGetFleetSecret } from '@/hooks/fleets/connect/useGetFleetSecret';
 import { useDeleteFleetSecret } from '@/hooks/fleets/connect/useDeleteFleetSecret';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import { Loader2 } from 'lucide-react';
-import Cookies from 'js-cookie';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { passwordPolicies } from '@/lib/common';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import {
-  fleetAccessTokenCookieName,
-  fleetAccessTokenCookieOptions,
-} from '@/lib/fleet/cookies';
 import { useVerifyFleetAsses } from '@/hooks/fleets/useVerifyFleetAsses';
 import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
 
@@ -72,16 +67,9 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
       if (!canWrite) return;
       try {
         console.log('[FleetSecret] Bootstrapping Fleet...');
-        const response = await bootstrapFleet(teamId, password);
+        await bootstrapFleet(teamId, password);
 
-        console.log('[FleetSecret] Bootstrap successful:', response);
-
-        // Store Fleet token in cookie for future requests
-        Cookies.set(
-          fleetAccessTokenCookieName,
-          response.fleetToken,
-          fleetAccessTokenCookieOptions
-        );
+        console.log('[FleetSecret] Bootstrap successful');
 
         await Promise.all([mutateFleetSecret(), mutateFleetAccess()]);
         setPasswordDialogVisible(false);

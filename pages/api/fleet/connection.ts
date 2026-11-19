@@ -5,10 +5,7 @@ import {
   requireAssetAccess,
   sendAssetAccessError,
 } from '@/lib/asset-management';
-import {
-  fleetAccessTokenCookieName,
-  legacyFleetAccessTokenCookieName,
-} from '@/lib/fleet/cookies';
+import { expireFleetAccessTokenCookies } from '@/lib/fleet/cookies';
 
 const DEFAULT_RETENTION_DAYS = 0;
 
@@ -25,11 +22,6 @@ const addRetentionPeriod = (date: Date) => {
 
   return deleteAfter;
 };
-
-const expireFleetCookies = () => [
-  `${fleetAccessTokenCookieName}=; Path=/; Max-Age=0; SameSite=Strict`,
-  `${legacyFleetAccessTokenCookieName}=; Path=/; Max-Age=0; SameSite=Strict`,
-];
 
 const getTeamMembership = async (teamId: string, userId: string) =>
   await prisma.teamMember.findFirst({
@@ -123,7 +115,7 @@ export default async function handler(
             },
           });
 
-          res.setHeader('Set-Cookie', expireFleetCookies());
+          expireFleetAccessTokenCookies(res);
           return res.status(200).json({ success: true, connection });
         }
 

@@ -1,6 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
-import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
+import {
+  expireFleetAccessTokenCookies,
+  getFleetAccessTokenFromCookieStore,
+} from '@/lib/fleet/cookies';
 
 export default async function handler(
   req: NextApiRequest,
@@ -9,6 +12,8 @@ export default async function handler(
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  res.setHeader('Cache-Control', 'no-store');
 
   try {
     const session = await getSession(req, res);
@@ -39,6 +44,7 @@ export default async function handler(
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
+      if (response.status === 401) expireFleetAccessTokenCookies(res);
       return res
         .status(response.status)
         .json({ error: error?.msg || error?.error || 'Fleet verify failed' });

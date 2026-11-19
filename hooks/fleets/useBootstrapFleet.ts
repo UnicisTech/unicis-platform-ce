@@ -3,7 +3,6 @@ import { platformFleet } from '@/lib/fleet/apiBase';
 
 interface BootstrapFleetResponse {
   success: boolean;
-  fleetToken: string;
   secret: {
     id: string;
     secret: string;

@@ -6,6 +6,7 @@ import {
   requireAssetAccess,
   sendAssetAccessError,
 } from '@/lib/asset-management';
+import { setFleetAccessTokenCookie } from '@/lib/fleet/cookies';
 
 type Body = {
   teamId: string;
@@ -25,6 +26,8 @@ export default async function handler(
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  res.setHeader('Cache-Control', 'no-store');
 
   try {
     // Get authenticated user
@@ -323,9 +326,13 @@ export default async function handler(
     });
 
     console.log('[Bootstrap] Bootstrap completed successfully');
+    setFleetAccessTokenCookie(
+      res,
+      fleetToken,
+      loginData.fleet_access?.expiration_date
+    );
     return res.status(200).json({
       success: true,
-      fleetToken,
       secret: secretData,
     });
   } catch (err) {

@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useCreatePack = () => {
@@ -6,7 +6,7 @@ export const useCreatePack = () => {
     try {
       const response = await fleetV1(`/manager/${fleetTeamId}/pack/add`, {
         method: 'POST',
-        headers: await fleetAuthAPIHeaders(),
+        headers: defaultHeaders,
         body: JSON.stringify(data),
       });
 

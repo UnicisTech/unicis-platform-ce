@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 import { NodeWithRelationships } from '@/types/fleet';
 import { useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ export const useGetNodeId = (teamId: string, nodeId: string) => {
       try {
         const response = await fleetV1(`/manager/${teamId}/node/${nodeId}`, {
           method: 'GET',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         });
 
         if (!response.ok) {

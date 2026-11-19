@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 import { TagsWithRelationships } from '@/types/fleet';
 import { useEffect, useState } from 'react';
@@ -21,7 +21,7 @@ export const useGetTagId = (teamId: string, tagId: string) => {
       try {
         const response = await fleetV1(`/manager/${teamId}/tag/${tagId}`, {
           method: 'GET',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         });
 
         if (!response.ok) {

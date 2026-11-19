@@ -15,17 +15,12 @@ import { passwordPolicies } from '@/lib/common';
 import { useTranslation } from 'next-i18next';
 import * as Yup from 'yup';
 import { useFormik } from 'formik';
-import Cookies from 'js-cookie';
 import type { User } from '@/generated/client';
 import { useVerifyFleetAsses } from '@/hooks/fleets/useVerifyFleetAsses';
 import toast from 'react-hot-toast';
 import { useAccessFleetAccount, useBootstrapFleet } from '@/hooks/fleets';
-import {
-  fleetAccessTokenCookieName,
-  fleetAccessTokenCookieOptions,
-  fleetAuthExpiredEventName,
-  legacyFleetAccessTokenCookieName,
-} from '@/lib/fleet/cookies';
+import { fleetAuthExpiredEventName } from '@/lib/fleet/cookies';
+import { platformFleet } from '@/lib/fleet/apiBase';
 import { useFleetConnection } from '@/hooks/fleets/connect/useFleetConnection';
 import {
   getFleetMockBadgeLabel,
@@ -149,7 +144,7 @@ const FleetConnectRequired = ({
       if (!user.email) return;
 
       try {
-        const login = await accessFleetAccount(user.email, fleetPassword);
+        const login = await accessFleetAccount(fleetPassword);
 
         if (login?.is_temporary_password) {
           setTempPassword(fleetPassword);
@@ -187,12 +182,6 @@ const FleetConnectRequired = ({
             );
           });
         }
-
-        Cookies.set(
-          fleetAccessTokenCookieName,
-          login.fleet_access.secret_key,
-          fleetAccessTokenCookieOptions
-        );
 
         if (teamId && licensed) {
           await fetch('/api/fleet/sync-member', {
@@ -232,7 +221,6 @@ const FleetConnectRequired = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            email: user.email,
             oldPassword: tempPassword,
             newPassword,
           }),
@@ -249,7 +237,7 @@ const FleetConnectRequired = ({
         console.log(
           '[FleetConnect] Password changed successfully, logging in with new password...'
         );
-        const login = await accessFleetAccount(user.email!, newPassword);
+        await accessFleetAccount(newPassword);
         console.log('[FleetConnect] Login successful after password change');
 
         if (licensed && enrollmentToken) {
@@ -282,12 +270,6 @@ const FleetConnectRequired = ({
             );
           });
         }
-
-        Cookies.set(
-          fleetAccessTokenCookieName,
-          login.fleet_access.secret_key,
-          fleetAccessTokenCookieOptions
-        );
 
         if (teamId && licensed) {
           await fetch('/api/fleet/sync-member', {
@@ -331,13 +313,7 @@ const FleetConnectRequired = ({
 
       setIsBootstrapping(true);
       try {
-        const data = await bootstrapFleet(teamId, password);
-
-        Cookies.set(
-          fleetAccessTokenCookieName,
-          data.fleetToken,
-          fleetAccessTokenCookieOptions
-        );
+        await bootstrapFleet(teamId, password);
 
         await Promise.all([mutateFleetAccess(), mutateFleetConnection()]);
         toast.success(t('fleet:fleet-account-created'));
@@ -357,9 +333,10 @@ const FleetConnectRequired = ({
   });
 
   const logout = () => {
-    Cookies.remove(fleetAccessTokenCookieName);
-    Cookies.remove(legacyFleetAccessTokenCookieName);
     setAuthOverride(false);
+    void platformFleet('/api/fleet/access/logout', { method: 'POST' }).catch(
+      (error) => console.error('[FleetConnect] Logout failed:', error)
+    );
   };
 
   const handleForgotPassword = async () => {

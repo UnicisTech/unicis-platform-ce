@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useUpdateQuery = () => {
@@ -7,7 +7,7 @@ export const useUpdateQuery = () => {
       `/manager/${fleetTeamId}/query/${queryId}/update`,
       {
         method: 'PUT',
-        headers: await fleetAuthAPIHeaders(),
+        headers: defaultHeaders,
         body: JSON.stringify(data),
       }
     );

@@ -1,4 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { getSession } from '@/lib/session';
+import { prisma } from '@/lib/prisma';
 
 export default async function handler(
   req: NextApiRequest,
@@ -15,14 +17,29 @@ export default async function handler(
     return res.status(503).json({ error: 'FLEET_NOT_CONFIGURED' });
   }
 
-  const { email, oldPassword, newPassword } = req.body as {
-    email?: string;
+  const session = await getSession(req, res);
+  const userId = session?.user?.id;
+
+  if (!userId) {
+    return res.status(401).json({ error: 'UNAUTHORIZED' });
+  }
+
+  const { oldPassword, newPassword } = req.body as {
     oldPassword?: string;
     newPassword?: string;
   };
 
-  if (!email || !oldPassword || !newPassword) {
+  if (!oldPassword || !newPassword) {
     return res.status(400).json({ error: 'INVALID_PAYLOAD' });
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+
+  if (!user?.email) {
+    return res.status(404).json({ error: 'USER_NOT_FOUND' });
   }
 
   try {
@@ -35,7 +52,7 @@ export default async function handler(
           Authorization: `Bearer ${fleetServiceToken}`,
         },
         body: JSON.stringify({
-          email,
+          email: user.email,
           oldPassword,
           newPassword,
         }),

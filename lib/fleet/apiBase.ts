@@ -1,8 +1,5 @@
-import env from '@/lib/env';
 import { isFleetMockEnabled } from './mock/config';
-import { clearFleetAccessToken } from './cookies';
-
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+import { notifyFleetAuthExpired } from './cookies';
 
 export type FleetApiError = Error & { status?: number };
 
@@ -30,11 +27,14 @@ const getFleetErrorMessage = async (response: Response) => {
   }
 };
 
-const assertFleetResponse = async (response: Response) => {
+const assertFleetResponse = async (
+  response: Response,
+  notifyOnUnauthorized = true
+) => {
   if (response.ok) return;
 
-  if (response.status === 401) {
-    clearFleetAccessToken();
+  if (response.status === 401 && notifyOnUnauthorized) {
+    notifyFleetAuthExpired();
   }
 
   throw Object.assign(new Error(await getFleetErrorMessage(response)), {
@@ -43,23 +43,10 @@ const assertFleetResponse = async (response: Response) => {
   });
 };
 
-const normalizeFleetBase = () => {
-  const fleetApiUrl = env.fleetAPIUrl?.trim();
-  const fleetApiHost = env.fleetAPI?.trim();
-
-  if (fleetApiUrl && fleetApiUrl !== 'undefined') {
-    return fleetApiUrl.replace(/\/+$/, '');
-  }
-
-  if (fleetApiHost && fleetApiHost !== 'undefined') {
-    const base = /^https?:\/\//.test(fleetApiHost)
-      ? fleetApiHost
-      : `https://${fleetApiHost}`;
-
-    return base.replace(/\/+$/, '');
-  }
-
-  throw new Error('Fleet API base URL is not configured');
+const withoutFleetAuthorization = (headers?: HeadersInit) => {
+  const proxyHeaders = new Headers(headers);
+  proxyHeaders.delete('Unicis-Fleet-API-Authorization');
+  return proxyHeaders;
 };
 
 const fleetRequest = async (
@@ -67,31 +54,10 @@ const fleetRequest = async (
   endpoint: string,
   options?: RequestInit
 ): Promise<Response> => {
-  if (isFleetMockEnabled()) {
-    const { handleFleetMockRequest } = await import('./mock/handler');
-    const response = await handleFleetMockRequest(version, endpoint, options);
-
-    await assertFleetResponse(response);
-    return response;
-  }
-
-  const url = `${normalizeFleetBase()}/api/${version}${endpoint}`;
-
-  console.log(`[fleet${version.toUpperCase()}] Request:`, {
-    url,
-    headers: options?.headers,
-    method: options?.method || 'GET',
-  });
-
-  const response = await fetch(url, {
+  const response = await fetch(`/api/fleet/${version}${endpoint}`, {
     ...options,
-    credentials: 'include',
-  });
-
-  console.log(`[fleet${version.toUpperCase()}] Response:`, {
-    url,
-    status: response.status,
-    ok: response.ok,
+    headers: withoutFleetAuthorization(options?.headers),
+    credentials: 'same-origin',
   });
 
   await assertFleetResponse(response);
@@ -125,6 +91,6 @@ export const platformFleet = async (
       )
     : await fetch(endpoint, options);
 
-  await assertFleetResponse(response);
+  await assertFleetResponse(response, endpoint !== '/api/fleet/access');
   return response;
 };

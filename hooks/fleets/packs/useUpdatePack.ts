@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useUpdatePack = () => {
@@ -8,7 +8,7 @@ export const useUpdatePack = () => {
         `/manager/${fleetTeamId}/pack/${packId}/update`,
         {
           method: 'PUT',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
           body: JSON.stringify(data),
         }
       );

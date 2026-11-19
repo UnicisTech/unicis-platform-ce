@@ -1,6 +1,6 @@
 '/<string:team_id>/queries/distributed/<string:distributed_id>/results/delete/<string:result_id>';
 
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useDeleteDistributedResult = () => {
@@ -14,7 +14,7 @@ export const useDeleteDistributedResult = () => {
         `/manager/${teamId}/queries/distributed/${distributorId}/results/delete/${resultId}`,
         {
           method: 'DELETE',
-          headers: await fleetAuthAPIHeaders(),
+          headers: defaultHeaders,
         }
       );
 

@@ -68,7 +68,14 @@ describe('Fleet platform transport', () => {
       method: 'POST',
       body: JSON.stringify({ teamId: 'platform-test-team' }),
     });
-    expect((await bootstrap.json()).fleetToken).toContain('NOT_REAL');
+    await expect(bootstrap.json()).resolves.toEqual(
+      expect.objectContaining({
+        success: true,
+        secret: expect.objectContaining({
+          secret: expect.stringContaining('NOT_REAL'),
+        }),
+      })
+    );
     expect((await handler(endpoint)).status).toBe(200);
   });
 
@@ -89,9 +96,9 @@ describe('Fleet platform transport', () => {
       method: 'POST',
       body: JSON.stringify({ teamId: 'platform-unconfigured-team' }),
     });
-    const bootstrapResult = await bootstrap.json();
-
-    expect(bootstrapResult.fleetToken).toContain('NOT_REAL');
+    await expect(bootstrap.json()).resolves.toEqual(
+      expect.not.objectContaining({ fleetToken: expect.anything() })
+    );
 
     const configuredAccess = await handler('/api/fleet/access/verify');
     const configuredSecret = await handler(secretEndpoint);
@@ -103,6 +110,31 @@ describe('Fleet platform transport', () => {
     );
     expect(configuredSecret.status).toBe(200);
     await expect(configuredAccount.json()).resolves.toEqual({ exists: true });
+  });
+
+  it('models login and logout without exposing an access token', async () => {
+    const handler = createFleetPlatformMockHandler('unconfigured');
+
+    const login = await handler('/api/fleet/access', {
+      method: 'POST',
+      body: JSON.stringify({ password: 'valid-password' }),
+    });
+    const loginData = await login.json();
+
+    expect(loginData).toEqual(
+      expect.objectContaining({
+        is_temporary_password: false,
+        fleet_access: expect.objectContaining({ is_active: true }),
+      })
+    );
+    expect(JSON.stringify(loginData)).not.toContain('secret_key');
+    expect(JSON.stringify(loginData)).not.toContain('access_token');
+    expect((await handler('/api/fleet/access/verify')).status).toBe(200);
+
+    expect(
+      (await handler('/api/fleet/access/logout', { method: 'POST' })).status
+    ).toBe(204);
+    expect((await handler('/api/fleet/access/verify')).status).toBe(401);
   });
 
   it('fails clearly for unknown platform endpoints without fallback', async () => {

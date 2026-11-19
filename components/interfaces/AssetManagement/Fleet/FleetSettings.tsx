@@ -1,6 +1,5 @@
 import { useTranslation } from 'next-i18next';
 import toast from 'react-hot-toast';
-import Cookies from 'js-cookie';
 import type { Team, User } from '@/generated/client';
 import { Button } from '@/components/shadcn/ui/button';
 import { Badge } from '@/components/shadcn/ui/badge';
@@ -13,10 +12,6 @@ import {
   ManagementCardHeader,
 } from '@/components/shared';
 import { useFleetConnection } from '@/hooks/fleets/connect/useFleetConnection';
-import {
-  fleetAccessTokenCookieName,
-  legacyFleetAccessTokenCookieName,
-} from '@/lib/fleet/cookies';
 
 const SettingsFleet = ({
   user,
@@ -40,8 +35,6 @@ const SettingsFleet = ({
 
     try {
       await disconnect();
-      Cookies.remove(fleetAccessTokenCookieName);
-      Cookies.remove(legacyFleetAccessTokenCookieName);
       toast.success(t('fleet:fleet-disconnected'));
     } catch {
       toast.error(t('fleet:fleet-connect-failed'));

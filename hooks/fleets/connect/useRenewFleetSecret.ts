@@ -1,11 +1,11 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
-import { fleetV1 } from '@/lib/fleet/apiBase';
+import { platformFleet } from '@/lib/fleet/apiBase';
 
 export const useRenewFleetSecret = () => {
   const renewFleetSecret = async (fleetTeamId: string) => {
-    const response = await fleetV1(`/fleet/teams/${fleetTeamId}/secret/renew`, {
+    const response = await platformFleet('/api/fleet/secret', {
       method: 'POST',
-      headers: await fleetAuthAPIHeaders(),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ teamId: fleetTeamId, action: 'renew' }),
     });
 
     if (!response.ok) {

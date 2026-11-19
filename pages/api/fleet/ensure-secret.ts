@@ -1,10 +1,13 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
-import { getFleetAccessTokenFromCookieStore } from '@/lib/fleet/cookies';
 import {
   requireAssetAccess,
   sendAssetAccessError,
 } from '@/lib/asset-management';
+import {
+  expireFleetAccessTokenCookies,
+  getFleetAccessTokenFromCookieStore,
+} from '@/lib/fleet/cookies';
 
 /**
  * Ensures Fleet secret exists for the current user
@@ -47,7 +50,7 @@ export default async function handler(
 
     // Check if secret exists
     const getRes = await fetch(
-      `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+      `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`,
       {
         method: 'GET',
         headers: {
@@ -64,6 +67,7 @@ export default async function handler(
     }
 
     if (getRes.status === 401) {
+      expireFleetAccessTokenCookies(res);
       return res.status(401).json({ error: 'Fleet authentication expired' });
     }
 
@@ -78,7 +82,7 @@ export default async function handler(
     // Secret doesn't exist (404), create it
     if (getRes.status === 404) {
       const createRes = await fetch(
-        `${fleetBase}/api/v1/fleet/teams/${teamId}/secret`,
+        `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`,
         {
           method: 'POST',
           headers: {
@@ -95,6 +99,12 @@ export default async function handler(
         );
         return res.status(201).json({ created: true, secret });
       } else {
+        if (createRes.status === 401) {
+          expireFleetAccessTokenCookies(res);
+          return res
+            .status(401)
+            .json({ error: 'Fleet authentication expired' });
+        }
         const errorData = await createRes.json().catch(() => ({}));
         console.error(
           '[EnsureSecret] Failed to create secret:',

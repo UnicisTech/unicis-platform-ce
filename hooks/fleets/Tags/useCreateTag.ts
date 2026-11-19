@@ -1,4 +1,4 @@
-import { fleetAuthAPIHeaders } from '@/lib/common';
+import { defaultHeaders } from '@/lib/common';
 import { fleetV1 } from '@/lib/fleet/apiBase';
 
 export const useCreateTag = () => {
@@ -6,7 +6,7 @@ export const useCreateTag = () => {
     try {
       const response = await fleetV1(`/manager/${fleetTeamId}/tag/add`, {
         method: 'POST',
-        headers: await fleetAuthAPIHeaders(),
+        headers: defaultHeaders,
         body: JSON.stringify(data),
       });
 
