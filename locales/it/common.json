@@ -1726,5 +1726,8 @@
   "api-key-license-required": "Per creare chiavi API è necessaria una licenza Premium o Ultimate verificata. Puoi continuare a visualizzare e revocare le chiavi esistenti.",
   "audit-recording-paused": "La creazione di nuovi record di audit è sospesa. È necessaria una licenza Ultimate verificata. La cronologia esistente resta disponibile per consultazione ed esportazione.",
   "audit-access-unavailable": "Impossibile verificare lo stato della registrazione di audit. La cronologia esistente resta disponibile.",
-  "audit-history-unavailable": "La cronologia di audit non è disponibile. Riprova più tardi."
+  "audit-history-unavailable": "La cronologia di audit non è disponibile. Riprova più tardi.",
+  "csc-license-required": "È necessaria una licenza valida per questo framework per modificarne i dati.",
+  "csc-read-only": "Questo framework è in sola lettura. I dati esistenti e le esportazioni restano disponibili.",
+  "csc-access-unavailable": "Lo stato della licenza non è disponibile. Le modifiche ai framework a pagamento sono disabilitate; i framework Community restano disponibili."
 }

@@ -12,6 +12,7 @@ import useISO from 'hooks/useISO';
 import CscTabs from '../CscTabs';
 import useCscStatuses from 'hooks/useCscStatuses';
 import { getCscControls } from '@/lib/properties';
+import useFrameworkAccess from '@/hooks/useFrameworkAccess';
 
 // TODO: refactoring
 const CscPanel = ({
@@ -30,6 +31,11 @@ const CscPanel = ({
   const { canAccess } = useCanAccess(slug);
 
   const [activeTab, setActiveTab] = useState<ISO>(cscFrameworks[0]);
+  const { canWriteFramework, error: accessError } = useFrameworkAccess(
+    team.id,
+    slug
+  );
+  const canEdit = canAccess('task', ['update']) && canWriteFramework(activeTab);
   const { statuses, mutateStatuses } = useCscStatuses(slug, activeTab);
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -45,7 +51,9 @@ const CscPanel = ({
   );
 
   // What we render right now (draft overrides server)
-  const controls = draftByIso[activeTab] ?? serverControls;
+  const controls = canEdit
+    ? draftByIso[activeTab] ?? serverControls
+    : serverControls;
 
   const setControlsForActiveTab = useCallback(
     (updater: (prev: string[]) => string[]) => {
@@ -66,10 +74,12 @@ const CscPanel = ({
   }, [activeTab]);
 
   const addControl = useCallback(() => {
+    if (!canEdit) return;
     setControlsForActiveTab((prev) => [...prev, '']);
-  }, [setControlsForActiveTab]);
+  }, [setControlsForActiveTab, canEdit]);
 
   const deleteControls = useCallback(async () => {
+    if (!canEdit) return;
     setIsDeleting(true);
     try {
       const res = await fetch(
@@ -87,7 +97,9 @@ const CscPanel = ({
 
       const { error } = await res.json();
       if (!res.ok || error)
-        return toast.error(error?.message || t('errors.requestFailed'));
+        return toast.error(
+          error?.message ? t(error.message) : t('errors.requestFailed')
+        );
 
       clearDraftForActiveTab();
       await mutateTask();
@@ -103,10 +115,12 @@ const CscPanel = ({
     activeTab,
     mutateTask,
     clearDraftForActiveTab,
+    canEdit,
   ]);
 
   const controlHanlder = useCallback(
     async (oldControl: string, newControl: string) => {
+      if (!canEdit) return;
       // optimistic local update so UI does not flicker
       setControlsForActiveTab((prev) => {
         if (oldControl === '') {
@@ -148,7 +162,9 @@ const CscPanel = ({
 
         const { error } = await res.json();
         if (!res.ok || error) {
-          toast.error(error?.message || t('errors.requestFailed'));
+          toast.error(
+            error?.message ? t(error.message) : t('errors.requestFailed')
+          );
           // rollback by clearing draft and letting serverControls take over on next render
           clearDraftForActiveTab();
           return;
@@ -170,11 +186,13 @@ const CscPanel = ({
       mutateTask,
       setControlsForActiveTab,
       clearDraftForActiveTab,
+      canEdit,
     ]
   );
 
   const deleteControlHandler = useCallback(
     async (control: string) => {
+      if (!canEdit) return;
       // optimistic local remove
       setControlsForActiveTab((prev) => prev.filter((c) => c !== control));
 
@@ -195,7 +213,9 @@ const CscPanel = ({
 
         const { error } = await res.json();
         if (!res.ok || error) {
-          toast.error(error?.message || t('errors.requestFailed'));
+          toast.error(
+            error?.message ? t(error.message) : t('errors.requestFailed')
+          );
           clearDraftForActiveTab();
           return;
         }
@@ -216,11 +236,13 @@ const CscPanel = ({
       mutateTask,
       setControlsForActiveTab,
       clearDraftForActiveTab,
+      canEdit,
     ]
   );
 
   const statusHandler = useCallback(
     async (control: string, value: string) => {
+      if (!canEdit) return;
       try {
         const response = await fetch(`/api/teams/${slug}/csc`, {
           method: 'PUT',
@@ -229,7 +251,7 @@ const CscPanel = ({
         });
 
         const { error } = await response.json();
-        if (error) return toast.error(error.message);
+        if (error) return toast.error(t(error.message));
 
         toast.success('Status changed!');
         mutateStatuses();
@@ -237,7 +259,7 @@ const CscPanel = ({
         toast.error(t('errors.somethingWentWrong'));
       }
     },
-    [slug, activeTab, mutateStatuses]
+    [slug, activeTab, mutateStatuses, canEdit, t]
   );
 
   return (
@@ -251,7 +273,13 @@ const CscPanel = ({
         showMatrixMapping={false}
       />
 
-      {canAccess('task', ['update']) ? (
+      {canAccess('task', ['update']) && !canWriteFramework(activeTab) && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {t(accessError ? 'csc-access-unavailable' : 'csc-read-only')}
+        </p>
+      )}
+
+      {canEdit ? (
         <>
           {controls.map((control, index) => (
             <ControlBlock
@@ -326,6 +354,7 @@ const WithISO = ({
 
   return (
     <CscPanel
+      key={`${team.id}:${task.taskNumber}`}
       task={task}
       team={team}
       cscFrameworks={ISO}

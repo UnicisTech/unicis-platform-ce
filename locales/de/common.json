@@ -1726,5 +1726,8 @@
   "api-key-license-required": "Zum Erstellen von API-Schlüsseln ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich. Vorhandene Schlüssel können weiterhin angezeigt und widerrufen werden.",
   "audit-recording-paused": "Die Aufzeichnung neuer Audit-Einträge ist pausiert. Dafür ist eine verifizierte Ultimate-Lizenz erforderlich. Der bisherige Verlauf bleibt zur Ansicht und zum Export verfügbar.",
   "audit-access-unavailable": "Der Status der Audit-Aufzeichnung konnte nicht geprüft werden. Der bisherige Verlauf bleibt verfügbar.",
-  "audit-history-unavailable": "Der Audit-Verlauf ist nicht verfügbar. Bitte versuchen Sie es später erneut."
+  "audit-history-unavailable": "Der Audit-Verlauf ist nicht verfügbar. Bitte versuchen Sie es später erneut.",
+  "csc-license-required": "Zum Ändern der Daten dieses Frameworks ist eine gültige Lizenz erforderlich.",
+  "csc-read-only": "Dieses Framework ist schreibgeschützt. Vorhandene Daten und Exporte bleiben verfügbar.",
+  "csc-access-unavailable": "Der Lizenzstatus ist nicht verfügbar. Änderungen an kostenpflichtigen Frameworks sind deaktiviert; Community-Frameworks bleiben verfügbar."
 }

@@ -43,6 +43,7 @@ interface ControlMappingDrawerProps {
   ) => Promise<void>;
   /** Hide all task-linking controls (e.g. for the auditor role) */
   readOnly?: boolean;
+  canWriteFramework: (framework: ISO) => boolean;
 }
 
 const RELATIONSHIP_BADGE: Record<string, 'default' | 'secondary' | 'outline'> =
@@ -74,6 +75,7 @@ export default function ControlMappingDrawer({
   onLinkTask,
   onBulkLinkMapped,
   readOnly = false,
+  canWriteFramework,
 }: ControlMappingDrawerProps) {
   const { t, i18n } = useTranslation('common');
   const { slug } = useRouter().query;
@@ -121,6 +123,7 @@ export default function ControlMappingDrawer({
       return new Map<string, Task[]>();
     const result = new Map<string, Task[]>();
     for (const fw of otherFrameworks) {
+      if (!canWriteFramework(fw)) continue;
       const mapped = mappingEntry.mappings[fw];
       if (!mapped) continue;
       for (const mappedId of mapped) {
@@ -173,6 +176,7 @@ export default function ControlMappingDrawer({
 
   /** Link all linked tasks to ALL unlinked mapped controls */
   const handleLinkAllMapped = async () => {
+    if (readOnly) return;
     const { taskNumbers, controls } = getAllUnlinkedMapped();
     if (taskNumbers.length === 0 || controls.length === 0) return;
     setBulkLoading(true);
@@ -185,6 +189,7 @@ export default function ControlMappingDrawer({
 
   /** Link all unlinked tasks to a specific mapped control */
   const handleLinkAllToControl = async (mappedControlId: string, fw: ISO) => {
+    if (readOnly || !canWriteFramework(fw)) return;
     const key = `${fw}:${mappedControlId}`;
     const unlinked = mappedControlLinkStatus.get(key) ?? [];
     if (unlinked.length === 0) return;
@@ -206,6 +211,7 @@ export default function ControlMappingDrawer({
     mappedControlId: string,
     fw: ISO
   ) => {
+    if (readOnly || !canWriteFramework(fw)) return;
     const key = `${fw}:${mappedControlId}`;
     setPerControlLoading(key);
     try {
@@ -450,59 +456,62 @@ export default function ControlMappingDrawer({
                                   )}
 
                                   {/* Cross-framework task-linking row */}
-                                  {!readOnly && linkedTasks.length > 0 && (
-                                    <div className="flex items-center gap-2 mt-1.5">
-                                      {allLinked ? (
-                                        <span className="inline-flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400 font-medium">
-                                          <Check className="h-3 w-3" />
-                                          {t(
-                                            'csc-mapping.drawer.all-tasks-linked'
-                                          )}
-                                        </span>
-                                      ) : (
-                                        <>
-                                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {!readOnly &&
+                                    canWriteFramework(fw) &&
+                                    linkedTasks.length > 0 && (
+                                      <div className="flex items-center gap-2 mt-1.5">
+                                        {allLinked ? (
+                                          <span className="inline-flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400 font-medium">
+                                            <Check className="h-3 w-3" />
                                             {t(
-                                              'csc-mapping.drawer.tasks-linked-count',
-                                              {
-                                                linked: linkedCount,
-                                                total: linkedTasks.length,
-                                              }
+                                              'csc-mapping.drawer.all-tasks-linked'
                                             )}
                                           </span>
-                                          <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-5 px-1.5 text-[11px] gap-1"
-                                            disabled={isAnyLoading}
-                                            onClick={() =>
-                                              handleLinkAllToControl(
-                                                mappedId,
-                                                fw
-                                              )
-                                            }
-                                          >
-                                            {isThisLoading ? (
-                                              <Loader2 className="h-3 w-3 animate-spin" />
-                                            ) : (
-                                              <Link2 className="h-3 w-3" />
-                                            )}
-                                            {unlinkedForControl.length === 1
-                                              ? t(
-                                                  'csc-mapping.drawer.link-task'
+                                        ) : (
+                                          <>
+                                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                              {t(
+                                                'csc-mapping.drawer.tasks-linked-count',
+                                                {
+                                                  linked: linkedCount,
+                                                  total: linkedTasks.length,
+                                                }
+                                              )}
+                                            </span>
+                                            <Button
+                                              variant="ghost"
+                                              size="sm"
+                                              className="h-5 px-1.5 text-[11px] gap-1"
+                                              disabled={isAnyLoading}
+                                              onClick={() =>
+                                                handleLinkAllToControl(
+                                                  mappedId,
+                                                  fw
                                                 )
-                                              : t(
-                                                  'csc-mapping.drawer.link-tasks'
-                                                )}{' '}
-                                            →
-                                          </Button>
-                                        </>
-                                      )}
-                                    </div>
-                                  )}
+                                              }
+                                            >
+                                              {isThisLoading ? (
+                                                <Loader2 className="h-3 w-3 animate-spin" />
+                                              ) : (
+                                                <Link2 className="h-3 w-3" />
+                                              )}
+                                              {unlinkedForControl.length === 1
+                                                ? t(
+                                                    'csc-mapping.drawer.link-task'
+                                                  )
+                                                : t(
+                                                    'csc-mapping.drawer.link-tasks'
+                                                  )}{' '}
+                                              →
+                                            </Button>
+                                          </>
+                                        )}
+                                      </div>
+                                    )}
 
                                   {/* Individual task links (expandable when multiple) */}
                                   {!readOnly &&
+                                    canWriteFramework(fw) &&
                                     unlinkedForControl.length > 1 && (
                                       <div className="mt-1 space-y-0.5">
                                         {unlinkedForControl.map((task) => (

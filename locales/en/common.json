@@ -1712,5 +1712,8 @@
   "api-key-license-required": "Creating API keys requires a verified Premium or Ultimate license. You can still view and revoke existing keys.",
   "audit-recording-paused": "New audit recording is paused. A verified Ultimate license is required for new records. Existing history remains available for viewing and export.",
   "audit-access-unavailable": "Audit recording status could not be checked. Existing history remains available.",
-  "audit-history-unavailable": "Audit history is unavailable. Please try again later."
+  "audit-history-unavailable": "Audit history is unavailable. Please try again later.",
+  "csc-license-required": "A valid license for this framework is required to change its data.",
+  "csc-read-only": "This framework is read-only. Existing data and exports remain available.",
+  "csc-access-unavailable": "License status is unavailable. Paid framework changes are disabled; Community frameworks remain available."
 }

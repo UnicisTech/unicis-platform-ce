@@ -32,6 +32,7 @@ jest.mock('models/subscription', () => ({
 import { prisma } from 'lib/prisma';
 import { getSession } from 'lib/session';
 import { verifyApiKey } from 'lib/api-key-auth';
+import frameworks from '@/lib/csc/frameworks';
 
 const prismaMock = prisma as unknown as {
   team: {
@@ -43,6 +44,48 @@ const prismaMock = prisma as unknown as {
 };
 
 let throwIfNoTeamAccess: typeof import('models/team').throwIfNoTeamAccess;
+
+describe('CSC read-only model access', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('computes the default selection without initializing stored properties', async () => {
+    const { getCscIso } = await import('models/team');
+    prismaMock.team.findUniqueOrThrow.mockResolvedValue({ properties: {} });
+    expect(await getCscIso({ slug: 'test-team' })).toEqual(['mvsp']);
+    expect(prismaMock.team.findUniqueOrThrow).toHaveBeenCalledWith({
+      where: { slug: 'test-team' },
+      select: { properties: true },
+    });
+  });
+
+  it('retains stored paid selections regardless of the effective tier', async () => {
+    const { getCscIso } = await import('models/team');
+    const properties = Object.freeze({ csc_iso: ['iso-2022', 'soc2v2'] });
+    prismaMock.team.findUniqueOrThrow.mockResolvedValue({ properties });
+    expect(await getCscIso({ slug: 'test-team' })).toEqual([
+      'iso-2022',
+      'soc2v2',
+    ]);
+  });
+
+  it('fills unknown statuses in memory while preserving existing paid statuses', async () => {
+    const { getCscStatusesBySlugAndIso } = await import('models/team');
+    const [first, second] = frameworks['iso-2022'].controls;
+    const properties = Object.freeze({
+      'csc_statuses_iso-2022': { [first.id]: 'planned' },
+    });
+    prismaMock.team.findUniqueOrThrow.mockResolvedValue({ properties });
+    const statuses = await getCscStatusesBySlugAndIso('test-team', 'iso-2022');
+    expect(statuses[first.id]).toBe('planned');
+    expect(statuses[second.id]).toBe('unknown');
+    expect(Object.keys(statuses)).toHaveLength(
+      frameworks['iso-2022'].controls.length
+    );
+    expect(properties['csc_statuses_iso-2022']).toEqual({
+      [first.id]: 'planned',
+    });
+  });
+});
 
 describe('throwIfNoTeamAccess', () => {
   beforeAll(async () => {

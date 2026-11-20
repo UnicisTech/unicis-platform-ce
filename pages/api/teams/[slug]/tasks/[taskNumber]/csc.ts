@@ -8,6 +8,7 @@ import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import { validateApiRequestBody } from '@/lib/api-validation';
 import { cscControlsWriteRequestSchema } from '@/lib/properties';
+import { FrameworkAccessError, requireFrameworkWrite } from '@/lib/csc/access';
 
 export default async function handler(
   req: NextApiRequest,
@@ -31,7 +32,7 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'task', 'update');
 
-  const { slug, taskNumber } = req.query;
+  const { taskNumber } = req.query;
 
   const taskNumberAsNumber = Number(taskNumber);
 
@@ -54,10 +55,23 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const { operation, controls, ISO } = body;
+  try {
+    await requireFrameworkWrite(teamMember, ISO);
+  } catch (error) {
+    if (!(error instanceof FrameworkAccessError)) throw error;
+    return res.status(error.status).json({
+      error: {
+        message: error.message,
+        code: error.code,
+        framework: error.framework,
+        requiredTier: error.requiredTier,
+      },
+    });
+  }
   const params = {
     user: teamMember.user,
     taskNumber: taskNumberAsNumber,
-    slug: slug as string,
+    slug: teamMember.team.slug,
     controls,
     ISO,
   };

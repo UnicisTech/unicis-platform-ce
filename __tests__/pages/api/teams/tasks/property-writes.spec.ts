@@ -1,3 +1,4 @@
+import { getTeamEntitlement } from '@/lib/licensing/access';
 import rpaHandler from '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/rpa';
 import tiaHandler from '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/tia';
 import piaHandler from '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/pia';
@@ -10,6 +11,8 @@ import {
   createMockRes,
   mockTeamMember,
 } from '../../../../helpers/mockReqRes';
+
+jest.mock('lib/licensing/access', () => ({ getTeamEntitlement: jest.fn() }));
 
 jest.mock('models/team', () => ({
   throwIfNoTeamAccess: jest.fn(),
@@ -58,6 +61,11 @@ import {
 } from 'models/csc';
 
 const mockAuth = () => {
+  // Explicit licensed fixture; billing rows are never the authority.
+  (getTeamEntitlement as jest.Mock).mockResolvedValue({
+    teamId: mockTeamMember.teamId,
+    tier: 'PREMIUM',
+  });
   (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(mockTeamMember);
   (throwIfNotAllowed as jest.Mock).mockReturnValue(undefined);
 };

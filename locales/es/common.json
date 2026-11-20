@@ -1726,5 +1726,8 @@
   "api-key-license-required": "Para crear claves API se necesita una licencia Premium o Ultimate verificada. Puedes seguir consultando y revocando las claves existentes.",
   "audit-recording-paused": "La creación de nuevos registros de auditoría está pausada. Se necesita una licencia Ultimate verificada. El historial existente sigue disponible para consultar y exportar.",
   "audit-access-unavailable": "No se pudo comprobar el estado del registro de auditoría. El historial existente sigue disponible.",
-  "audit-history-unavailable": "El historial de auditoría no está disponible. Inténtalo más tarde."
+  "audit-history-unavailable": "El historial de auditoría no está disponible. Inténtalo más tarde.",
+  "csc-license-required": "Se requiere una licencia válida para este marco para modificar sus datos.",
+  "csc-read-only": "Este marco es de solo lectura. Los datos existentes y las exportaciones siguen disponibles.",
+  "csc-access-unavailable": "El estado de la licencia no está disponible. Los cambios en marcos de pago están desactivados; los marcos Community siguen disponibles."
 }

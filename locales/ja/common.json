@@ -1726,5 +1726,8 @@
   "api-key-license-required": "APIキーの作成には、検証済みのPremiumまたはUltimateライセンスが必要です。既存のキーは引き続き表示・取り消しできます。",
   "audit-recording-paused": "新しい監査記録の作成は一時停止されています。新規記録には検証済みのUltimateライセンスが必要です。既存の履歴は引き続き閲覧・エクスポートできます。",
   "audit-access-unavailable": "監査記録の作成状況を確認できませんでした。既存の履歴は引き続き利用できます。",
-  "audit-history-unavailable": "監査履歴を利用できません。後でもう一度お試しください。"
+  "audit-history-unavailable": "監査履歴を利用できません。後でもう一度お試しください。",
+  "csc-license-required": "このフレームワークのデータを変更するには、有効なライセンスが必要です。",
+  "csc-read-only": "このフレームワークは読み取り専用です。既存データの閲覧とエクスポートは引き続き利用できます。",
+  "csc-access-unavailable": "ライセンスの状態を取得できません。有料フレームワークの変更は無効ですが、Community のフレームワークは引き続き利用できます。"
 }

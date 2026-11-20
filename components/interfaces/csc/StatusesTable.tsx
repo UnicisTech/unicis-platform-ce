@@ -33,6 +33,7 @@ const StatusesTable = ({
   onLinkTask,
   onBulkLinkMapped,
   onBulkStatusChange,
+  canWriteFramework,
 }: {
   slug: string;
   ISO: ISO;
@@ -69,10 +70,11 @@ const StatusesTable = ({
     newStatus: string,
     controlIds: string[]
   ) => Promise<void>;
+  canWriteFramework: (framework: ISO) => boolean;
 }) => {
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess(slug);
-  const canEdit = canAccess('task', ['update']);
+  const canEdit = canAccess('task', ['update']) && canWriteFramework(ISO);
 
   // ── Mapping drawer state ───────────────────────────────────
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -437,7 +439,7 @@ const StatusesTable = ({
       )}
 
       {/* Bulk task linking dialog */}
-      {bulkTaskLinkOpen && (
+      {canEdit && bulkTaskLinkOpen && (
         <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center">
           <div className="bg-white dark:bg-slate-800 rounded-lg p-6 max-w-md w-full mx-4">
             <h2 className="text-lg font-medium mb-2">
@@ -522,6 +524,7 @@ const StatusesTable = ({
           onLinkTask={onLinkTask}
           onBulkLinkMapped={onBulkLinkMapped}
           readOnly={!canEdit}
+          canWriteFramework={canWriteFramework}
         />
       )}
     </>

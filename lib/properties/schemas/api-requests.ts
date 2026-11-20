@@ -66,5 +66,11 @@ export const cscStatusWriteRequestSchema = z.object({
 });
 
 export const cscIsoWriteRequestSchema = z.object({
-  iso: z.array(isoSchema).min(1),
+  iso: z
+    .array(isoSchema)
+    .min(1)
+    .refine(
+      (iso) => new Set(iso).size === iso.length,
+      'Duplicate frameworks are not allowed'
+    ),
 });

@@ -26,6 +26,8 @@ import type { ExportFormat, SoaPayload, SoaRow } from '@/lib/soa/types';
 import { SectionRail } from './SectionRail';
 import { trackEvent } from '@/lib/matomo/client';
 import { MatomoEvent } from '@/lib/matomo/events';
+import useFrameworkAccess from '@/hooks/useFrameworkAccess';
+import useCanAccess from '@/hooks/useCanAccess';
 
 const STATUS_WEIGHT: Record<string, number> = {
   unknown: -1,
@@ -87,6 +89,7 @@ export async function updateTaskCsc(params: {
 }
 
 interface CscPanelProps {
+  teamId: string;
   slug: string;
   teamName: string;
   iso: ISO;
@@ -97,6 +100,7 @@ interface CscPanelProps {
 }
 
 export default function CscPanel({
+  teamId,
   slug,
   teamName,
   iso,
@@ -107,6 +111,12 @@ export default function CscPanel({
   const router = useRouter();
   const { t } = useTranslation(['common', `csc/${iso}`]);
   const { statuses, mutateStatuses } = useCscStatuses(slug, iso);
+  const { canWriteFramework, error: accessError } = useFrameworkAccess(
+    teamId,
+    slug
+  );
+  const { canAccess } = useCanAccess(slug);
+  const canEdit = canAccess('task', ['update']) && canWriteFramework(iso);
 
   // Read filter state from URL
   const sectionFilterValue = (router.query.section as string) ?? '';
@@ -200,6 +210,7 @@ export default function CscPanel({
 
   const statusHandler = useCallback(
     async (control: string, value: string): Promise<string | undefined> => {
+      if (!canEdit) return toast.error(t('csc-license-required'));
       const { error } = await updateCscStatus({
         slug,
         control,
@@ -207,14 +218,16 @@ export default function CscPanel({
         framework: iso,
       });
       if (error) {
-        toast.error(error.message || t('errors.requestFailed'));
+        toast.error(
+          error.message ? t(error.message) : t('errors.requestFailed')
+        );
         return undefined;
       }
       await mutateStatuses();
       trackEvent(MatomoEvent.CscStatusUpdate, isoValueToLabel(iso) ?? iso);
       return undefined;
     },
-    [slug, iso, t, mutateStatuses]
+    [slug, iso, t, mutateStatuses, canEdit]
   );
 
   const onStatusPromptConfirm = useCallback(
@@ -238,6 +251,7 @@ export default function CscPanel({
       dataToChange: Array<{ value: number }>,
       control: string
     ) => {
+      if (!canEdit) return toast.error(t('csc-license-required'));
       const operation = action === 'select-option' ? 'add' : 'remove';
       for (const { value: taskNumber } of dataToChange) {
         const { error } = await updateTaskCsc({
@@ -248,7 +262,9 @@ export default function CscPanel({
           iso,
         });
         if (error)
-          return toast.error(error.message || t('errors.requestFailed'));
+          return toast.error(
+            error.message ? t(error.message) : t('errors.requestFailed')
+          );
         await mutateTasks();
       }
       // After successfully adding task(s), prompt for status if still 'unknown'
@@ -256,7 +272,7 @@ export default function CscPanel({
         maybePromptStatus(control);
       }
     },
-    [slug, iso, mutateTasks, t, maybePromptStatus]
+    [slug, iso, mutateTasks, t, maybePromptStatus, canEdit]
   );
 
   /**
@@ -265,6 +281,10 @@ export default function CscPanel({
    */
   const onLinkTask = useCallback(
     async (taskNumber: number, controlId: string, framework: ISO) => {
+      if (!canAccess('task', ['update']) || !canWriteFramework(framework)) {
+        toast.error(t('csc-license-required'));
+        return;
+      }
       const { error } = await updateTaskCsc({
         slug,
         taskNumber,
@@ -273,7 +293,9 @@ export default function CscPanel({
         iso: framework,
       });
       if (error) {
-        toast.error(error.message || t('errors.requestFailed'));
+        toast.error(
+          error.message ? t(error.message) : t('errors.requestFailed')
+        );
       } else {
         toast.success(
           t('csc-mapping.drawer.link-success', 'Task linked successfully')
@@ -283,7 +305,7 @@ export default function CscPanel({
         maybePromptStatus(controlId);
       }
     },
-    [slug, mutateTasks, t, maybePromptStatus]
+    [slug, mutateTasks, t, maybePromptStatus, canAccess, canWriteFramework]
   );
 
   /**
@@ -293,6 +315,7 @@ export default function CscPanel({
    */
   const onBulkStatusChange = useCallback(
     async (newStatus: string, controlIds: string[]) => {
+      if (!canEdit) throw new Error(t('csc-license-required'));
       for (const controlId of controlIds) {
         const { error } = await updateCscStatus({
           slug,
@@ -300,12 +323,15 @@ export default function CscPanel({
           value: newStatus,
           framework: iso,
         });
-        if (error) throw new Error(error.message || t('errors.requestFailed'));
+        if (error)
+          throw new Error(
+            error.message ? t(error.message) : t('errors.requestFailed')
+          );
       }
       await mutateStatuses();
       trackEvent(MatomoEvent.CscStatusUpdate, isoValueToLabel(iso) ?? iso);
     },
-    [slug, iso, t, mutateStatuses]
+    [slug, iso, t, mutateStatuses, canEdit]
   );
 
   /**
@@ -321,6 +347,13 @@ export default function CscPanel({
       sourceControlId?: string
     ) => {
       if (taskNumbers.length === 0 || mappedControls.length === 0) return;
+      if (
+        !canAccess('task', ['update']) ||
+        mappedControls.some(({ framework }) => !canWriteFramework(framework))
+      ) {
+        toast.error(t('csc-license-required'));
+        return;
+      }
 
       // Resolve the source control's current status so we can propagate it
       const sourceStatus = sourceControlId
@@ -346,7 +379,9 @@ export default function CscPanel({
             iso: fw,
           });
           if (error) {
-            toast.error(error.message || t('errors.requestFailed'));
+            toast.error(
+              error.message ? t(error.message) : t('errors.requestFailed')
+            );
             errorOccurred = true;
             break;
           }
@@ -356,12 +391,19 @@ export default function CscPanel({
       // Propagate status from the source control to each mapped control
       if (!errorOccurred && sourceStatus && sourceStatus !== 'unknown') {
         for (const { controlId: cid, framework } of mappedControls) {
-          await updateCscStatus({
+          const { error } = await updateCscStatus({
             slug,
             control: cid,
             value: sourceStatus,
             framework,
           });
+          if (error) {
+            toast.error(
+              error.message ? t(error.message) : t('errors.requestFailed')
+            );
+            errorOccurred = true;
+            break;
+          }
         }
       }
 
@@ -370,7 +412,7 @@ export default function CscPanel({
       }
       await mutateTasks();
     },
-    [slug, mutateTasks, t, statuses]
+    [slug, mutateTasks, t, statuses, canAccess, canWriteFramework]
   );
 
   const buildPayload = useCallback((): SoaPayload => {
@@ -504,6 +546,11 @@ export default function CscPanel({
 
   return (
     <>
+      {canAccess('task', ['update']) && !canWriteFramework(iso) && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {t(accessError ? 'csc-access-unavailable' : 'csc-read-only')}
+        </p>
+      )}
       <CscChartsLayout statuses={statuses} iso={iso} />
 
       <FilterChipRow chips={filterChips} onClearAll={onClearAllFilters} />
@@ -551,6 +598,7 @@ export default function CscPanel({
           onLinkTask={onLinkTask}
           onBulkLinkMapped={onBulkLinkMapped}
           onBulkStatusChange={onBulkStatusChange}
+          canWriteFramework={canWriteFramework}
         />
         <SectionRail
           sections={sectionData}
@@ -566,7 +614,7 @@ export default function CscPanel({
         frameworkName={frameworkLabel}
       />
 
-      {statusPromptControl && (
+      {canEdit && statusPromptControl && (
         <StatusPromptDialog
           isOpen={statusPromptOpen}
           controlCode={statusPromptControl.code}

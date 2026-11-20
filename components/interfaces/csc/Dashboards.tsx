@@ -71,7 +71,8 @@ const Dashboard = ({ team, iso }: { team: Team; iso: ISO[] }) => {
         ) : (
           /* ── Standard framework control panel ── */
           <CscPanel
-            key={activeTab}
+            key={`${team.id}:${activeTab}`}
+            teamId={team.id}
             slug={team.slug}
             teamName={team.name}
             iso={activeTab as ISO}

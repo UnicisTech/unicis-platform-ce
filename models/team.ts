@@ -353,29 +353,20 @@ export const getTeamPropertiesBySlug = async (slug: string) => {
   return team?.properties;
 };
 
+/** Reads never initialize persisted paid framework data. */
 export const getCscStatusesBySlugAndIso = async (slug: string, iso: ISO) => {
-  return updateTeamPropertiesBySlug({
-    slug,
-    mutate: (properties) => {
-      const cscStatusesProp = getCscStatusesProp(iso);
-      const teamProperties = parseTeamProperties(properties).properties;
-      const existingStatuses = teamProperties[cscStatusesProp];
-
-      if (existingStatuses) {
-        return { result: existingStatuses };
-      }
-
-      const initial: CscStatusesMap = {};
-      frameworks[iso].controls.forEach((control) => {
-        initial[control.id] = 'unknown';
-      });
-
-      return {
-        properties: setTeamProperty(properties, cscStatusesProp, initial),
-        result: initial,
-      };
-    },
+  const team = await prisma.team.findUniqueOrThrow({
+    where: { slug },
+    select: { properties: true },
   });
+  const properties = parseTeamProperties(team.properties).properties;
+  const existingStatuses = properties[getCscStatusesProp(iso)];
+
+  const initial: CscStatusesMap = {};
+  frameworks[iso].controls.forEach((control) => {
+    initial[control.id] = 'unknown';
+  });
+  return { ...initial, ...existingStatuses };
 };
 
 export const setCscStatus = async ({
@@ -407,22 +398,12 @@ export const setCscStatus = async ({
 };
 
 export const getCscIso = async ({ slug }: { slug: string }): Promise<ISO[]> => {
-  return updateTeamPropertiesBySlug({
-    slug,
-    mutate: (properties) => {
-      const currentIso = getTeamCscIso(properties);
-
-      if (currentIso.length) {
-        return { result: currentIso };
-      }
-
-      const initial: ISO[] = ['mvsp'];
-      return {
-        properties: setTeamProperty(properties, 'csc_iso', initial),
-        result: initial,
-      };
-    },
+  const team = await prisma.team.findUniqueOrThrow({
+    where: { slug },
+    select: { properties: true },
   });
+  const currentIso = getTeamCscIso(team.properties);
+  return currentIso.length ? currentIso : ['mvsp'];
 };
 
 export const setCscIso = async ({
@@ -444,7 +425,7 @@ export const setCscIso = async ({
   });
 
   // Activation funnel: a team's first explicit framework selection, as
-  // opposed to the implicit 'mvsp' default applied in getCscIso().
+  // opposed to the implicit, non-persisted 'mvsp' default in getCscIso().
   if (shouldTrackFirstSelection) {
     trackServerEvent(MatomoEvent.FirstFrameworkSelected);
   }

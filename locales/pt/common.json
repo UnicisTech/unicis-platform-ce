@@ -1726,5 +1726,8 @@
   "api-key-license-required": "A criação de chaves API exige uma licença Premium ou Ultimate verificada. Pode continuar a consultar e revogar as chaves existentes.",
   "audit-recording-paused": "A criação de novos registos de auditoria está suspensa. É necessária uma licença Ultimate verificada. O histórico existente continua disponível para consulta e exportação.",
   "audit-access-unavailable": "Não foi possível verificar o estado do registo de auditoria. O histórico existente continua disponível.",
-  "audit-history-unavailable": "O histórico de auditoria está indisponível. Tente novamente mais tarde."
+  "audit-history-unavailable": "O histórico de auditoria está indisponível. Tente novamente mais tarde.",
+  "csc-license-required": "É necessária uma licença válida para este framework para alterar seus dados.",
+  "csc-read-only": "Este framework está em modo somente leitura. Os dados existentes e as exportações continuam disponíveis.",
+  "csc-access-unavailable": "O estado da licença está indisponível. As alterações em frameworks pagos estão desativadas; os frameworks Community continuam disponíveis."
 }
