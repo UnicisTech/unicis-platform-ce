@@ -8,7 +8,10 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { DetailsModal, Pricing, WisePaymentCard } from '@/components/billing';
 import type { BillingPeriod } from '@/components/billing/Pricing';
 import { Plan } from '@/generated/browser';
-import { isAllowed } from 'models/user';
+import { isAllowed } from '@/lib/permissions';
+import useCanAccess from '@/hooks/useCanAccess';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
+import type { TeamFeature, TeamWithSubscriptionDto } from 'types';
 import { NextPageWithLayout } from 'types';
 import { inferSSRProps } from '@/lib/inferSSRProps';
 import { getTeamAccess } from '@/lib/teams';
@@ -84,22 +87,30 @@ const Billing: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
 }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
+  if (isLoading) return <Loading />;
+  if (isError || error)
+    return <Error message={isError?.message || error?.message} />;
+  if (!team) return <Error message={t('errors.teamNotFound')} />;
+  return <TeamBilling key={team.id} team={team} teamFeatures={teamFeatures} />;
+};
+
+const TeamBilling = ({
+  team,
+  teamFeatures,
+}: {
+  team: TeamWithSubscriptionDto;
+  teamFeatures: TeamFeature;
+}) => {
+  const { t } = useTranslation('common');
+  const entitlement = useTeamEntitlement(team.id, team.slug);
+  const canRequest = useCanAccess(team.slug).canAccess('team_billing', [
+    'create',
+  ]);
+  const licensedPlan =
+    entitlement.isLoading || entitlement.error ? null : entitlement.tier;
   const [visible, setVisible] = useState(false);
   const [selectedSubscription, setSelectedSubscription] = useState('');
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
-
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (isError || error) {
-    return <Error message={isError?.message || error?.message} />;
-  }
-
-  if (!team) {
-    return <Error message={t('errors.teamNotFound')} />;
-  }
-
   const localizedPlans = plans.map((plan) => ({
     id: plan.id,
     basePrice: plan.basePrice,
@@ -118,20 +129,35 @@ const Billing: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   return (
     <>
       <TeamTab activeTab="billing" team={team} teamFeatures={teamFeatures} />
+      <div className="mb-4 space-y-2 rounded-lg border p-4 text-sm">
+        <p>
+          <strong>{t('licensed-plan')}: </strong>
+          {licensedPlan ??
+            t(entitlement.isLoading ? 'loading' : 'entitlement-unavailable')}
+        </p>
+        <p>
+          <strong>{t('billing-record-plan')}: </strong>
+          {team.subscription?.plan ?? t('billing.no-record')}
+        </p>
+        {team.subscription?.status === 'PENDING' && (
+          <p role="status">{t('billing.requested-plan-badge')}</p>
+        )}
+        <p className="text-muted-foreground">
+          {t('billing.license-access-explanation')}
+        </p>
+      </div>
       <Pricing
+        licensedPlan={licensedPlan}
+        canRequest={canRequest}
         plans={localizedPlans}
         team={team}
         onPlanSelect={(planId, period) => {
           setSelectedSubscription(planId);
           setBillingPeriod(period);
           setVisible(true);
-          const currentPlan =
-            team.subscription?.status === 'ACTIVE'
-              ? team.subscription.plan
-              : Plan.COMMUNITY;
           trackEvent(
             MatomoEvent.TierUpgradeClick,
-            `${currentPlan}-to-${planId}`
+            `${licensedPlan ?? Plan.COMMUNITY}-to-${planId}`
           );
         }}
       />
@@ -164,12 +190,12 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     teamFeatures,
   };
 
-  if (!isAllowed(teamMember.role, 'team_audit_log', 'read')) {
+  if (!isAllowed(teamMember.role, 'team_billing', 'read')) {
     return {
       props: {
         ...baseProps,
         error: {
-          message: 'You are not allowed to perform read on team_audit_log',
+          message: 'You are not allowed to perform read on team_billing',
         },
       },
     };

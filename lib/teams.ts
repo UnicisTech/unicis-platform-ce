@@ -5,40 +5,58 @@ import {
 } from 'next';
 import { getSession } from './session';
 import { getTeamMember } from 'models/team';
-import { getCurrentPlan, subscriptions } from './subscriptions';
 import { parseTeamProperties } from '@/lib/properties';
 import env from '@/lib/env';
+import { getTeamEntitlementView } from '@/lib/licensing/view';
+import { isAllowed } from '@/lib/permissions';
 
 export async function getTeamAccess(
   req: NextApiRequest | GetServerSidePropsContext['req'],
   res: NextApiResponse | GetServerSidePropsContext['res'],
   query: any
 ) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const session = await getSession(req, res);
-  const userId = session?.user.id as string | undefined;
-  const slug = query.slug as string | undefined;
+  const userId = session?.user?.id;
+  const slug = query?.slug;
 
-  if (!userId || !slug || !session) {
+  if (
+    !userId ||
+    typeof slug !== 'string' ||
+    !slug ||
+    slug.length > 256 ||
+    !session
+  ) {
     return null;
   }
 
-  const teamMember = await getTeamMember(userId, slug);
+  let teamMember;
+  try {
+    teamMember = await getTeamMember(userId, slug);
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2025'
+    )
+      return null;
+    throw error;
+  }
+  if (!teamMember || !isAllowed(teamMember.role, 'team', 'read')) return null;
   const team = teamMember.team;
-
-  const plan = getCurrentPlan(team.subscription);
-  const teamFeatures = {
-    ...subscriptions[plan].teamFeatures,
-    // Metadata/history navigation survives license loss. Paid creation/recording
-    // is authorized separately; these flags describe deployment availability.
-    apiKey: env.teamFeatures.apiKey,
-    auditLog: env.teamFeatures.auditLog,
-  };
+  if (teamMember.teamId !== team.id) return null;
+  const entitlement = await getTeamEntitlementView(team.id);
+  const plan = entitlement.tier;
+  // Navigation describes available integrations/history, not paid permission.
+  const teamFeatures = { ...env.teamFeatures };
 
   return {
     session,
     teamMember,
     team,
     plan,
+    entitlement,
     teamFeatures,
     teamProperties: parseTeamProperties(team.properties).properties,
   };

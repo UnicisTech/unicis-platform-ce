@@ -170,7 +170,10 @@
           "1": "MCP Server connection"
         }
       }
-    }
+    },
+    "no-record": "No billing request",
+    "requested-plan-badge": "Payment request pending",
+    "license-access-explanation": "Paid features follow the team’s valid license. A payment request or payment confirmation does not change access by itself."
   },
   "accept-invitation": "Accept invitation",
   "accept-invitation-instruction": "To accept this invitation, you will need to sign out and then sign in or create a new account using the same email address used in the invitation.",
@@ -1571,7 +1574,10 @@
   "upgrade-gate": {
     "plan-feature": "{{plan}} feature · Upgrade to unlock",
     "upgrade-plan": "Upgrade plan",
-    "grc-assistant-description": "Ask questions about your compliance posture, control gaps, and risk status in natural language. Available on Premium and Ultimate plans."
+    "grc-assistant-description": "Ask questions about your compliance posture, control gaps, and risk status in natural language. Available on Premium and Ultimate plans.",
+    "license-required": "A valid {{plan}} license is required",
+    "view-licensing": "View plans and licensing",
+    "contact-admin": "Contact a team administrator about licensing."
   },
   "kpi": {
     "compliance-score": "Compliance score",
@@ -1716,5 +1722,8 @@
   "csc-license-required": "A valid license for this framework is required to change its data.",
   "csc-read-only": "This framework is read-only. Existing data and exports remain available.",
   "csc-access-unavailable": "License status is unavailable. Paid framework changes are disabled; Community frameworks remain available.",
-  "team-quota-exceeded": "This team has reached a plan limit. Contact a team administrator."
+  "team-quota-exceeded": "This team has reached a plan limit. Contact a team administrator.",
+  "licensed-plan": "Licensed plan",
+  "billing-record-plan": "Billing plan",
+  "entitlement-unavailable": "License status unavailable"
 }

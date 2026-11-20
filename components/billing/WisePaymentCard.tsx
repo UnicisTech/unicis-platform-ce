@@ -91,6 +91,10 @@ export default function WisePaymentCard({ team }: WisePaymentCardProps) {
               <span>{team.name}</span>
             </p>
             <p className="text-sm">
+              <b className="font-semibold">{t('billing-record-plan')}: </b>
+              <span>{subscription.plan}</span>
+            </p>
+            <p className="text-sm">
               <b className="font-semibold">{t('number-of-members')}: </b>
               <span>{members.length}</span>
             </p>

@@ -170,7 +170,10 @@
           "1": "MCP-Server-Verbindung"
         }
       }
-    }
+    },
+    "no-record": "Keine Abrechnungsanfrage",
+    "requested-plan-badge": "Zahlungsanfrage ausstehend",
+    "license-access-explanation": "Kostenpflichtige Funktionen richten sich nach der gültigen Teamlizenz. Eine Zahlungsanfrage oder Zahlungsbestätigung allein ändert den Zugriff nicht."
   },
   "accept-invitation": "Einladung annehmen",
   "accept-invitation-instruction": "Um diese Einladung anzunehmen, müssen Sie sich abmelden und sich dann erneut anmelden oder ein neues Konto mit derselben E-Mail-Adresse erstellen, die in der Einladung verwendet wurde.",
@@ -1631,7 +1634,10 @@
   "upgrade-gate": {
     "plan-feature": "{{plan}}-Funktion · Upgrade zum Freischalten",
     "upgrade-plan": "Plan upgraden",
-    "grc-assistant-description": "Stellen Sie Fragen zu Ihrer Compliance-Lage, Kontrollmängeln und dem Risikostatus in natürlicher Sprache. Verfügbar ab dem Premium-Plan."
+    "grc-assistant-description": "Stellen Sie Fragen zu Ihrer Compliance-Lage, Kontrollmängeln und dem Risikostatus in natürlicher Sprache. Verfügbar ab dem Premium-Plan.",
+    "license-required": "Eine gültige {{plan}}-Lizenz ist erforderlich",
+    "view-licensing": "Tarife und Lizenzen ansehen",
+    "contact-admin": "Wenden Sie sich wegen der Lizenz an einen Teamadministrator."
   },
   "kpi": {
     "compliance-score": "Compliance-Score",
@@ -1730,5 +1736,8 @@
   "csc-license-required": "Zum Ändern der Daten dieses Frameworks ist eine gültige Lizenz erforderlich.",
   "csc-read-only": "Dieses Framework ist schreibgeschützt. Vorhandene Daten und Exporte bleiben verfügbar.",
   "csc-access-unavailable": "Der Lizenzstatus ist nicht verfügbar. Änderungen an kostenpflichtigen Frameworks sind deaktiviert; Community-Frameworks bleiben verfügbar.",
-  "team-quota-exceeded": "Dieses Team hat ein Tariflimit erreicht. Wenden Sie sich an einen Teamadministrator."
+  "team-quota-exceeded": "Dieses Team hat ein Tariflimit erreicht. Wenden Sie sich an einen Teamadministrator.",
+  "licensed-plan": "Lizenzierter Tarif",
+  "billing-record-plan": "Abrechnungstarif",
+  "entitlement-unavailable": "Lizenzstatus nicht verfügbar"
 }

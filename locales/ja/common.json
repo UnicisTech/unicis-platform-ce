@@ -170,7 +170,10 @@
           "1": "MCPサーバー接続"
         }
       }
-    }
+    },
+    "no-record": "請求リクエストなし",
+    "requested-plan-badge": "支払いリクエスト処理待ち",
+    "license-access-explanation": "有料機能はチームの有効なライセンスに基づきます。支払いのリクエストや確認だけではアクセスは変更されません。"
   },
   "accept-invitation": "招待を承認",
   "accept-invitation-instruction": "この招待を承認するには、一度サインアウトして、招待で使用されたメールアドレスでサインインするか、新しいアカウントを作成してください。",
@@ -1631,7 +1634,10 @@
   "upgrade-gate": {
     "plan-feature": "{{plan}}機能 · アンロックするにはアップグレード",
     "upgrade-plan": "プランをアップグレード",
-    "grc-assistant-description": "コンプライアンス態勢、管理策のギャップ、リスク状況について自然言語で質問できます。PremiumおよびUltimateプランでご利用いただけます。"
+    "grc-assistant-description": "コンプライアンス態勢、管理策のギャップ、リスク状況について自然言語で質問できます。PremiumおよびUltimateプランでご利用いただけます。",
+    "license-required": "有効な {{plan}} ライセンスが必要です",
+    "view-licensing": "プランとライセンスを確認",
+    "contact-admin": "ライセンスについてチーム管理者にお問い合わせください。"
   },
   "kpi": {
     "compliance-score": "コンプライアンススコア",
@@ -1730,5 +1736,8 @@
   "csc-license-required": "このフレームワークのデータを変更するには、有効なライセンスが必要です。",
   "csc-read-only": "このフレームワークは読み取り専用です。既存データの閲覧とエクスポートは引き続き利用できます。",
   "csc-access-unavailable": "ライセンスの状態を取得できません。有料フレームワークの変更は無効ですが、Community のフレームワークは引き続き利用できます。",
-  "team-quota-exceeded": "このチームはプランの上限に達しました。チーム管理者にお問い合わせください。"
+  "team-quota-exceeded": "このチームはプランの上限に達しました。チーム管理者にお問い合わせください。",
+  "licensed-plan": "ライセンス適用プラン",
+  "billing-record-plan": "請求プラン",
+  "entitlement-unavailable": "ライセンスの状態を取得できません"
 }

@@ -11,6 +11,7 @@ import {
 } from 'models/subscription';
 import { trackServerEvent } from '@/lib/matomo/server';
 import { MatomoEvent } from '@/lib/matomo/events';
+import { ApiError } from '@/lib/errors';
 
 export default async function handler(
   req: NextApiRequest,
@@ -51,7 +52,16 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     email,
     subscription,
     billingPeriod,
-  } = req.body;
+  } = req.body ?? {};
+  if (
+    typeof subscription !== 'string' ||
+    !Object.hasOwn(Plan, subscription) ||
+    (billingPeriod !== undefined &&
+      billingPeriod !== 'monthly' &&
+      billingPeriod !== 'annual')
+  ) {
+    throw new ApiError(400, 'Invalid billing plan or period.');
+  }
   const isAnnual = billingPeriod === 'annual';
   const team = teamMember.team;
   const response = await sendSubscriptionRequest({

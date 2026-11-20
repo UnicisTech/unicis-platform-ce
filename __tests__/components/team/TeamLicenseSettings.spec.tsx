@@ -3,6 +3,7 @@ import { SWRConfig } from 'swr';
 import TeamLicenseSettings from '@/components/team/TeamLicenseSettings';
 import catalog from '../../../locales/en/license.json';
 import type { TeamLicenseStatus } from '@/types/license';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
 
 jest.mock('next-i18next', () => ({
   useTranslation: () => ({
@@ -19,8 +20,8 @@ const status: TeamLicenseStatus = {
   effectiveTier: 'PREMIUM',
   licensedTier: 'PREMIUM',
   keyLast4: '1234',
-  expiresAt: '2026-12-01T00:00:00.000Z',
-  licenseExpiresAt: '2026-12-01T00:00:00.000Z',
+  expiresAt: new Date(Date.now() + 86400000).toISOString(),
+  licenseExpiresAt: new Date(Date.now() + 86400000).toISOString(),
   verifiedAt: '2026-11-12T12:00:00.000Z',
   graceUntil: null,
   onlineEnabled: true,
@@ -36,6 +37,10 @@ const mount = () =>
     </SWRConfig>
   );
 const originalFetch = global.fetch;
+function PublicTierProbe() {
+  const { tier } = useTeamEntitlement('team-a', 'team-a');
+  return <p>{`view:${tier}`}</p>;
+}
 beforeEach(() => {
   fetchMock.mockReset();
   global.fetch = fetchMock;
@@ -45,12 +50,53 @@ afterAll(() => {
   global.fetch = originalFetch;
 });
 
+it('refreshes already-mounted public entitlement consumers after activation without copying the key', async () => {
+  let current = status;
+  fetchMock.mockImplementation((url, options) => {
+    if (options?.method === 'POST')
+      current = {
+        ...status,
+        effectiveTier: 'ULTIMATE',
+        licensedTier: 'ULTIMATE',
+      };
+    if (url.endsWith('/entitlement'))
+      return respond({
+        data: {
+          teamId: current.teamId,
+          tier: current.effectiveTier,
+          status: current.status,
+          expiresAt: current.expiresAt,
+          graceUntil: current.graceUntil,
+        },
+      });
+    return respond(payload(current));
+  });
+  render(
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <TeamLicenseSettings teamId="team-a" teamSlug="team-a" />
+      <PublicTierProbe />
+    </SWRConfig>
+  );
+  await screen.findByText('view:PREMIUM');
+  fireEvent.change(screen.getByLabelText('License key'), {
+    target: { value: 'TEST_ONLY_ACTIVATION_KEY' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Replace license' }));
+  await screen.findByText('view:ULTIMATE');
+  for (const [, options] of fetchMock.mock.calls.filter(([url]) =>
+    url.endsWith('/entitlement')
+  ))
+    expect(JSON.stringify(options ?? {})).not.toContain(
+      'TEST_ONLY_ACTIVATION_KEY'
+    );
+});
+
 it('shows the issuer binding, confirmed status and only a masked stored key', async () => {
   mount();
   expect(await screen.findByText('••••1234')).toBeTruthy();
   expect(screen.getByText('team-a')).toBeTruthy();
   expect(screen.getByText('Hosted by Unicis (SaaS)')).toBeTruthy();
-  expect(screen.getByText('Valid')).toBeTruthy();
+  expect(await screen.findByText('Valid')).toBeTruthy();
   expect(screen.getByLabelText('License key').getAttribute('type')).toBe(
     'password'
   );

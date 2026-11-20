@@ -1,3 +1,5 @@
+import { getTeamEntitlement } from '@/lib/licensing/access';
+import { resolveEntitlement } from '@/lib/licensing/policy';
 import { getTeamAccess } from '@/lib/teams';
 import { getTeamMember } from '@/models/team';
 import { getSession } from '@/lib/session';
@@ -7,6 +9,9 @@ import { createMockReq, createMockRes } from '../helpers/mockReqRes';
 
 const communityFeatures = { ...subscriptions.COMMUNITY.teamFeatures };
 
+jest.mock('../../lib/licensing/access', () => ({
+  getTeamEntitlement: jest.fn(),
+}));
 jest.mock('../../models/team', () => ({ getTeamMember: jest.fn() }));
 jest.mock('../../lib/session', () => ({ getSession: jest.fn() }));
 jest.mock('../../lib/properties', () => ({
@@ -14,10 +19,21 @@ jest.mock('../../lib/properties', () => ({
 }));
 jest.mock('../../lib/env', () => ({
   __esModule: true,
-  default: { teamFeatures: { apiKey: true } },
+  default: {
+    teamFeatures: {
+      apiKey: true,
+      auditLog: true,
+      sso: true,
+      dsync: true,
+      webhook: true,
+    },
+  },
 }));
 beforeEach(() => {
   jest.clearAllMocks();
+  (getTeamEntitlement as jest.Mock).mockResolvedValue(
+    resolveEntitlement({ teamId: 'team-a' })
+  );
   (getSession as jest.Mock).mockResolvedValue({ user: { id: 'user-a' } });
 });
 it.each([
@@ -30,6 +46,8 @@ it.each([
   async (plan, status, enabled) => {
     env.teamFeatures.apiKey = enabled;
     (getTeamMember as jest.Mock).mockResolvedValue({
+      teamId: 'team-a',
+      role: 'ADMIN',
       team: { id: 'team-a', subscription: { plan, status } },
     });
     const access = await getTeamAccess(createMockReq(), createMockRes(), {
@@ -48,6 +66,8 @@ it.each([true, false])(
   async (enabled) => {
     env.teamFeatures.auditLog = enabled;
     (getTeamMember as jest.Mock).mockResolvedValue({
+      teamId: 'team-a',
+      role: 'ADMIN',
       team: { id: 'team-a', subscription: null },
     });
     const access = await getTeamAccess(createMockReq(), createMockRes(), {

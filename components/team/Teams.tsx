@@ -16,6 +16,7 @@ import ConfirmationDialog from '../shared/ConfirmationDialog';
 import { WithLoadingAndError } from '@/components/shared';
 import CreateTeam from './CreateTeam';
 import { Button } from '../shadcn/ui/button';
+import TeamPlanBadge from './TeamPlanBadge';
 
 const Teams = () => {
   const router = useRouter();
@@ -85,7 +86,9 @@ const Teams = () => {
                     <th className="w-1/10 px-4 py-2 text-left">
                       {t('members')}
                     </th>
-                    <th className="w-2/10 px-4 py-2 text-left">{t('plan')}</th>
+                    <th className="w-2/10 px-4 py-2 text-left">
+                      {t('licensed-plan')}
+                    </th>
                     <th className="w-2/10 px-4 py-2 text-left">
                       {t('created-at')}
                     </th>
@@ -109,30 +112,10 @@ const Teams = () => {
                           </td>
                           <td className="px-4 py-2">{team._count.members}</td>
                           <td className="px-4 py-2">
-                            {(() => {
-                              const plan =
-                                team.subscription?.plan || 'Community';
-                              const planLower = plan.toLowerCase();
-                              const planColor =
-                                planLower === 'community'
-                                  ? 'oklch(50.8% .118 165.612)'
-                                  : planLower === 'premium'
-                                    ? 'oklch(48.8% .243 264.376)'
-                                    : planLower === 'ultimate'
-                                      ? 'oklch(49.6% .265 301.924)'
-                                      : undefined;
-                              const customStyle = planColor
-                                ? { borderColor: planColor, color: planColor }
-                                : undefined;
-                              return (
-                                <span
-                                  className={`badge badge-outline uppercase`}
-                                  style={customStyle}
-                                >
-                                  {plan}
-                                </span>
-                              );
-                            })()}
+                            <TeamPlanBadge
+                              teamId={team.id}
+                              entitlement={team.entitlement}
+                            />
                           </td>
                           <td className="px-4 py-2">
                             {new Date(team.createdAt).toDateString()}

@@ -16,10 +16,8 @@ jest.mock('../../../lib/prisma', () => ({
   },
 }));
 
-jest.mock('../../../lib/subscriptions', () => ({
-  getCurrentPlan: jest.fn(),
-  hasRequiredPlan: jest.fn(),
-  normalizeSubscriptionPlan: jest.fn().mockReturnValue('PREMIUM'),
+jest.mock('../../../lib/licensing/access', () => ({
+  getTeamEntitlement: jest.fn(),
 }));
 
 const mockedPrisma = prisma as unknown as {

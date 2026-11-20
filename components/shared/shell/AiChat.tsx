@@ -32,6 +32,8 @@ import { Input } from '@/components/shadcn/ui/input';
 import useTeam from 'hooks/useTeam';
 import useAiAccess from '@/hooks/useAiAccess';
 import { UpgradeGate } from '@/components/shared/UpgradeGate';
+import { FEATURE_TIER } from '@/lib/licensing/features';
+import useCanAccess from '@/hooks/useCanAccess';
 
 const TeamAiChat = ({ team }: { team: { id: string; slug: string } }) => {
   const [visible, setVisible] = useState(false);
@@ -46,6 +48,9 @@ const TeamAiChat = ({ team }: { team: { id: string; slug: string } }) => {
     team.id
   );
   const router = useRouter();
+  const canReadBilling = useCanAccess(team.slug).canAccess('team_billing', [
+    'read',
+  ]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const requestRef = useRef<AbortController | null>(null);
 
@@ -198,8 +203,12 @@ const TeamAiChat = ({ team }: { team: { id: string; slug: string } }) => {
                 <UpgradeGate
                   featureName={t('ai-chatbot')}
                   description={t('upgrade-gate.grc-assistant-description')}
-                  requiredPlan="Premium"
-                  onUpgrade={() => router.push(`/teams/${team.slug}/billing`)}
+                  requiredPlan={FEATURE_TIER.aiChat}
+                  onUpgrade={
+                    canReadBilling
+                      ? () => router.push(`/teams/${team.slug}/billing`)
+                      : undefined
+                  }
                 />
               </div>
             ) : null}

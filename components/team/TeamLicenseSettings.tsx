@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'next-i18next';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
+import { useDisplayedEntitlement } from '@/hooks/useTeamEntitlement';
 import { Loader2 } from 'lucide-react';
 import {
   ManagementCard,
@@ -35,6 +36,7 @@ const TeamLicenseSettings = ({
   teamSlug: string;
 }) => {
   const { t, i18n } = useTranslation('license');
+  const { mutate: refreshAccess } = useSWRConfig();
   const url = `/api/teams/${encodeURIComponent(teamSlug)}/license`;
   const {
     data: response,
@@ -43,8 +45,21 @@ const TeamLicenseSettings = ({
     mutate,
   } = useSWR(url, fetchStatus, {
     shouldRetryOnError: false,
+    refreshInterval: 30000,
   });
   const data = response?.data?.teamId === teamId ? response.data : null;
+  const display = useDisplayedEntitlement(
+    !error && data
+      ? {
+          teamId: data.teamId,
+          tier: data.effectiveTier,
+          status: data.status,
+          expiresAt: data.expiresAt,
+          graceUntil: data.graceUntil,
+        }
+      : undefined,
+    teamId
+  );
   const [licenseKey, setLicenseKey] = useState('');
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{
@@ -134,6 +149,21 @@ const TeamLicenseSettings = ({
       await mutate().catch(() => undefined);
     } finally {
       setPending(false);
+      // Only revalidate already-mounted current-cache consumers. No credential
+      // or proof is copied into their public display/feature metadata.
+      const prefix = `/api/teams/${encodeURIComponent(teamSlug)}`;
+      const keys = new Set([
+        '/api/teams',
+        `${prefix}/entitlement`,
+        `${prefix}/asset-access`,
+        `${prefix}/ai-access`,
+        `${prefix}/framework-access`,
+        `${prefix}/audit-access`,
+        `${prefix}/api-keys`,
+      ]);
+      void refreshAccess(
+        (key) => typeof key === 'string' && keys.has(key)
+      ).catch(() => undefined);
     }
   };
 
@@ -177,11 +207,11 @@ const TeamLicenseSettings = ({
               </div>
               <div>
                 <dt className="text-muted-foreground">{t('status')}</dt>
-                <dd>{statuses[data.status]}</dd>
+                <dd>{statuses[display.status]}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{t('effective-tier')}</dt>
-                <dd>{tiers[data.effectiveTier]}</dd>
+                <dd>{tiers[display.tier]}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{t('licensed-tier')}</dt>
@@ -202,7 +232,7 @@ const TeamLicenseSettings = ({
                 <dd>{data.keyLast4 ? `••••${data.keyLast4}` : t('none')}</dd>
               </div>
             </dl>
-            {data.status === 'grace' && (
+            {display.status === 'grace' && (
               <p role="status">{t('grace-notice')}</p>
             )}
             {!data.onlineEnabled && <p role="status">{t('online-disabled')}</p>}

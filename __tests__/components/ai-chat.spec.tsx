@@ -18,6 +18,10 @@ jest.mock('../../hooks/useTeam', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
+jest.mock('../../hooks/useCanAccess', () => ({
+  __esModule: true,
+  default: () => ({ canAccess: () => true }),
+}));
 jest.mock('../../hooks/useAiAccess', () => ({
   __esModule: true,
   default: jest.fn(),

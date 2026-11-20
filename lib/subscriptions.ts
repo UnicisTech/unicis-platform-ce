@@ -1,4 +1,3 @@
-import { Plan, Subscription, SubscriptionStatus } from '@/generated/browser';
 import type { ISO, TeamFeature } from 'types';
 
 // export type SubscriptionType = (typeof Subscription)[keyof typeof Subscription];
@@ -89,28 +88,9 @@ export const subscriptions: SubscriptionPermissions = {
   },
 };
 
-export const getCurrentPlan = (
-  subscription: Pick<Subscription, 'plan' | 'status'> | null
-) => {
-  return subscription?.status === SubscriptionStatus.ACTIVE
-    ? subscription.plan
-    : Plan.COMMUNITY;
-};
-
 export const hasRequiredPlan = (
   currentPlan: SubscriptionType,
   requiredPlan: SubscriptionType
 ) => {
   return planOrder[currentPlan] >= planOrder[requiredPlan];
-};
-
-export const normalizeSubscriptionPlan = (
-  value: string | undefined,
-  fallback: SubscriptionType = 'ULTIMATE'
-): SubscriptionType => {
-  if (value === 'COMMUNITY' || value === 'PREMIUM' || value === 'ULTIMATE') {
-    return value;
-  }
-
-  return fallback;
 };

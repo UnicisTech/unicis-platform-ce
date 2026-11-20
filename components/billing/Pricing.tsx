@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'next-i18next';
-import { SubscriptionStatus, Plan } from '@/generated/browser';
 import type { TeamWithSubscriptionDto } from 'types';
+import type { SubscriptionType } from '@/lib/subscriptions';
 import { Button } from '@/components/shadcn/ui/button';
 import { Check, Sparkles } from 'lucide-react';
 import { cn } from '@/components/shadcn/lib/utils';
@@ -31,6 +31,8 @@ interface PricingProps {
   team: TeamWithSubscriptionDto;
   plans: PlanConfig[];
   onPlanSelect: (planId: string, billingPeriod: BillingPeriod) => void;
+  licensedPlan: SubscriptionType | null;
+  canRequest: boolean;
 }
 
 const formatMonthlyPrice = (base: number, period: BillingPeriod): string => {
@@ -45,15 +47,15 @@ const formatAnnualTotal = (base: number): string => {
   return `€${total.toFixed(2)}/yr`;
 };
 
-const Pricing: React.FC<PricingProps> = ({ team, plans, onPlanSelect }) => {
+const Pricing: React.FC<PricingProps> = ({
+  team,
+  plans,
+  onPlanSelect,
+  licensedPlan,
+  canRequest,
+}) => {
   const { t } = useTranslation('common');
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
-
-  const currentStatus = team.subscription?.status;
-  const currentPlan =
-    currentStatus === SubscriptionStatus.ACTIVE
-      ? team.subscription!.plan
-      : Plan.COMMUNITY;
 
   // Re-scan for visible pricing cards whenever the rendered set changes
   // (e.g. switching billing period changes each card's content-target).
@@ -109,7 +111,10 @@ const Pricing: React.FC<PricingProps> = ({ team, plans, onPlanSelect }) => {
       {/* Plan cards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
         {plans.map((plan) => {
-          const isCurrent = currentPlan === plan.id;
+          const isCurrent = licensedPlan === plan.id;
+          const isRequested =
+            team.subscription?.status === 'PENDING' &&
+            team.subscription.plan === plan.id;
           const isRecommended = !!plan.recommended;
           const displayPrice = formatMonthlyPrice(
             plan.basePrice,
@@ -179,13 +184,19 @@ const Pricing: React.FC<PricingProps> = ({ team, plans, onPlanSelect }) => {
 
               {/* CTA button */}
               <div className="px-6 pb-5">
+                {isRequested && (
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    {t('billing.requested-plan-badge')}
+                  </p>
+                )}
                 {isCurrent ? (
                   <Button variant="outline" className="w-full" disabled>
-                    {t('billing.current-plan-badge')}
+                    {t('licensed-plan')}
                   </Button>
                 ) : isRecommended ? (
                   <Button
                     className="w-full bg-ub-blue hover:bg-ub-blue-hover text-white"
+                    disabled={!canRequest}
                     onClick={() => {
                       trackContentInteraction(
                         'click',
@@ -202,6 +213,7 @@ const Pricing: React.FC<PricingProps> = ({ team, plans, onPlanSelect }) => {
                   <Button
                     variant="outline"
                     className="w-full"
+                    disabled={!canRequest}
                     onClick={() => {
                       trackContentInteraction(
                         'click',

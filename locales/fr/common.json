@@ -170,7 +170,10 @@
           "1": "Connexion au serveur MCP"
         }
       }
-    }
+    },
+    "no-record": "Aucune demande de facturation",
+    "requested-plan-badge": "Demande de paiement en attente",
+    "license-access-explanation": "Les fonctions payantes dépendent de la licence valide de l’équipe. Une demande ou confirmation de paiement ne modifie pas à elle seule les accès."
   },
   "accept-invitation": "Accepter l’invitation",
   "accept-invitation-instruction": "Pour accepter cette invitation, vous devez vous déconnecter puis vous reconnecter ou créer un nouveau compte en utilisant la même adresse e-mail que celle de l’invitation.",
@@ -1631,7 +1634,10 @@
   "upgrade-gate": {
     "plan-feature": "Fonctionnalité {{plan}} · Mettre à niveau pour débloquer",
     "upgrade-plan": "Mettre à niveau",
-    "grc-assistant-description": "Posez des questions sur votre posture de conformité, les lacunes de contrôle et le statut des risques en langage naturel. Disponible sur les plans Premium et Ultimate."
+    "grc-assistant-description": "Posez des questions sur votre posture de conformité, les lacunes de contrôle et le statut des risques en langage naturel. Disponible sur les plans Premium et Ultimate.",
+    "license-required": "Une licence {{plan}} valide est requise",
+    "view-licensing": "Voir les offres et licences",
+    "contact-admin": "Contactez un administrateur de l’équipe au sujet de la licence."
   },
   "kpi": {
     "compliance-score": "Score de conformité",
@@ -1730,5 +1736,8 @@
   "csc-license-required": "Une licence valide pour ce référentiel est nécessaire pour modifier ses données.",
   "csc-read-only": "Ce référentiel est en lecture seule. Les données existantes et les exports restent disponibles.",
   "csc-access-unavailable": "Le statut de la licence est indisponible. Les modifications des référentiels payants sont désactivées ; les référentiels Community restent disponibles.",
-  "team-quota-exceeded": "Cette équipe a atteint une limite de son offre. Contactez un administrateur de l’équipe."
+  "team-quota-exceeded": "Cette équipe a atteint une limite de son offre. Contactez un administrateur de l’équipe.",
+  "licensed-plan": "Offre sous licence",
+  "billing-record-plan": "Offre de facturation",
+  "entitlement-unavailable": "Statut de licence indisponible"
 }

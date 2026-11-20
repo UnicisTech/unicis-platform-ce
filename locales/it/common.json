@@ -170,7 +170,10 @@
           "1": "Connessione al server MCP"
         }
       }
-    }
+    },
+    "no-record": "Nessuna richiesta di fatturazione",
+    "requested-plan-badge": "Richiesta di pagamento in attesa",
+    "license-access-explanation": "Le funzioni a pagamento dipendono dalla licenza valida del team. Una richiesta o conferma di pagamento da sola non modifica l’accesso."
   },
   "accept-invitation": "Accetta invito",
   "accept-invitation-instruction": "Per accettare questo invito, dovrai disconnetterti e poi accedere o creare un nuovo account utilizzando lo stesso indirizzo e-mail dell'invito.",
@@ -1631,7 +1634,10 @@
   "upgrade-gate": {
     "plan-feature": "Funzionalità {{plan}} · Aggiorna per sbloccare",
     "upgrade-plan": "Aggiorna piano",
-    "grc-assistant-description": "Fai domande sulla tua postura di conformità, lacune nei controlli e stato dei rischi in linguaggio naturale. Disponibile nei piani Premium e Ultimate."
+    "grc-assistant-description": "Fai domande sulla tua postura di conformità, lacune nei controlli e stato dei rischi in linguaggio naturale. Disponibile nei piani Premium e Ultimate.",
+    "license-required": "È necessaria una licenza {{plan}} valida",
+    "view-licensing": "Visualizza piani e licenze",
+    "contact-admin": "Contatta un amministratore del team per la licenza."
   },
   "kpi": {
     "compliance-score": "Punteggio di conformità",
@@ -1730,5 +1736,8 @@
   "csc-license-required": "È necessaria una licenza valida per questo framework per modificarne i dati.",
   "csc-read-only": "Questo framework è in sola lettura. I dati esistenti e le esportazioni restano disponibili.",
   "csc-access-unavailable": "Lo stato della licenza non è disponibile. Le modifiche ai framework a pagamento sono disabilitate; i framework Community restano disponibili.",
-  "team-quota-exceeded": "Questo team ha raggiunto un limite del piano. Contatta un amministratore del team."
+  "team-quota-exceeded": "Questo team ha raggiunto un limite del piano. Contatta un amministratore del team.",
+  "licensed-plan": "Piano con licenza",
+  "billing-record-plan": "Piano di fatturazione",
+  "entitlement-unavailable": "Stato della licenza non disponibile"
 }

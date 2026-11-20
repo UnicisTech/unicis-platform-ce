@@ -1,5 +1,6 @@
 import handler from '../../../../pages/api/oauth/authorize';
 import jackson from '../../../../lib/jackson';
+import env from '@/lib/env';
 
 jest.mock('../../../../lib/jackson', () => ({
   __esModule: true,
@@ -53,6 +54,19 @@ describe('/api/oauth/authorize', () => {
         authorize,
       },
     });
+  });
+
+  it('stops before contacting Jackson when SSO is disabled', async () => {
+    const previous = env.teamFeatures.sso;
+    env.teamFeatures.sso = false;
+    try {
+      const res = createMockRes();
+      await handler({ method: 'GET', query: {} } as any, res);
+      expect(res._getStatusCode()).toBe(404);
+      expect(jackson).not.toHaveBeenCalled();
+    } finally {
+      env.teamFeatures.sso = previous;
+    }
   });
 
   it('redirects when oauth controller returns redirect_url', async () => {

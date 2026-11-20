@@ -7,6 +7,7 @@ import { recordMetric } from '@/lib/metrics';
 import { serializeForApi } from '@/lib/serialize';
 import { trackServerEvent } from '@/lib/matomo/server';
 import { MatomoEvent } from '@/lib/matomo/events';
+import { getTeamEntitlementView } from '@/lib/licensing/view';
 
 export default async function handler(
   req: NextApiRequest,
@@ -38,6 +39,8 @@ export default async function handler(
 
 // Get teams
 const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Vary', 'Cookie');
   const session = await getSession(req, res);
   if (!session?.user?.id) {
     throw new ApiError(401, 'Unauthorized');
@@ -47,7 +50,13 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
 
   recordMetric('team.fetched');
 
-  res.status(200).json({ data: serializeForApi(teams) });
+  const items = await Promise.all(
+    teams.map(async (team) => ({
+      ...team,
+      entitlement: await getTeamEntitlementView(team.id),
+    }))
+  );
+  res.status(200).json({ data: serializeForApi(items) });
 };
 
 // Create a team

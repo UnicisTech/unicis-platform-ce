@@ -4,9 +4,9 @@ import * as Yup from 'yup';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'next-i18next';
 import { defaultHeaders, countries } from '@/lib/common';
-import type { Invitation, Team } from 'types';
+import type { Team } from 'types';
 import type { ApiResponse } from 'types';
-import useInvitations from 'hooks/useInvitations';
+import { useSWRConfig } from 'swr';
 import type { BillingPeriod } from '@/components/billing/Pricing';
 import {
   Dialog,
@@ -43,7 +43,7 @@ const DetailsModal: React.FC<DetailsModalProps> = ({
   team,
 }) => {
   const { t } = useTranslation('common');
-  const { mutateInvitation } = useInvitations(team.slug);
+  const { mutate } = useSWRConfig();
 
   const formik = useFormik({
     initialValues: {
@@ -72,14 +72,14 @@ const DetailsModal: React.FC<DetailsModalProps> = ({
           billingPeriod,
         }),
       });
-      const json = (await res.json()) as ApiResponse<Invitation>;
+      const json = (await res.json()) as ApiResponse;
       if (!res.ok) {
         toast.error(json.error.message);
       } else {
         toast.success(t('subscription-request-sent'));
-        mutateInvitation();
         setVisible(false);
         formik.resetForm();
+        await mutate(`/api/teams/${team.slug}`).catch(() => undefined);
       }
     },
   });

@@ -170,7 +170,10 @@
           "1": "Conexión al servidor MCP"
         }
       }
-    }
+    },
+    "no-record": "Sin solicitud de facturación",
+    "requested-plan-badge": "Solicitud de pago pendiente",
+    "license-access-explanation": "Las funciones de pago dependen de la licencia válida del equipo. Una solicitud o confirmación de pago por sí sola no cambia el acceso."
   },
   "accept-invitation": "Aceptar invitación",
   "accept-invitation-instruction": "Para aceptar esta invitación, deberá cerrar sesión y luego iniciar sesión o crear una nueva cuenta usando la misma dirección de correo electrónico utilizada en la invitación.",
@@ -1631,7 +1634,10 @@
   "upgrade-gate": {
     "plan-feature": "Función {{plan}} · Actualiza para desbloquear",
     "upgrade-plan": "Actualizar plan",
-    "grc-assistant-description": "Haga preguntas sobre su postura de cumplimiento, brechas de control y estado de riesgo en lenguaje natural. Disponible en los planes Premium y Ultimate."
+    "grc-assistant-description": "Haga preguntas sobre su postura de cumplimiento, brechas de control y estado de riesgo en lenguaje natural. Disponible en los planes Premium y Ultimate.",
+    "license-required": "Se requiere una licencia {{plan}} válida",
+    "view-licensing": "Ver planes y licencias",
+    "contact-admin": "Contacta con un administrador del equipo sobre la licencia."
   },
   "kpi": {
     "compliance-score": "Puntuación de cumplimiento",
@@ -1730,5 +1736,8 @@
   "csc-license-required": "Se requiere una licencia válida para este marco para modificar sus datos.",
   "csc-read-only": "Este marco es de solo lectura. Los datos existentes y las exportaciones siguen disponibles.",
   "csc-access-unavailable": "El estado de la licencia no está disponible. Los cambios en marcos de pago están desactivados; los marcos Community siguen disponibles.",
-  "team-quota-exceeded": "Este equipo ha alcanzado un límite del plan. Contacta con un administrador del equipo."
+  "team-quota-exceeded": "Este equipo ha alcanzado un límite del plan. Contacta con un administrador del equipo.",
+  "licensed-plan": "Plan con licencia",
+  "billing-record-plan": "Plan de facturación",
+  "entitlement-unavailable": "Estado de licencia no disponible"
 }

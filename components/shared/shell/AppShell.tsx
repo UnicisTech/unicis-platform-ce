@@ -9,27 +9,27 @@ import { setCustomDimension } from '@/lib/matomo/client';
 import { getTeamCscIso } from '@/lib/properties';
 
 import AiChat from './AiChat';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
 
 export default function AppShell({ children }) {
   const { t } = useTranslation('common');
   const { status } = useSession();
   const { team } = useTeam();
+  const { tier } = useTeamEntitlement(team?.id, team?.slug);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Custom Dimensions 1 (Subscription Tier) and 2 (Frameworks Enabled) must
+  // Custom Dimensions 1 (Licensed Tier) and 2 (Frameworks Enabled) must
   // be created in Matomo Admin > Manage Custom Dimensions before this does
   // anything — Matomo silently ignores unset dimension slots.
   useEffect(() => {
     if (!team) return;
-    if (team.subscription?.plan) {
-      setCustomDimension(1, team.subscription.plan);
-    }
+    setCustomDimension(1, tier);
     const csc_iso = getTeamCscIso(team.properties);
     if (csc_iso?.length) {
       setCustomDimension(2, csc_iso.join(','));
     }
-  }, [team]);
+  }, [team, tier]);
 
   if (status === 'loading') {
     return <Loading />;

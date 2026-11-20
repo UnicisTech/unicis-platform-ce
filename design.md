@@ -805,13 +805,12 @@ Three equal-width side-by-side cards. Each is a `<button>` that switches the act
 
 **Asset Management card (conditional 4th card).** Unlike the three cards above, this card has **no empty-state fallback** — it does not render at all unless every one of the following resolves true:
 
-All three checks live in one shared hook — `hooks/fleets/useAssetModuleAccess.ts` — used by both this card and the dashboard's 4th tab (see Tab panels below), so they can't drift out of sync:
+The read-readiness checks live in `hooks/fleets/useAssetModuleAccess.ts`, shared by this card, the dashboard's 4th tab and team navigation:
 
 1. `canAccess('asset_dashboard', ['read'])` — permission gate
-2. `useHasPlan().hasPlan(slug) === true` — Ultimate plan only (`NEXT_PUBLIC_ASSET_REQUIRED_PLAN`)
-3. `useVerifyFleetAsses()` → `access.is_active && !access.is_expired` — an active, non-expired Fleet connection
+2. `useVerifyFleetAsses()` → `access.is_active && !access.is_expired` — an active, non-expired Fleet connection
 
-If any gate fails (including "still loading"), the component returns `null`. There is deliberately no skeleton, no "Connect Fleet" CTA, and no upsell on the dashboard — teams that aren't eligible should never see this domain referenced. This is an intentional exception to the "always show with an empty state" convention used by the other three domain cards; don't "fix" it to match them.
+If readiness fails (including "still loading"), the component returns `null`; connection prompts belong on the full Asset page. Authorized existing reads remain available after license loss. Paid writes, execution and credential issuance require verified Ultimate and the relevant server-side permission; neither billing state nor a plan environment flag authorizes them. See [LicenseGate documentation](docs/licensegate/README.md).
 
 Once rendered, it behaves exactly like its siblings: clicking it switches the dashboard to tab 3 (Asset Management), via the same `onTabChange` callback. Metric is the total enrolled asset count (`useNodes(team.id, 'all')`); status/sub-line is driven by the **inactive asset count**, not the raw total — an endpoint that stopped reporting is a visibility gap, which is the actual compliance signal for this audience (ISO 27001 / NIS2 asset inventory completeness), not the headline number.
 
@@ -1137,17 +1136,15 @@ Six KPI cards. Includes internal `CscKpiCards` and `IapKpiCard` sub-components t
 
 **Files:** `components/interfaces/AssetManagement/`, `pages/teams/[slug]/asset.tsx`, `pages/teams/[slug]/asset-management/`
 
-Inventory of enrolled endpoints (laptops/servers/workstations), backed by a separate Fleet osquery server per team. This module is **Ultimate plan only** and additionally requires the team to have completed its own Fleet account/connection setup — it has its own gating story distinct from every other module in this app, since most modules only check plan/permission, not a live external connection.
+Inventory of enrolled endpoints (laptops/servers/workstations), backed by the team's Fleet account/connection. New paid mutations, execution and credential issuance require **verified Ultimate** plus existing resource permissions. Authorized reads of existing inventory survive license loss and still require an authenticated Fleet connection.
 
-**Three-gate access pattern** (reused verbatim across `Assets.tsx`, the dashboard's `AssetDomainCard`, and the sidebar nav item):
+**Readiness and mutation policy:**
 
-1. `canAccess('asset_dashboard', ['read'|'create'|'update'|'delete'])` — RBAC permission
-2. `useHasPlan().hasPlan(slug)` — Ultimate plan check (`NEXT_PUBLIC_ASSET_REQUIRED_PLAN`, default `ULTIMATE`)
-3. Fleet connection — `useVerifyFleetAsses()` (reads `fleet_access_token` cookie, verifies against `/api/fleet/access/verify`) → `access.is_active && !access.is_expired`
+1. Current session/team membership and the relevant resource/action RBAC apply independently of licensing.
+2. `useAssetModuleAccess(slug)` combines `asset_dashboard.read` and the active/non-expired Fleet connection for dashboard/navigation visibility. The full page prompts for connection when needed.
+3. Safe Asset metadata controls paid UI actions; server guards resolve the current verified local entitlement immediately before paid work. Billing objects and `ASSET_REQUIRED_PLAN` / `NEXT_PUBLIC_ASSET_REQUIRED_PLAN` cannot grant access. Existing reads and explicit security revocation remain available after loss.
 
-If gate 1 or 2 fails, the feature is hidden entirely (sidebar item, dashboard card, dashboard tab). If gates 1–2 pass but gate 3 fails, the Asset Management _page_ shows a `FleetConnectRequired` modal (password bootstrap/login flow) — but the dashboard card/tab stay hidden either way (see Domain Health Row above); only the full Asset Management page prompts for connection.
-
-The gate logic lives in one place — `hooks/fleets/useAssetModuleAccess.ts` — consumed by the dashboard's Domain Health card and its 4th tab. `Assets.tsx` (the full page) and the sidebar nav item still inline the same three checks separately, since they predate the shared hook; keep all of them in sync if the gate logic ever changes.
+Fleet session credentials use HttpOnly server cookies; browser helpers call the platform's allowlisted proxy. The proxy authenticates the team and classifies data reads, paid writes and execution before mock or upstream handling. Independent Fleet schedules/previously issued credentials and live deployment acceptance remain a separate operational boundary. See [current implementation scope](docs/licensegate/README.md).
 
 **Page heading:** the Asset Management dashboard page (`asset.tsx`) and the Asset Details page (`assets/[nodeId]`) have **no in-page `<h1>`** — the module title comes entirely from the sticky header (`useModuleTitle()` in `Header.tsx`), which maps `/assets/{id}` → "Asset Details" and every other `/asset*` route → "Asset Management". Don't re-add a page-level heading; it would just duplicate the header.
 
@@ -1169,9 +1166,7 @@ The gate logic lives in one place — `hooks/fleets/useAssetModuleAccess.ts` —
 - **Pagination:** client-side, 20 rows/page (`PAGE_SIZE` const) — the Fleet API has no native paging for this list endpoint yet.
 - Owner is shown as full first + last name (not truncated to a last initial) — compliance/audit users need unambiguous ownership.
 
-**Own REST API surface vs. external Fleet API.** The platform owns `/api/fleet/*` (account bootstrap/login, secret management, enrollment, team-membership sync) — these 13 endpoints are documented in `openapi/openapi.yaml` under the `Fleet (Asset Management)` tag and shown at `/api-docs` (linked from the sidebar as **REST API Docs**, between the Risk Management section and the external links group). The actual node/query/pack/tag inventory CRUD is **not** part of this REST API — the browser calls the external Fleet server directly (`lib/fleet/fleetFetcher.ts` / `lib/fleet/apiBase.ts`) using the team's Fleet credentials, since that's Fleet's own API surface, not ours.
-
-⚠️ `pages/api/fleet/debug-enrollments.ts` has no auth guard at all (returns enrollment emails/status for any team to any caller) — flagged as a standalone security fix, intentionally excluded from the OpenAPI docs and from this list of "real" endpoints. Do not document or rely on it.
+**REST API surface.** The platform owns `/api/fleet/*` account bootstrap/login, secret management, enrollment and membership sync, plus the allowlisted `/api/fleet/[...path]` manager proxy for node/query/pack/tag/distributed operations. `lib/fleet/fleetFetcher.ts` / `lib/fleet/apiBase.ts` target relative platform routes rather than exposing upstream credentials. Published endpoint documentation lives in `openapi/openapi.yaml` and `/api-docs`; consult the current handlers for the proxy allowlist and authorization rules.
 
 **Asset host summary — reuses the Tasks analysis pattern verbatim**, not a bespoke layout. `AssetAnalysis.tsx` and the dashboard's `AssetManagementAnalysis.tsx` (tab 3) are both structured exactly like `TeamTasksAnalysis.tsx`: a fixed-width `xl:w-[420px]`, `h-[220px]` chart card with a plain uppercase label above it (no in-chart title, legend on the `right` with `boxWidth/boxHeight: 12`, `font.size: 11` — see `AssetPieChart.tsx` vs `TasksPieChart.tsx`), next to a right column with one `HeroStatCard` ("Total Assets", blue gradient, big number, icon) followed by a `StatCard` grid (color dot + label + value + % of total) — one card per platform (Windows/Linux/macOS, always shown even at 0). `HeroStatCard` and `StatCard` live in `components/shared/` specifically so this "chart + hero total + dot-stat grid" pattern is shared, not reinvented per module — `TeamTasksAnalysis.tsx` was refactored to consume the same two components. Platform counts come from `lib/fleet/platformCounts.ts` (`computePlatformCounts`, `buildPlatformsData`, `platformDotClasses`), used identically by both Asset Management surfaces so the numbers can't drift between them. There is no more standalone `AssetCard.tsx` — it was deleted once both call sites moved to `StatCard`/`HeroStatCard`.
 

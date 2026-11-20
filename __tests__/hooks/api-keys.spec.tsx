@@ -84,7 +84,7 @@ it('observes revocation and renewal from the same list cache', async () => {
   await act(async () => {
     await result.current.mutate();
   });
-  expect(result.current.canCreate).toBe(true);
+  await waitFor(() => expect(result.current.canCreate).toBe(true));
 });
 it('does not expose cached keys/access for a mismatched team', async () => {
   const { result } = renderHook(() => useApiKeys({ ...team, id: 'team-b' }), {
