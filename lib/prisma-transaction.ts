@@ -1,13 +1,9 @@
 import type { Prisma } from '@/generated/client';
 import { prisma } from '@/lib/prisma';
+import { isRetryableTransactionError } from './prisma-transaction-errors';
+export { isRetryableTransactionError } from './prisma-transaction-errors';
 
 export const SERIALIZABLE_TRANSACTION_MAX_ATTEMPTS = 3;
-
-export const isRetryableTransactionError = (error: unknown): boolean =>
-  typeof error === 'object' &&
-  error !== null &&
-  'code' in error &&
-  error.code === 'P2034';
 
 export const runSerializableTransaction = async <Result>(
   operation: (tx: Prisma.TransactionClient) => Promise<Result>

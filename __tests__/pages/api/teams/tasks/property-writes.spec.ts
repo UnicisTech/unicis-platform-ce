@@ -1,3 +1,4 @@
+import { subscriptions } from '@/lib/subscriptions';
 import { getTeamEntitlement } from '@/lib/licensing/access';
 import rpaHandler from '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/rpa';
 import tiaHandler from '../../../../../pages/api/teams/[slug]/tasks/[taskNumber]/tia';
@@ -65,6 +66,7 @@ const mockAuth = () => {
   (getTeamEntitlement as jest.Mock).mockResolvedValue({
     teamId: mockTeamMember.teamId,
     tier: 'PREMIUM',
+    quotas: subscriptions.PREMIUM,
   });
   (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(mockTeamMember);
   (throwIfNotAllowed as jest.Mock).mockReturnValue(undefined);

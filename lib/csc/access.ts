@@ -5,6 +5,7 @@ import { hasRequiredPlan, subscriptions } from '@/lib/subscriptions';
 import type { SubscriptionType } from '@/lib/subscriptions';
 import type { FrameworkAccess } from '@/types/framework-access';
 import type { ISO } from 'types/csc';
+import type { Prisma } from '@/generated/client';
 
 type Membership = { teamId: string; role: RoleType };
 
@@ -86,14 +87,24 @@ export const requireFrameworkSelection = async (
   next: ISO[]
 ) => {
   authorize(member, 'team');
-  const entitlement = await getTeamEntitlement(member.teamId);
+  return assertFrameworkSelectionForTeam(member.teamId, current, next);
+};
+
+/** Called again inside the property-write transaction with its current data.
+ * Route/session authorization is separate from this internal model invariant.
+ */
+export const assertFrameworkSelectionForTeam = async (
+  teamId: string,
+  current: ISO[],
+  next: ISO[],
+  reader?: Pick<Prisma.TransactionClient, 'teamLicense'>
+) => {
+  const entitlement = await getTeamEntitlement(teamId, reader);
   assertWritable(
     entitlement.tier,
     next.filter((iso) => !current.includes(iso))
   );
-  // Keep the existing cap, now from verified state. Comprehensive transactional
-  // quota enforcement across mutation paths remains iteration 9.
-  const maxFrameworks = subscriptions[entitlement.tier].maxFrameworks;
+  const maxFrameworks = entitlement.quotas.maxFrameworks;
   if (next.length > maxFrameworks && next.length > current.length)
     throw new FrameworkAccessError(
       'FRAMEWORK_LIMIT',

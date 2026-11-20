@@ -1729,5 +1729,6 @@
   "audit-history-unavailable": "O histórico de auditoria está indisponível. Tente novamente mais tarde.",
   "csc-license-required": "É necessária uma licença válida para este framework para alterar seus dados.",
   "csc-read-only": "Este framework está em modo somente leitura. Os dados existentes e as exportações continuam disponíveis.",
-  "csc-access-unavailable": "O estado da licença está indisponível. As alterações em frameworks pagos estão desativadas; os frameworks Community continuam disponíveis."
+  "csc-access-unavailable": "O estado da licença está indisponível. As alterações em frameworks pagos estão desativadas; os frameworks Community continuam disponíveis.",
+  "team-quota-exceeded": "Esta equipe atingiu um limite do plano. Entre em contato com um administrador da equipe."
 }

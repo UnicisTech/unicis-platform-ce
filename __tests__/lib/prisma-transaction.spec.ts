@@ -58,6 +58,28 @@ describe('serializable transaction retry', () => {
     expect(isRetryableTransactionError(error)).toBe(false);
   });
 
+  it('retries the PostgreSQL adapter serialization error raised at commit', async () => {
+    const conflict = {
+      name: 'DriverAdapterError',
+      message: 'TransactionWriteConflict',
+      cause: { originalCode: '40001', kind: 'TransactionWriteConflict' },
+    };
+    transaction
+      .mockRejectedValueOnce(conflict)
+      .mockResolvedValueOnce('committed');
+    await expect(runSerializableTransaction(async () => true)).resolves.toBe(
+      'committed'
+    );
+    expect(transaction).toHaveBeenCalledTimes(2);
+    expect(isRetryableTransactionError(conflict)).toBe(true);
+    expect(
+      isRetryableTransactionError({
+        name: 'DriverAdapterError',
+        cause: { kind: 'AuthenticationFailed' },
+      })
+    ).toBe(false);
+  });
+
   it('rethrows a conflict after the retry limit', async () => {
     const conflict = { code: 'P2034' };
     transaction.mockRejectedValue(conflict);

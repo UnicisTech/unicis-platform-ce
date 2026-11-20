@@ -1,4 +1,5 @@
 import { createLicenseStore, LicenseStoreError } from '@/models/license';
+import type { Prisma } from '@/generated/client';
 import type { TeamLicenseStatus } from '@/types/license';
 import {
   licenseNetworkAllowed,
@@ -61,11 +62,14 @@ export const createLicenseRuntime = ({
       onlineEnabled: allowNetwork(),
     };
   },
-  async entitlement(teamId: string) {
+  async entitlement(
+    teamId: string,
+    reader?: Pick<Prisma.TransactionClient, 'teamLicense'>
+  ) {
     return resolveEntitlement({
       teamId,
       hostingType: config.hostingType,
-      license: await store.getState(teamId, config.hostingType),
+      license: await store.getState(teamId, config.hostingType, reader),
       onlinePolicy: config.policy,
       nowMs: now(),
     });

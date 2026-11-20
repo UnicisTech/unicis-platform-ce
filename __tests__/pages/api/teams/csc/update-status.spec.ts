@@ -1,3 +1,4 @@
+import { subscriptions } from '@/lib/subscriptions';
 import { getTeamEntitlement } from '@/lib/licensing/access';
 import handler from '../../../../../pages/api/teams/[slug]/csc/index';
 import {
@@ -24,6 +25,7 @@ const mockAuth = () => {
   (getTeamEntitlement as jest.Mock).mockResolvedValue({
     teamId: mockTeamMember.teamId,
     tier: 'PREMIUM',
+    quotas: subscriptions.PREMIUM,
   });
   (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(mockTeamMember);
   (throwIfNotAllowed as jest.Mock).mockReturnValue(undefined);

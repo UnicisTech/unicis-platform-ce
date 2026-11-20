@@ -4,6 +4,8 @@ import type { DirectorySyncRequest } from '@boxyhq/saml-jackson';
 import env from '@/lib/env';
 import jackson from '@/lib/jackson';
 import { extractAuthToken } from '@/lib/server-common';
+import { TeamQuotaError } from '@/lib/licensing/quotas';
+import { ApiError } from '@/lib/errors';
 import { handleEvents } from '@/lib/jackson/dsyncEvents';
 
 export default async function handler(
@@ -11,7 +13,7 @@ export default async function handler(
   res: NextApiResponse
 ) {
   if (!env.teamFeatures.dsync) {
-    res.status(404).json({ error: { message: 'Not Found' } });
+    return res.status(404).json({ error: { message: 'Not Found' } });
   }
 
   const { directorySync } = await jackson();
@@ -20,11 +22,23 @@ export default async function handler(
 
   const directory = query.directory as string[];
   const [directoryId, path, resourceId] = directory;
+  let payload = body;
+  if (typeof body === 'string') {
+    try {
+      payload = JSON.parse(body);
+    } catch {
+      return res.status(400).json({
+        schemas: ['urn:ietf:params:scim:api:messages:2.0:Error'],
+        status: '400',
+        detail: 'Invalid SCIM request.',
+      });
+    }
+  }
 
   // Handle the SCIM API requests
   const request: DirectorySyncRequest = {
     method: method as string,
-    body: body ? JSON.parse(body) : undefined,
+    body: payload || undefined,
     directoryId,
     resourceId,
     resourceType: path === 'Users' ? 'users' : 'groups',
@@ -38,10 +52,24 @@ export default async function handler(
     },
   };
 
-  const { status, data } = await directorySync.requests.handle(
-    request,
-    handleEvents
-  );
-
-  res.status(status).json(data);
+  try {
+    const { status, data } = await directorySync.requests.handle(
+      request,
+      handleEvents
+    );
+    return res.status(status).json(data);
+  } catch (error) {
+    const status =
+      error instanceof TeamQuotaError || error instanceof ApiError
+        ? error.status
+        : 500;
+    return res.status(status).json({
+      schemas: ['urn:ietf:params:scim:api:messages:2.0:Error'],
+      status: String(status),
+      detail:
+        error instanceof ApiError
+          ? error.message
+          : 'Directory provisioning failed.',
+    });
+  }
 }

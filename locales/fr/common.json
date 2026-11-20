@@ -1729,5 +1729,6 @@
   "audit-history-unavailable": "L’historique d’audit est indisponible. Veuillez réessayer plus tard.",
   "csc-license-required": "Une licence valide pour ce référentiel est nécessaire pour modifier ses données.",
   "csc-read-only": "Ce référentiel est en lecture seule. Les données existantes et les exports restent disponibles.",
-  "csc-access-unavailable": "Le statut de la licence est indisponible. Les modifications des référentiels payants sont désactivées ; les référentiels Community restent disponibles."
+  "csc-access-unavailable": "Le statut de la licence est indisponible. Les modifications des référentiels payants sont désactivées ; les référentiels Community restent disponibles.",
+  "team-quota-exceeded": "Cette équipe a atteint une limite de son offre. Contactez un administrateur de l’équipe."
 }

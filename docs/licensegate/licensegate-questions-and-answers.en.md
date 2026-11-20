@@ -1,10 +1,10 @@
 # LicenseGate: questions and proposed answers
 
-Updated: 2026-11-13.
+Updated: 2026-11-20.
 
 This records our discussion of the customer's [original draft](Licensegate-platform.md), dated 2026-10-09, and the customer confirmations received on 2026-11-07. **Agreed** means accepted in our discussion; **Confirmed by customer** identifies customer-approved decisions. **Preliminarily agreed** items still need customer approval. Other answers remain **Not agreed yet** or **Deferred**. LicenseGate capabilities still require technical verification.
 
-**Technical scope documented** and **Technical decision** identify engineering results from iteration 1, not new customer approvals or completed runtime implementation.
+**Technical scope documented** and **Technical decision** identify engineering findings, not new customer approvals. Later implementation status and verification are recorded in the implementation plan.
 
 The customer's final clarification takes precedence over earlier approvals and conflicting parts of the original draft: self-hosted licenses and billing are per team, as in SaaS. This supersedes the installation-wide license and shared user-pool proposals. Use the existing team ADMIN role; no additional instance-administrator role is required. The original draft is retained unchanged for reference.
 
@@ -17,6 +17,8 @@ On 2026-11-12, the user retired the previously used stock-API test key from furt
 Implementation scope on 2026-11-13: the user authorized the first iteration-8 Asset Management batch against the current code, explicitly deferring reworking direct browser-to-Fleet requests for later coordination with the colleague. Existing platform APIs/read pages/UI can be integrated now. This defers the remaining enforcement boundary; it does not establish that client controls protect the external Fleet backend.
 
 Implementation scope on 2026-11-19: the user authorized merging `fleet-server-side-api`, resolving the conflicts, and integrating Ultimate checks into the new proxy, secret order/renew, and Fleet-team provisioning routes before committing. This supersedes the earlier deferral for covered application requests. Independent external schedules and live acceptance remain separate. The user reports the modified LicenseGate is deployed but signing is disabled; activation/renewal acceptance requires signing and platform trust configuration.
+
+Implementation on 2026-11-20: iteration 9 applies the existing per-team plan caps, actual member counts and unexpired invitation reservations in transactional mutations. ADMIN and OWNER share the administrator cap; no-op/reducing changes and existing SSO roles/base sign-in remain available after downgrade. This implements #14–17 and #20 without a separate prepaid-seat count or payment automation. Commercial and offline/release questions below retain their stated status; see iteration 9 for technical details and validation.
 
 | #   | Question                                                                       | Proposed answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

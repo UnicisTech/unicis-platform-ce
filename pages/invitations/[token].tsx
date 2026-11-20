@@ -57,7 +57,9 @@ const AcceptTeamInvitation: NextPageWithLayout = () => {
     }
   };
 
-  const emailMatch = data?.user?.email === invitation.email;
+  const emailMatch =
+    data?.user?.email?.trim().toLowerCase() ===
+    invitation.email.trim().toLowerCase();
 
   return (
     <>

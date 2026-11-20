@@ -11,6 +11,8 @@ import {
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
+import { updateTeamMemberRole } from 'models/membership';
+import { TeamQuotaError } from '@/lib/licensing/quotas';
 
 export default async function handler(
   req: NextApiRequest,
@@ -42,7 +44,14 @@ export default async function handler(
     const message = error.message || 'Something went wrong';
     const status = error.status || 500;
 
-    res.status(status).json({ error: { message } });
+    res.status(status).json({
+      error: {
+        message,
+        ...(error instanceof TeamQuotaError
+          ? { code: error.code, quota: error.quota, limit: error.limit }
+          : {}),
+      },
+    });
   }
 }
 
@@ -110,17 +119,11 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const { memberId, role } = req.body as { memberId: string; role: Role };
 
-  const memberUpdated = await prisma.teamMember.update({
-    where: {
-      teamId_userId: {
-        teamId: teamMember.teamId,
-        userId: memberId,
-      },
-    },
-    data: {
-      role,
-    },
-  });
+  const memberUpdated = await updateTeamMemberRole(
+    teamMember.teamId,
+    memberId,
+    role
+  );
 
   // Sync role to Fleet
   const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;

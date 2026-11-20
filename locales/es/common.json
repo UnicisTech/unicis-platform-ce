@@ -1729,5 +1729,6 @@
   "audit-history-unavailable": "El historial de auditoría no está disponible. Inténtalo más tarde.",
   "csc-license-required": "Se requiere una licencia válida para este marco para modificar sus datos.",
   "csc-read-only": "Este marco es de solo lectura. Los datos existentes y las exportaciones siguen disponibles.",
-  "csc-access-unavailable": "El estado de la licencia no está disponible. Los cambios en marcos de pago están desactivados; los marcos Community siguen disponibles."
+  "csc-access-unavailable": "El estado de la licencia no está disponible. Los cambios en marcos de pago están desactivados; los marcos Community siguen disponibles.",
+  "team-quota-exceeded": "Este equipo ha alcanzado un límite del plan. Contacta con un administrador del equipo."
 }

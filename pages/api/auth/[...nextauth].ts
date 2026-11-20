@@ -5,7 +5,9 @@ import { prisma } from '@/lib/prisma';
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import { Role } from '@/generated/browser';
 import { getAccount } from 'models/account';
-import { addTeamMember, getTeam } from 'models/team';
+import { getTeam } from 'models/team';
+import { ensureTeamMember } from 'models/membership';
+import { TeamQuotaError } from '@/lib/licensing/quotas';
 import { createUser, getUser } from 'models/user';
 import NextAuth, { Account, NextAuthOptions, Profile, User } from 'next-auth';
 import BoxyHQSAMLProvider from 'next-auth/providers/boxyhq-saml';
@@ -200,7 +202,7 @@ export const authOptions: NextAuthOptions = {
         await linkAccount(newUser, account);
 
         if (account.provider === 'boxyhq-saml' && profile) {
-          await linkToTeam(profile, newUser.id);
+          return linkToTeam(profile, newUser.id);
         }
 
         return true;
@@ -211,6 +213,10 @@ export const authOptions: NextAuthOptions = {
 
       if (!linkedAccount) {
         await linkAccount(existingUser, account);
+      }
+
+      if (account.provider === 'boxyhq-saml' && profile) {
+        return linkToTeam(profile, existingUser.id);
       }
 
       return true;
@@ -273,7 +279,14 @@ const linkToTeam = async (profile: Profile, userId: string) => {
     }
   }
 
-  await addTeamMember(team.id, userId, userRole);
+  try {
+    await ensureTeamMember(team.id, userId, userRole);
+    return true;
+  } catch (error) {
+    if (error instanceof TeamQuotaError)
+      return '/auth/login?error=team-quota-exceeded';
+    throw error;
+  }
 };
 
 const linkAccount = async (user: User, account: Account) => {

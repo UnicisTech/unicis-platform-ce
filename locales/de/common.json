@@ -1729,5 +1729,6 @@
   "audit-history-unavailable": "Der Audit-Verlauf ist nicht verfügbar. Bitte versuchen Sie es später erneut.",
   "csc-license-required": "Zum Ändern der Daten dieses Frameworks ist eine gültige Lizenz erforderlich.",
   "csc-read-only": "Dieses Framework ist schreibgeschützt. Vorhandene Daten und Exporte bleiben verfügbar.",
-  "csc-access-unavailable": "Der Lizenzstatus ist nicht verfügbar. Änderungen an kostenpflichtigen Frameworks sind deaktiviert; Community-Frameworks bleiben verfügbar."
+  "csc-access-unavailable": "Der Lizenzstatus ist nicht verfügbar. Änderungen an kostenpflichtigen Frameworks sind deaktiviert; Community-Frameworks bleiben verfügbar.",
+  "team-quota-exceeded": "Dieses Team hat ein Tariflimit erreicht. Wenden Sie sich an einen Teamadministrator."
 }

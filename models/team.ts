@@ -15,8 +15,13 @@ import {
   getTeamCscStatuses,
   parseTeamProperties,
   setTeamProperty,
+  cscIsoWriteRequestSchema,
 } from '@/lib/properties';
 import { updateTeamPropertiesBySlug } from 'models/properties';
+import { addTeamMemberWithQuota } from 'models/membership';
+import { runTeamQuotaMutation } from '@/lib/licensing/quotas';
+import { assertFrameworkSelectionForTeam } from '@/lib/csc/access';
+import { ApiError } from '@/lib/errors';
 
 export const createTeam = async (param: {
   userEmail: string;
@@ -66,22 +71,7 @@ export const addTeamMember = async (
   userId: string,
   role: Role
 ) => {
-  return await prisma.teamMember.upsert({
-    create: {
-      teamId,
-      userId,
-      role,
-    },
-    update: {
-      role,
-    },
-    where: {
-      teamId_userId: {
-        teamId,
-        userId,
-      },
-    },
-  });
+  return addTeamMemberWithQuota(teamId, userId, role);
 };
 
 export const removeTeamMember = async (teamId: string, userId: string) => {
@@ -413,15 +403,20 @@ export const setCscIso = async ({
   slug: string;
   iso: ISO[];
 }) => {
-  const shouldTrackFirstSelection = await updateTeamPropertiesBySlug({
-    slug,
-    mutate: (properties) => {
-      const currentIso = getTeamCscIso(properties);
-      return {
-        properties: setTeamProperty(properties, 'csc_iso', iso),
-        result: !currentIso.length && iso.length > 0,
-      };
-    },
+  if (!cscIsoWriteRequestSchema.safeParse({ iso }).success)
+    throw new ApiError(400, 'Invalid framework selection.');
+  const shouldTrackFirstSelection = await runTeamQuotaMutation(async (tx) => {
+    const team = await tx.team.findUniqueOrThrow({
+      where: { slug },
+      select: { id: true, properties: true },
+    });
+    const currentIso = getTeamCscIso(team.properties);
+    await assertFrameworkSelectionForTeam(team.id, currentIso, iso, tx);
+    await tx.team.update({
+      where: { id: team.id },
+      data: { properties: setTeamProperty(team.properties, 'csc_iso', iso) },
+    });
+    return !currentIso.length && iso.length > 0;
   });
 
   // Activation funnel: a team's first explicit framework selection, as

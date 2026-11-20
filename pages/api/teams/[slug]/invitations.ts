@@ -1,26 +1,21 @@
 import { sendTeamInviteEmail } from '@/lib/email/sendTeamInviteEmail';
 import { ApiError } from '@/lib/errors';
-import { prisma } from '@/lib/prisma';
 import { sendAudit } from '@/lib/retraced';
 import { getSession } from '@/lib/session';
 import { sendEvent } from '@/lib/svix';
-import { getCurrentPlan, subscriptions } from '@/lib/subscriptions';
 import {
   createInvitation,
   deleteInvitation,
   getInvitation,
   getInvitations,
-  isInvitationExpired,
+  countInvitations,
+  acceptTeamInvitation,
 } from 'models/invitation';
-import {
-  addTeamMember,
-  getTeamMembers,
-  throwIfNoTeamAccess,
-} from 'models/team';
+import { countTeamMembers, throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
-import { Role } from '@/generated/browser';
+import { TeamQuotaError } from '@/lib/licensing/quotas';
 import { serializeForApi } from '@/lib/serialize';
 import { trackServerEvent } from '@/lib/matomo/server';
 import { MatomoEvent } from '@/lib/matomo/events';
@@ -55,7 +50,14 @@ export default async function handler(
     const message = error.message || 'Something went wrong';
     const status = error.status || 500;
 
-    res.status(status).json({ error: { message } });
+    res.status(status).json({
+      error: {
+        message,
+        ...(error instanceof TeamQuotaError
+          ? { code: error.code, quota: error.quota, limit: error.limit }
+          : {}),
+      },
+    });
   }
 }
 
@@ -64,84 +66,13 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   throwIfNotAllowed(teamMember, 'team_invitation', 'create');
 
   const { email, role } = req.body;
-  const { slug } = req.query as { slug: string };
 
-  const currentPlan = getCurrentPlan(teamMember.team.subscription);
-  const { maxAdmins, maxUsers } = subscriptions[currentPlan];
-
-  const teamInvitations = await getInvitations(teamMember.teamId);
-  const invitationsAmount = teamInvitations.length;
-  const adminInitationAmout = teamInvitations.filter(
-    ({ role }) => role === Role.ADMIN || Role.OWNER
-  ).length;
-
-  const members = await getTeamMembers(slug);
-
-  if (members.length >= maxUsers) {
-    return res.status(400).json({
-      error: {
-        message: 'You have reached the maximum number of members per team.',
-      },
-    });
-  }
-
-  if (invitationsAmount + members.length >= maxUsers) {
-    return res.status(400).json({
-      error: {
-        message:
-          'You have reached the maximum number of invitations per team, reject them to invite new members.',
-      },
-    });
-  }
-
-  if (role === Role.ADMIN || role === Role.OWNER) {
-    const adminsAmount = members.filter(
-      ({ role }) => role === Role.ADMIN
-    ).length;
-    if (adminsAmount >= maxAdmins) {
-      return res.status(400).json({
-        error: {
-          message: 'You have reached the maximum number of admins per team.',
-        },
-      });
-    }
-    if (adminsAmount + adminInitationAmout >= maxAdmins) {
-      return res.status(400).json({
-        error: {
-          message:
-            'You have reached the maximum number of admin invitations per team, reject them to invite new admins.',
-        },
-      });
-    }
-  }
-
-  const invitationExists = await prisma.invitation.findFirst({
-    where: {
-      email,
-      teamId: teamMember.teamId,
-    },
+  // These counts drive the existing activation metric only. Authoritative
+  // limits, reservations and duplicate checks run in createInvitation's tx.
+  const invitationsAmount = await countInvitations(teamMember.teamId);
+  const membersAmount = await countTeamMembers({
+    where: { teamId: teamMember.teamId },
   });
-
-  if (invitationExists) {
-    throw new ApiError(400, 'An invitation already exists for this email.');
-  }
-
-  const userExist = await prisma.teamMember.findFirst({
-    where: {
-      user: {
-        email: email,
-      },
-      teamId: teamMember.teamId,
-    },
-    include: {
-      user: true,
-      team: true,
-    },
-  });
-
-  if (userExist) {
-    throw new ApiError(400, 'This user already in your team.');
-  }
 
   const invitation = await createInvitation({
     teamId: teamMember.teamId,
@@ -164,7 +95,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
   recordMetric('invitation.created');
 
   // Activation funnel: only the team's very first invitation counts.
-  if (invitationsAmount === 0 && members.length === 1) {
+  if (invitationsAmount === 0 && membersAmount === 1) {
     trackServerEvent(MatomoEvent.FirstUserInvited);
   }
 
@@ -221,32 +152,15 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
   const { inviteToken } = req.body as { inviteToken: string };
 
-  const invitation = await getInvitation({ token: inviteToken });
-
-  if (await isInvitationExpired(invitation)) {
-    throw new ApiError(400, 'Invitation expired. Please request a new one.');
-  }
-
   const session = await getSession(req, res);
-  const userId = session?.user?.id as string;
+  if (!session?.user?.id) throw new ApiError(401, 'Unauthorized');
+  const { teamId, member } = await acceptTeamInvitation({
+    token: inviteToken,
+    userId: session.user.id,
+    teamSlug: req.query.slug as string,
+  });
 
-  if (session?.user.email != invitation.email) {
-    throw new ApiError(
-      400,
-      'You must be logged in with the email address you were invited with.'
-    );
-  }
-
-  const teamMember = await addTeamMember(
-    invitation.team.id,
-    userId,
-    invitation.role
-  );
-
-  await sendEvent(invitation.team.id, 'member.created', teamMember);
-  await deleteInvitation({ token: inviteToken });
-
+  await sendEvent(teamId, 'member.created', member);
   recordMetric('member.created');
-
   res.status(200).json({ data: {} });
 };

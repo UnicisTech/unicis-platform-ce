@@ -365,13 +365,17 @@ export const createLicenseStore = ({
     },
     async getState(
       teamId: string,
-      hostingType: HostingType
+      hostingType: HostingType,
+      reader?: Pick<Prisma.TransactionClient, 'teamLicense'>
     ): Promise<LicenseState> {
       team(teamId);
-      const row = await db.teamLicense.findUnique({
+      const query = {
         where: { teamId },
         select: storedSelect,
-      });
+      };
+      const row = reader
+        ? await reader.teamLicense.findUnique(query)
+        : await db.teamLicense.findUnique(query);
       return state(row, hostingType);
     },
     /** One committed row supplies both display and effective access state. */

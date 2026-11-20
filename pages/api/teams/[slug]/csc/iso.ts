@@ -1,4 +1,5 @@
 import { setCscIso, getCscIso } from 'models/team';
+import { ApiError } from '@/lib/errors';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
@@ -59,22 +60,23 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
       getTeamCscIso(teamMember.team.properties),
       iso
     );
+    const response = await setCscIso({ slug: teamMember.team.slug, iso });
+    return res.status(200).json({ data: { iso: response }, error: null });
   } catch (error) {
-    if (!(error instanceof FrameworkAccessError)) throw error;
-    return res.status(error.status).json({
-      error: {
-        message: error.message,
-        code: error.code,
-        framework: error.framework,
-        requiredTier: error.requiredTier,
-      },
-    });
+    if (error instanceof FrameworkAccessError) {
+      return res.status(error.status).json({
+        error: {
+          message: error.message,
+          code: error.code,
+          framework: error.framework,
+          requiredTier: error.requiredTier,
+        },
+      });
+    }
+    if (error instanceof ApiError)
+      return res
+        .status(error.status)
+        .json({ error: { message: error.message } });
+    throw error;
   }
-
-  const responce = await setCscIso({
-    slug: teamMember.team.slug,
-    iso,
-  });
-
-  return res.status(200).json({ data: { iso: responce }, error: null });
 };

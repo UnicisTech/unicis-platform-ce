@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import crypto from 'crypto';
 
 import env from '@/lib/env';
+import { TeamQuotaError } from '@/lib/licensing/quotas';
 import { ApiError } from '@/lib/errors';
 import { handleEvents } from '@/lib/jackson/dsyncEvents';
 
@@ -23,9 +24,24 @@ export default async function handler(
     await handleEvents(req.body);
 
     res.end();
-  } catch (error: any) {
-    console.error(error);
-    res.end();
+  } catch (error) {
+    if (error instanceof TeamQuotaError)
+      return res.status(error.status).json({
+        error: {
+          message: error.message,
+          code: error.code,
+          quota: error.quota,
+          limit: error.limit,
+        },
+      });
+    if (error instanceof ApiError)
+      return res
+        .status(error.status)
+        .json({ error: { message: error.message } });
+    console.error('[DirectorySync] event-failed');
+    return res
+      .status(500)
+      .json({ error: { message: 'Directory provisioning failed.' } });
   }
 }
 
