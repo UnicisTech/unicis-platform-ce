@@ -23,18 +23,18 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that 
 
 Tasks are the core unit of work in Unicis. Each task can carry compliance data (cybersecurity controls, RoPA, TIA, PIA, Risk) as embedded properties.
 
-| Tool                          | Description                                                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `unicis_list_tasks`           | List all tasks for a team with optional status/priority filters                                         |
-| `unicis_get_task`             | Get full details of a single task including attachments and linked module data                          |
-| `unicis_create_task`          | Create a new task with title, status, priority, due date, description, and optional compliance controls |
-| `unicis_update_task`          | Update task fields: title, status, priority, due date, description                                      |
-| `unicis_delete_task`          | Permanently delete a task                                                                               |
-| `unicis_update_task_controls` | Add, remove, or replace the compliance controls linked to a task                                        |
-| `unicis_add_comment`          | Post a comment on a task                                                                                |
-| `unicis_list_attachments`     | List all file attachments on a task                                                                     |
-| `unicis_add_attachment`       | Upload a file attachment to a task by local file path                                                   |
-| `unicis_remove_attachment`    | Remove a file attachment from a task by attachment ID                                                   |
+| Tool                          | Description                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `unicis_list_tasks`           | List all tasks for a team with optional status/priority filters                                       |
+| `unicis_get_task`             | Get full details of a single task including attachments and linked module data                        |
+| `unicis_create_task`          | Create a base task with title, status, priority, due date and description; assign controls separately |
+| `unicis_update_task`          | Update task fields: title, status, priority, due date, description                                    |
+| `unicis_delete_task`          | Permanently delete a task                                                                             |
+| `unicis_update_task_controls` | Add, remove, or replace the compliance controls linked to a task                                      |
+| `unicis_add_comment`          | Post a comment on a task                                                                              |
+| `unicis_list_attachments`     | List all file attachments on a task                                                                   |
+| `unicis_add_attachment`       | Upload a file attachment to a task by local file path                                                 |
+| `unicis_remove_attachment`    | Remove a file attachment from a task by attachment ID                                                 |
 
 **Task status values:** `todo` · `inprogress` · `done`  
 **Task priority values:** `low` · `medium` · `high`
@@ -170,6 +170,14 @@ The Risk Management module maintains an asset-level risk register. Each task can
 | `unicis_list_api_keys`  | List all API keys for a team (names and IDs — tokens are never returned after creation) |
 | `unicis_create_api_key` | Create a new named API key — the token is returned **once only**, store it immediately  |
 
+### Licensed access
+
+The platform checks the current verified team license on each paid operation. Framework status/control mutations need the tier assigned to that framework; API-key creation requires Premium or Ultimate. An existing API key does not bypass these checks, and the MCP process does not cache a plan. License loss preserves authorized base tasks, privacy/risk operations, historical controls and API-key metadata. A deployment can still disable API-key authentication independently.
+
+`LICENSE_REQUIRED` tool errors identify the required tier. Activate or renew the team's license in the platform, then retry the operation; MCP does not automatically retry mutations or activate licenses. Ordinary authorization failures remain distinct. Create a base task first, then call `unicis_update_task_controls` to assign controls. Nonempty legacy `controls` arguments to task creation are rejected before a task is created.
+
+All calls use the configured `API_BEARER_TOKEN` and its team ADMIN context, rather than individual MCP-user permissions. This licensing integration does not change HTTP ingress authentication or the existing transport deployment model.
+
 ---
 
 ## ⚠️ Not Yet Supported
@@ -276,16 +284,22 @@ npm install
 # Build TypeScript
 npm run build
 
+# Check package types plus integration types with the platform's compiler
+npm run check-types
+
 # Inspect tools interactively with the MCP Inspector
 API_BEARER_TOKEN=your-key API_BASE_URL=https://platform.unicis.tech \
   npx @modelcontextprotocol/inspector node dist/index.js
 ```
 
+From the platform repository root, `npm run test:licensing-mcp` runs the isolated MCP/API/worker licensing integration suite. It requires matching `DATABASE_URL` and `LICENSEGATE_TEST_DATABASE_URL` pointing to an initialized disposable PostgreSQL database on `127.0.0.1`, named `licensegate_test_*`. It creates/deletes its own fixtures and uses no live issuer, email or Fleet service. See [licensing test setup](../../docs/licensegate/licensegate-contract-v1.en.md#isolated-storage-tests).
+
 ### Project structure
 
 ```
 src/
-├── index.ts              # Server entry point — registers all tools, sets up transports
+├── index.ts              # HTTP/stdio transport entry point
+├── server.ts             # MCP server factory and tool registration
 ├── services/
 │   └── api.ts            # Typed API client (apiGet / apiPost / apiPut / apiDelete)
 └── tools/

@@ -99,5 +99,5 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   trackServerEvent(MatomoEvent.TaskCreate);
 
-  return res.status(200).json({ data: {}, error: null });
+  return res.status(200).json({ data: serializeForApi(task), error: null });
 };

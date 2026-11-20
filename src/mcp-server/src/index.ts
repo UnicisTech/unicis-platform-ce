@@ -1,28 +1,11 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import express from 'express';
-import { registerTaskTools } from './tools/tasks.js';
-import {
-  registerComplianceTools,
-  registerApiKeyTools,
-} from './tools/compliance.js';
-import { registerPrivacyTools } from './tools/privacy.js';
-import { registerRiskTools } from './tools/risk.js';
+import { createMcpServer } from './server.js';
 
 // ── Server Setup ─────────────────────────────────────────────────────────────
 
-const server = new McpServer({
-  name: 'unicis-mcp-server',
-  version: '1.0.0',
-});
-
-// Register all tool groups
-registerTaskTools(server);
-registerComplianceTools(server);
-registerApiKeyTools(server);
-registerPrivacyTools(server);
-registerRiskTools(server);
+const server = createMcpServer();
 
 // ── HTTP Transport (for claude.ai web / remote access) ───────────────────────
 

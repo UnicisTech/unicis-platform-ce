@@ -195,7 +195,8 @@ Args:
   - priority (string, optional): "low" | "medium" | "high" (default: "medium")
   - description (string, optional): Task description (HTML supported)
   - duedate (string, optional): ISO 8601 date string, e.g. "2026-12-31T23:59:59.000Z"
-  - controls (string[], optional): Control IDs to assign immediately, e.g. ["mvsp-1-6", "iso-2022-a-5-1"]
+Compliance controls must be assigned separately with unicis_update_task_controls,
+which checks the current license for the requested framework.
 
 Returns: Created task object with assigned taskNumber.`,
       inputSchema: z
@@ -221,7 +222,9 @@ Returns: Created task object with assigned taskNumber.`,
           controls: z
             .array(z.string())
             .optional()
-            .describe('Control IDs to assign immediately'),
+            .describe(
+              'Deprecated: omit this field; assign controls with unicis_update_task_controls'
+            ),
         })
         .strict(),
       annotations: {
@@ -240,13 +243,16 @@ Returns: Created task object with assigned taskNumber.`,
       duedate,
       controls,
     }) => {
-      const body: CreateTaskInput & { controls?: string[] } = {
+      if (controls?.length)
+        throw new Error(
+          'Controls must be assigned with unicis_update_task_controls after base task creation. No task was created.'
+        );
+      const body: CreateTaskInput = {
         title,
         status,
         priority,
         description,
         duedate,
-        controls,
       };
       const task = await apiPost<Task>(`/api/teams/${slug}/tasks`, body);
       return {

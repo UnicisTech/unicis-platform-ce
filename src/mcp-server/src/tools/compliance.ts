@@ -6,14 +6,8 @@ interface CscStatusMap {
   [controlId: string]: string;
 }
 
-interface CscGetResponse {
-  data: { statuses: CscStatusMap };
-  error: null | { message: string };
-}
-
-interface CscPutResponse {
-  data: { statuses: CscStatusMap };
-  error: null | { message: string };
+interface CscResponse {
+  statuses: CscStatusMap;
 }
 
 export function registerComplianceTools(server: McpServer): void {
@@ -45,10 +39,10 @@ Returns: List of controls with their current status and notes.`,
       },
     },
     async ({ slug, framework }) => {
-      const resp = await apiGet<CscGetResponse>(
+      const resp = await apiGet<CscResponse>(
         `/api/teams/${slug}/csc/${framework}`
       );
-      const statuses = resp.data?.statuses ?? {};
+      const statuses = resp.statuses;
       const entries = Object.entries(statuses);
       if (!entries.length) {
         return {
@@ -122,12 +116,12 @@ Returns: Updated control status.`,
       },
     },
     async ({ slug, controlId, framework, status }) => {
-      const resp = await apiPut<CscPutResponse>(`/api/teams/${slug}/csc`, {
+      const resp = await apiPut<CscResponse>(`/api/teams/${slug}/csc`, {
         control: controlId,
         value: status,
         framework,
       });
-      const updatedStatus = resp.data?.statuses?.[controlId] ?? status;
+      const updatedStatus = resp.statuses[controlId];
       return {
         content: [
           {
@@ -221,7 +215,7 @@ Returns: New API key object including the token value (shown once only).`,
       },
     },
     async ({ slug, name }) => {
-      const key = await apiPost<ApiKey & { token: string }>(
+      const { apiKey } = await apiPost<{ apiKey: string }>(
         `/api/teams/${slug}/api-keys`,
         { name }
       );
@@ -229,10 +223,10 @@ Returns: New API key object including the token value (shown once only).`,
         content: [
           {
             type: 'text',
-            text: `✅ API key created: **${key.name}**\n\n⚠️ Save this token now — it won't be shown again:\n\`${(key as { token?: string }).token ?? 'token-not-returned'}\``,
+            text: `✅ API key created: **${name}**\n\n⚠️ Save this token now — it won't be shown again:\n\`${apiKey}\``,
           },
         ],
-        structuredContent: key,
+        structuredContent: { name, apiKey },
       };
     }
   );

@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
+    "check-types": "tsc --noEmit && node ../../node_modules/typescript/bin/tsc --project tsconfig.integration.json",
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts"
   },

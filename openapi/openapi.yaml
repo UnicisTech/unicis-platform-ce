@@ -671,7 +671,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EmptyDataResponse'
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Task'
+                  error:
+                    nullable: true
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':

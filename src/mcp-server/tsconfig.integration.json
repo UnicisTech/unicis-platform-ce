@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "typeRoots": ["../../node_modules/@types"]
+  },
+  "include": [
+    "tests/**/*.ts",
+    "../../types/next-auth.d.ts",
+    "../../i18next.d.ts",
+    "../../next-env.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

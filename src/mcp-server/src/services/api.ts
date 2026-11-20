@@ -2,7 +2,24 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
 
 export interface ApiResponse<T> {
   data: T;
-  error: null | { message: string };
+  error: null | {
+    message: string;
+    code?: string;
+    requiredTier?: string;
+  };
+}
+
+/** Preserve actionable licensing failures without returning Axios/config data. */
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+    readonly code?: string,
+    readonly requiredTier?: string
+  ) {
+    super(message);
+    this.name = 'ApiRequestError';
+  }
 }
 
 export interface Task {
@@ -137,6 +154,7 @@ export function getClient(): AxiosInstance {
         'Content-Type': 'application/json',
       },
       timeout: 15000,
+      maxRedirects: 0,
     });
   }
   return client;
@@ -200,16 +218,46 @@ export async function apiDelete<T>(path: string): Promise<T> {
 function formatError(err: unknown): Error {
   if (err instanceof AxiosError) {
     const status = err.response?.status;
-    const message =
-      (err.response?.data as ApiResponse<unknown>)?.error?.message ||
-      err.message;
+    const details = (err.response?.data as ApiResponse<unknown>)?.error;
+    const requiredTier = ['PREMIUM', 'ULTIMATE'].includes(
+      details?.requiredTier ?? ''
+    )
+      ? details!.requiredTier
+      : undefined;
+    if (status === 403 && details?.code === 'LICENSE_REQUIRED')
+      return new ApiRequestError(
+        `LICENSE_REQUIRED: A valid ${requiredTier ?? 'paid'} team license is required for this action. Activate or renew it in the platform, then retry.`,
+        status,
+        details.code,
+        requiredTier
+      );
     if (status === 401)
-      return new Error('Unauthorized: Check your API_BEARER_TOKEN');
+      return new ApiRequestError(
+        'Unauthorized: Check your API_BEARER_TOKEN',
+        status
+      );
     if (status === 403)
-      return new Error('Forbidden: Insufficient permissions for this action');
+      return new ApiRequestError(
+        'Forbidden: Insufficient permissions for this action',
+        status
+      );
     if (status === 404)
-      return new Error('Not found: The requested resource does not exist');
-    return new Error(`API error ${status}: ${message}`);
+      return new ApiRequestError(
+        'Not found: The requested resource does not exist',
+        status
+      );
+    // Network/5xx failures must not include request headers, URLs or upstream
+    // exception strings. Do not automatically retry non-idempotent mutations.
+    if (!status || status >= 500 || (status >= 300 && status < 400))
+      return new ApiRequestError(
+        'Platform API unavailable. Retry later.',
+        status
+      );
+    const message =
+      typeof details?.message === 'string'
+        ? details.message
+        : 'Request rejected';
+    return new ApiRequestError(`API error ${status}: ${message}`, status);
   }
   if (err instanceof Error) return err;
   return new Error(String(err));
