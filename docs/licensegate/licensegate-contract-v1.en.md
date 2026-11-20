@@ -129,6 +129,8 @@ TLS certificate validation must remain enabled independently of the Fleet client
 
 **Not implementable with current stock LicenseGate. Issuance requires its private repository and iteration 12; real platform import is iteration 13.**
 
+The [iteration 12 specification](licensegate-offline-issuer-handoff.en.md) expands implementation, operator UI, configuration, acceptance and report requirements without changing the v1 signed schema below. Issuance remains pending; the exact production offline lifetime is not selected by that specification.
+
 Proposed operator endpoint: `POST /admin/unicis/licenses/{licenseId}/offline`, using LicenseGate's existing administrative authentication and license-owner authorization. Optional body `{ "validUntil": <Unix seconds> }` requests a shorter lifetime only; team, hosting type, tier, and activity always come from the stored license. Do not expose this endpoint or admin credentials to a customer's platform.
 
 The issuer requires an active, configured, unexpired paid license bound to `selfhosted`. It sets `exp = min(license.expiresAt, iat + offlineLifetime, requestedValidUntil if supplied)`, rejects `exp <= iat`, and uses the dedicated entitlement key. No permanent file, new service, or customer portal.

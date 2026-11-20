@@ -295,6 +295,8 @@ MCP/background coverage is completed in iteration 11 below. No additional busine
 
 **Only after the corresponding LicenseGate repository and signing changes in iterations 5–6. The current stock API cannot issue these files.**
 
+The [offline issuer specification](licensegate-offline-issuer-handoff.en.md) was prepared on 2026-11-20 for the separate LicenseGate agent. Send it with contract v1; it covers service/authenticated export/UI, explicit configurable lifetime, signing-mode separation, real verifier interoperability and the return report. Specification preparation does not complete this iteration. No additional business approval is required to implement it; the production lifetime remains a required pre-enablement decision.
+
 - [ ] Add an operator-only export action in the same LicenseGate service. Read the authoritative active paid-license record and sign its common claims for offline use; do not accept caller-selected tiers or bindings.
 - [ ] Bind the artifact to the self-hosted team, include its purpose/version/key ID, and cap its finite validity by both license expiry and a configurable offline lifetime. The exact lifetime remains deferred; do not issue permanent tokens.
 - [ ] Add operator instructions for manual delivery and reissuance after renewal/tier/expiry changes. Record issuance without logging the artifact or key. Explain that an already exported artifact cannot learn about server-side revocation while disconnected; its finite expiry bounds access.

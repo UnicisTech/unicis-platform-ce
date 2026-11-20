@@ -44,6 +44,8 @@ Do not deploy from this handoff alone. Prepare a reproducible image and reviewab
 
 ## D. Later, separate work
 
+Iteration 12 now has its own [offline issuer specification](licensegate-offline-issuer-handoff.en.md). Its requested implementation is separate from the online scope of this historical handoff; send that specification with contract v1 to the LicenseGate agent.
+
 Offline issuance is plan iteration 12, after this online baseline. Its future contract is section 5: authenticated operator export, `offline-license` purpose/type, self-hosted binding, and finite validity capped by native expiry. Reuse the signer and authoritative data, but do not implement or deploy that endpoint in this online iteration. Unicis offline import is separate platform iteration 13.
 
 Unicis team-management endpoints, UI, access enforcement, quotas, and billing remain in the Unicis repository. This handoff does not authorize changes to those product rules.
