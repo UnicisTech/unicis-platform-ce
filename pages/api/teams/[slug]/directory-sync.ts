@@ -78,12 +78,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     throw error;
   }
 
-  sendAudit({
+  void sendAudit({
     action: 'dsync.connection.create',
     crud: 'c',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   res.status(201).json({ data });
@@ -99,12 +98,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await directorySync.directories.delete(dsyncId);
 
-  sendAudit({
+  void sendAudit({
     action: 'dsync.connection.delete',
     crud: 'd',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   res.status(200).json({ data: {} });

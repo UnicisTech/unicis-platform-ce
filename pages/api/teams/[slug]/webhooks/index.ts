@@ -76,12 +76,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const endpoint = await createWebhook(app.id, data);
 
-  sendAudit({
+  void sendAudit({
     action: 'webhook.create',
     crud: 'c',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('webhook.created');
@@ -135,12 +134,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await deleteWebhook(app.id, webhookId);
 
-  sendAudit({
+  void sendAudit({
     action: 'webhook.delete',
     crud: 'd',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('webhook.removed');

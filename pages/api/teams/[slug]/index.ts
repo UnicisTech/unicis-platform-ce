@@ -1,4 +1,4 @@
-import { sendAudit } from '@/lib/retraced';
+import { prepareAudit, sendAudit } from '@/lib/retraced';
 import {
   deleteTeam,
   getTeam,
@@ -72,12 +72,11 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
     domain,
   });
 
-  sendAudit({
+  void sendAudit({
     action: 'team.update',
     crud: 'u',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('team.updated');
@@ -90,15 +89,16 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
   throwIfNotAllowed(teamMember, 'team', 'delete');
 
-  await deleteTeam({ id: teamMember.teamId });
-
-  sendAudit({
+  // Team deletion cascades to TeamLicense. Capture eligibility before that
+  // mutation, but never report a deletion that did not succeed.
+  const reportDeletion = await prepareAudit({
     action: 'team.delete',
     crud: 'd',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
+  await deleteTeam({ id: teamMember.teamId });
+  void reportDeletion();
 
   recordMetric('team.removed');
 

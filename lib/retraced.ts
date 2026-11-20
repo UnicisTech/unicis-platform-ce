@@ -1,10 +1,10 @@
 import type { Team } from '@/generated/browser';
-import { Plan } from '@/generated/browser';
 import { Client } from '@retracedhq/retraced';
 import type { CRUD, Event } from '@retracedhq/retraced';
 import type { User } from 'next-auth';
 
 import env from './env';
+import { getAuditAccess } from '@/lib/audit/access';
 
 export type EventType =
   | 'member.invitation.create'
@@ -28,14 +28,18 @@ type Request = {
   user: User;
   team: Team;
   crud: CRUD;
-  subscriptionPlan: Plan | undefined;
   // target: Target;
 };
 
 let retracedClient: Client;
 
 const getRetracedClient = () => {
-  if (!env.retraced.apiKey || !env.retraced.projectId || !env.retraced.url) {
+  if (
+    !env.teamFeatures.auditLog ||
+    !env.retraced.apiKey ||
+    !env.retraced.projectId ||
+    !env.retraced.url
+  ) {
     return;
   }
 
@@ -50,34 +54,54 @@ const getRetracedClient = () => {
   return retracedClient;
 };
 
-export const sendAudit = async (request: Request) => {
-  if (request.subscriptionPlan !== Plan.ULTIMATE) return;
-
-  const retracedClient = getRetracedClient();
-
-  if (!retracedClient) {
-    return;
-  }
-
+/** Internal server closure for destructive operations that remove their license.
+ * Authorize the underlying business action first; invoke only after it succeeds.
+ * A disabled/unreadable audit service must not prevent the base operation.
+ */
+export const prepareAudit = async (
+  request: Request
+): Promise<() => Promise<void>> => {
   const { action, user, team, crud } = request;
-
-  const event: Event = {
-    action,
-    crud,
-    group: {
-      id: team.id,
-      name: team.name,
-    },
-    actor: {
-      id: user.id,
-      name: user.name as string,
-    },
-    created: new Date(),
-  };
-
-  return await retracedClient.reportEvent(event);
+  try {
+    const client = getRetracedClient();
+    if (!client || !(await getAuditAccess(team.id)).canRecord)
+      return async () => {};
+    const group = { id: team.id, name: team.name };
+    const actor = { id: user.id, name: user.name || '' };
+    let reported = false;
+    return async () => {
+      if (reported) return;
+      reported = true;
+      const event: Event = { action, crud, group, actor, created: new Date() };
+      try {
+        await client.reportEvent(event);
+      } catch {
+        // Operational logging is independent of paid history; never log the
+        // provider error, configuration, credential, or event payload.
+        console.error('[Audit] event-delivery-failed', {
+          action,
+          teamId: group.id,
+        });
+      }
+    };
+  } catch {
+    console.error('[Audit] event-preparation-failed', {
+      action,
+      teamId: team.id,
+    });
+    return async () => {};
+  }
 };
 
+/** Existing best-effort background delivery; all rejections are handled here. */
+export const sendAudit = async (request: Request): Promise<void> => {
+  const report = await prepareAudit(request);
+  await report();
+};
+
+/** Call only after current session membership and audit-read authorization.
+ * Historical reads/exports do not require a paid license.
+ */
 export const getViewerToken = async (groupId: string, actorId: string) => {
   const retracedClient = getRetracedClient();
 
@@ -88,8 +112,6 @@ export const getViewerToken = async (groupId: string, actorId: string) => {
   try {
     return await retracedClient.getViewerToken(groupId, actorId, true);
   } catch {
-    throw new Error(
-      'Unable to get viewer token from Retraced. Please check Retraced configuration.'
-    );
+    throw new Error('audit-history-unavailable');
   }
 };

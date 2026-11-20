@@ -1709,5 +1709,8 @@
   "ai-access-unavailable": "AI access could not be checked. Existing messages remain available; try again later.",
   "ai-license-read-only": "Your existing messages remain available. A verified Premium or Ultimate license is required to send new requests.",
   "ai-send": "Send message",
-  "api-key-license-required": "Creating API keys requires a verified Premium or Ultimate license. You can still view and revoke existing keys."
+  "api-key-license-required": "Creating API keys requires a verified Premium or Ultimate license. You can still view and revoke existing keys.",
+  "audit-recording-paused": "New audit recording is paused. A verified Ultimate license is required for new records. Existing history remains available for viewing and export.",
+  "audit-access-unavailable": "Audit recording status could not be checked. Existing history remains available.",
+  "audit-history-unavailable": "Audit history is unavailable. Please try again later."
 }

@@ -90,12 +90,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     tenant: teamMember.teamId,
   });
 
-  sendAudit({
+  void sendAudit({
     action: 'sso.connection.create',
     crud: 'c',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   res.status(201).json(connection);
@@ -117,12 +116,11 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
     product: env.jackson.productId,
   });
 
-  sendAudit({
+  void sendAudit({
     action: 'sso.connection.patch',
     crud: 'u',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   res.status(204).end();
@@ -140,12 +138,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await sso.deleteConnection({ ...(req.query as any) });
 
-  sendAudit({
+  void sendAudit({
     action: 'sso.connection.delete',
     crud: 'c',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   res.status(204).end();

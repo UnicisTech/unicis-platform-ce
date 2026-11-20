@@ -84,10 +84,7 @@ const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
     });
   }
 
-  if (
-    teamFeatures?.auditLog &&
-    canAccess('team_audit_log', ['create', 'update', 'read', 'delete'])
-  ) {
+  if (teamFeatures?.auditLog && canAccess('team_audit_log', ['read'])) {
     navigations.push({
       name: t('settings-tabs.audit-logs'),
       href: `/teams/${team.slug}/audit-logs`,

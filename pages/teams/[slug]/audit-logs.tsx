@@ -1,5 +1,5 @@
 import {
-  Error,
+  Error as ErrorMessage,
   Loading,
   ManagementCard,
   ManagementCardContent,
@@ -8,10 +8,12 @@ import { TeamTab } from '@/components/team';
 import env from '@/lib/env';
 import { inferSSRProps } from '@/lib/inferSSRProps';
 import { getViewerToken } from '@/lib/retraced';
-import { getTeamAccess } from '@/lib/teams';
+import { getSession } from '@/lib/session';
+import { getAuditMembership } from '@/lib/audit/access';
+import { isAllowed } from '@/lib/permissions';
+import useAuditAccess from '@/hooks/useAuditAccess';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeam from 'hooks/useTeam';
-import { isAllowed } from 'models/user';
 import { GetServerSidePropsContext } from 'next';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -36,21 +38,37 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   retracedHost,
   error,
   teamFeatures,
+  auditTeamId,
 }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
   const { canAccess } = useCanAccess(team?.slug);
+  const matchesTeam = !!team && team.id === auditTeamId;
+  const {
+    canRecord,
+    isLoading: accessLoading,
+    error: accessError,
+  } = useAuditAccess(
+    matchesTeam ? team.id : undefined,
+    matchesTeam ? team.slug : undefined
+  );
 
   if (isLoading) {
     return <Loading />;
   }
 
   if (isError || error) {
-    return <Error message={isError?.message || error?.message} />;
+    return (
+      <ErrorMessage
+        message={
+          isError?.message || t(error?.message || 'audit-history-unavailable')
+        }
+      />
+    );
   }
 
   if (!team) {
-    return <Error message={t('errors.teamNotFound')} />;
+    return <ErrorMessage message={t('errors.teamNotFound')} />;
   }
 
   return (
@@ -58,13 +76,30 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
       <TeamTab activeTab="audit-logs" team={team} teamFeatures={teamFeatures} />
       <ManagementCard>
         <ManagementCardContent className="p-4">
-          {canAccess('team_audit_log', ['read']) && auditLogToken && (
-            <RetracedEventsBrowser
-              host={`${retracedHost}/viewer/v1`}
-              auditLogToken={auditLogToken}
-              header={t('audit-logs')}
-            />
-          )}
+          {matchesTeam &&
+            canAccess('team_audit_log', ['read']) &&
+            auditLogToken && (
+              <>
+                {(accessLoading || accessError || !canRecord) && (
+                  <p
+                    role="status"
+                    className="mb-4 text-sm text-muted-foreground"
+                  >
+                    {accessLoading
+                      ? t('loading')
+                      : accessError
+                        ? t('audit-access-unavailable')
+                        : t('audit-recording-paused')}
+                  </p>
+                )}
+                <RetracedEventsBrowser
+                  key={auditTeamId}
+                  host={`${retracedHost}/viewer/v1`}
+                  auditLogToken={auditLogToken}
+                  header={t('audit-logs')}
+                />
+              </>
+            )}
         </ManagementCardContent>
       </ManagementCard>
     </>
@@ -73,55 +108,46 @@ const Events: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { locale, req, res, query } = context;
-
-  const access = await getTeamAccess(req, res, query);
-
-  if (!access || !access.teamFeatures.auditLog) {
-    return {
-      notFound: true,
-    };
-  }
-
-  const { session, teamMember, teamFeatures } = access;
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (!env.teamFeatures.auditLog) return { notFound: true as const };
+  const session = await getSession(req, res);
+  const slug = query.slug;
+  if (
+    !session?.user?.id ||
+    typeof slug !== 'string' ||
+    !slug ||
+    slug.length > 256
+  )
+    return { notFound: true as const };
+  const member = await getAuditMembership(session.user.id, slug);
+  if (!member || !isAllowed(member.role, 'team_audit_log', 'read'))
+    return { notFound: true as const };
   const baseProps = {
     ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
-    teamFeatures,
+    teamFeatures: env.teamFeatures,
+    auditTeamId: member.teamId,
   };
 
-  if (!isAllowed(teamMember.role, 'team_audit_log', 'read')) {
-    return {
-      props: {
-        ...baseProps,
-        error: {
-          message: 'You are not allowed to perform read on team_audit_log',
-        },
-        auditLogToken: null,
-        retracedHost: null,
-      },
-    };
-  }
-
   try {
-    const auditLogToken = await getViewerToken(
-      teamMember.team.id,
-      session.user.id as string
-    );
+    const auditLogToken = await getViewerToken(member.teamId, session.user.id);
+
+    if (!auditLogToken || !env.retraced.url)
+      throw new Error('audit-history-unavailable');
 
     return {
       props: {
         ...baseProps,
         error: null,
-        auditLogToken: auditLogToken ?? '',
-        retracedHost: env.retraced.url ?? '',
+        auditLogToken,
+        retracedHost: env.retraced.url,
       },
     };
-  } catch (error: unknown) {
-    const { message } = error as { message: string };
+  } catch {
     return {
       props: {
         ...baseProps,
         error: {
-          message,
+          message: 'audit-history-unavailable',
         },
         auditLogToken: null,
         retracedHost: null,

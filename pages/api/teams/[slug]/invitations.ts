@@ -154,12 +154,11 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await sendTeamInviteEmail(teamMember.team, invitation);
 
-  sendAudit({
+  void sendAudit({
     action: 'member.invitation.create',
     crud: 'c',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('invitation.created');
@@ -204,12 +203,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await deleteInvitation({ id });
 
-  sendAudit({
+  void sendAudit({
     action: 'member.invitation.delete',
     crud: 'd',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   await sendEvent(teamMember.teamId, 'invitation.removed', invitation);

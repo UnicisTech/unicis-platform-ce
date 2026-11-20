@@ -1723,5 +1723,8 @@
   "ai-access-unavailable": "Der KI-Zugriff konnte nicht geprüft werden. Vorhandene Nachrichten bleiben verfügbar. Versuchen Sie es später erneut.",
   "ai-license-read-only": "Ihre bisherigen Nachrichten bleiben verfügbar. Für neue Anfragen ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich.",
   "ai-send": "Nachricht senden",
-  "api-key-license-required": "Zum Erstellen von API-Schlüsseln ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich. Vorhandene Schlüssel können weiterhin angezeigt und widerrufen werden."
+  "api-key-license-required": "Zum Erstellen von API-Schlüsseln ist eine verifizierte Premium- oder Ultimate-Lizenz erforderlich. Vorhandene Schlüssel können weiterhin angezeigt und widerrufen werden.",
+  "audit-recording-paused": "Die Aufzeichnung neuer Audit-Einträge ist pausiert. Dafür ist eine verifizierte Ultimate-Lizenz erforderlich. Der bisherige Verlauf bleibt zur Ansicht und zum Export verfügbar.",
+  "audit-access-unavailable": "Der Status der Audit-Aufzeichnung konnte nicht geprüft werden. Der bisherige Verlauf bleibt verfügbar.",
+  "audit-history-unavailable": "Der Audit-Verlauf ist nicht verfügbar. Bitte versuchen Sie es später erneut."
 }

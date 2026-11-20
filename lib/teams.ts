@@ -28,9 +28,10 @@ export async function getTeamAccess(
   const plan = getCurrentPlan(team.subscription);
   const teamFeatures = {
     ...subscriptions[plan].teamFeatures,
-    // Metadata/revocation navigation survives license loss. Paid creation is
-    // authorized separately; this flag describes deployment availability only.
+    // Metadata/history navigation survives license loss. Paid creation/recording
+    // is authorized separately; these flags describe deployment availability.
     apiKey: env.teamFeatures.apiKey,
+    auditLog: env.teamFeatures.auditLog,
   };
 
   return {

@@ -1723,5 +1723,8 @@
   "ai-access-unavailable": "No se pudo comprobar el acceso a la IA. Los mensajes existentes siguen disponibles; inténtalo más tarde.",
   "ai-license-read-only": "Tus mensajes existentes siguen disponibles. Se necesita una licencia Premium o Ultimate verificada para enviar nuevas solicitudes.",
   "ai-send": "Enviar mensaje",
-  "api-key-license-required": "Para crear claves API se necesita una licencia Premium o Ultimate verificada. Puedes seguir consultando y revocando las claves existentes."
+  "api-key-license-required": "Para crear claves API se necesita una licencia Premium o Ultimate verificada. Puedes seguir consultando y revocando las claves existentes.",
+  "audit-recording-paused": "La creación de nuevos registros de auditoría está pausada. Se necesita una licencia Ultimate verificada. El historial existente sigue disponible para consultar y exportar.",
+  "audit-access-unavailable": "No se pudo comprobar el estado del registro de auditoría. El historial existente sigue disponible.",
+  "audit-history-unavailable": "El historial de auditoría no está disponible. Inténtalo más tarde."
 }

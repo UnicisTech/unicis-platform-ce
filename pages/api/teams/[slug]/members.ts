@@ -69,12 +69,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
 
   await sendEvent(teamMember.teamId, 'member.removed', teamMemberRemoved);
 
-  sendAudit({
+  void sendAudit({
     action: 'member.remove',
     crud: 'd',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('member.removed');
@@ -145,12 +144,11 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   }
 
-  sendAudit({
+  void sendAudit({
     action: 'member.update',
     crud: 'u',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('member.role.updated');

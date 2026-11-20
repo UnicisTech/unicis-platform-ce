@@ -42,3 +42,17 @@ it.each([
     expect(subscriptions.COMMUNITY.teamFeatures).toEqual(communityFeatures);
   }
 );
+
+it.each([true, false])(
+  'uses deployment availability for audit history independently of Community billing: %s',
+  async (enabled) => {
+    env.teamFeatures.auditLog = enabled;
+    (getTeamMember as jest.Mock).mockResolvedValue({
+      team: { id: 'team-a', subscription: null },
+    });
+    const access = await getTeamAccess(createMockReq(), createMockRes(), {
+      slug: 'team-a',
+    });
+    expect(access?.teamFeatures.auditLog).toBe(enabled);
+  }
+);

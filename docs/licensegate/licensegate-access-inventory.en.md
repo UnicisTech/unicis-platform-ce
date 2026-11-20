@@ -50,7 +50,7 @@ This delta supersedes the historical API-key management row below; the plan allo
 - UI creation uses verified metadata and the shared expiry/grace timer, including an already-open dialog. Lists/revocation remain available after loss; a newly issued secret can still be copied until close. Team changes reset the dialog and abort/discard its old response. No rotation endpoint exists: replacement is creation followed by explicit revocation. API keys are not automatically deleted on license loss.
 - Full enforcement of other API/MCP operations remains their feature batches and iteration 11; do not describe authentication itself as a blanket paid-feature guard. The JSON source index remains the historical iteration-1 snapshot.
 
-Validation: 77 new Jest tests and six PostgreSQL tests over actual signed/encrypted license state and stored credential hashes; details are in iteration 8. Audit and framework-specific writes are the remaining feature batches.
+Validation: 77 new Jest tests and six PostgreSQL tests over actual signed/encrypted license state and stored credential hashes; details are in iteration 8. Audit is covered by the following delta; framework-specific writes remain the next feature batch.
 
 ## Fleet server integration update — 2026-11-19
 
@@ -61,6 +61,17 @@ This delta supersedes the initial browser-transport deferral in the 2026-11-13 A
 - The five merge conflicts preserve existing licensing with the colleague's HttpOnly server-cookie login/bootstrap/logout flow. The global TLS bypass and browser credential/header logging are removed (F09's code issue addressed); deployment CA/trust must be verified against the real Fleet origin.
 - F08's covered application-request mediation is implemented. Existing independently issued Fleet credentials and remote schedules remain a separate operational boundary; a proxy guard does not stop already-running external schedules. Live Fleet/issuer/browser acceptance and that inventory remain release work. The preexisting export placeholder remains unchanged.
 - 51 new policy/route tests accompany the wiring; 63 suites / 732 tests pass in total. Real signed-state/storage tests remain separate existing coverage. This batch uses mocked upstream/storage and does not prove live device enrollment or deployed issuer signing. The JSON source index stays the historical iteration-1 snapshot.
+
+## Audit update — 2026-11-19
+
+This delta supersedes the historical audit row and F10's subscription-based gate below. Allocation remains Ultimate for new central Retraced events.
+
+- `sendAudit` checks the verified local entitlement, not the former `subscriptionPlan` argument. All existing event callers remove that argument. Service failures/disabled configuration do not fail or paywall the underlying base operation. Safe local diagnostics remain separate from central history.
+- `prepareAudit` is an internal single-use callback for team deletion: capture before the actual TeamLicense cascade, invoke only after successful deletion. Other events resolve fresh state normally. No persisted authority selector or browser-supplied eligibility is added.
+- Historical viewing/export requires the existing actual-session/current-team read permission, with ADMIN/OWNER eligibility unchanged, but no paid entitlement. SSR issues only the group's existing viewer capability after authorization; response caching is disabled. A team-ID match prevents rendering the previous team's token after navigation.
+- `GET /api/teams/[slug]/audit-access` exposes safe recording eligibility and deadlines to authorized readers, without viewer/publisher credentials. UI notices observe metadata/expiry/grace without removing history. Provider/deployment availability and license eligibility remain distinct; settings navigation uses availability rather than the billing plan.
+- Task/module histories (`appendTaskAuditLogs` and related properties), local licensing lifecycle logs, and ordinary diagnostics remain independent. Existing Retraced viewer/export implementation, token scope/lifetime and best-effort delivery are preserved, not replaced with a new queue or service. Their live operational acceptance remains release work.
+- 48 new Jest cases and six real signed-storage/loopback-SDK tests accompany this batch. The installed SDK publishes to a local fixture with a valid event-hash response; no live provider is contacted. See iteration 8 for totals and limits. Framework-specific writes are the next feature batch; the JSON source index stays historical.
 
 ## Canonical plan baseline
 

@@ -91,12 +91,11 @@ const handlePUT = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const webhook = await updateWebhook(app.id, endpointId, data);
 
-  sendAudit({
+  void sendAudit({
     action: 'webhook.update',
     crud: 'u',
     user: teamMember.user,
     team: teamMember.team,
-    subscriptionPlan: teamMember.team.subscription?.plan,
   });
 
   recordMetric('webhook.updated');
