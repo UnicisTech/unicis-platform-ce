@@ -1,4 +1,14 @@
 {
+  "source": "Source",
+  "source-online": "Vérification en ligne",
+  "source-offline": "Fichier hors ligne",
+  "file-expiry": "Expiration du fichier",
+  "imported-at": "Importé le",
+  "offline-label": "Fichier de licence hors ligne",
+  "offline-hint": "Importez le fichier émis pour cette équipe (32 KiB maximum). Importez un nouveau fichier après un renouvellement ou un changement d’offre.",
+  "import": "Importer le fichier hors ligne",
+  "success-imported": "Licence hors ligne importée.",
+  "clock-notice": "Corrigez l’horloge du serveur. Réimporter le même fichier ne réinitialise pas ses contrôles de temps.",
   "title": "Licence de l’équipe",
   "description": "Activez ou vérifiez la licence payante de cette équipe.",
   "team-id": "Identifiant de l’équipe",
@@ -39,6 +49,9 @@
     "grace-exhausted": "Vérification en retard ; accès payant terminé"
   },
   "errors": {
+    "file": "Choisissez un fichier JSON de licence non vide de 32 KiB maximum.",
+    "offline-unsupported": "Les fichiers hors ligne ne peuvent être importés que sur les installations auto-hébergées.",
+    "clock": "Corrigez l’horloge du serveur avant d’importer une licence.",
     "session": "Reconnectez-vous pour gérer la licence.",
     "forbidden": "Seul un administrateur de l’équipe peut gérer sa licence.",
     "request": "La demande n’a pas pu être traitée. Rechargez la page et réessayez.",

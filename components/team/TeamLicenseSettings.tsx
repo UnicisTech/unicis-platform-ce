@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'next-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { useDisplayedEntitlement } from '@/hooks/useTeamEntitlement';
@@ -61,6 +61,9 @@ const TeamLicenseSettings = ({
     teamId
   );
   const [licenseKey, setLicenseKey] = useState('');
+  const [offlineFile, setOfflineFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const requestPending = useRef(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{
     error: boolean;
@@ -80,6 +83,8 @@ const TeamLicenseSettings = ({
     LICENSE_MANAGEMENT_UNAVAILABLE: t('errors.unavailable'),
     LICENSE_ONLINE_DISABLED: t('online-disabled'),
     LICENSE_NOT_ONLINE: t('errors.not-online'),
+    LICENSE_OFFLINE_UNSUPPORTED: t('errors.offline-unsupported'),
+    LICENSE_CLOCK_ERROR: t('errors.clock'),
     LICENSE_BUSY: t('errors.busy'),
     LICENSE_CONFLICT: t('errors.conflict'),
   };
@@ -106,31 +111,61 @@ const TeamLicenseSettings = ({
         }).format(new Date(value))
       : t('none');
 
-  const submit = async (recheck: boolean) => {
-    if (pending) return;
+  const submit = async (action: 'activate' | 'recheck' | 'offline') => {
+    if (requestPending.current) return;
+    requestPending.current = true;
+    const recheck = action === 'recheck';
+    const offline = action === 'offline';
     setPending(true);
     setMessage(null);
-    const body = recheck ? {} : { licenseKey: licenseKey.trim() };
+    const candidateFile = offlineFile;
+    let body: BodyInit = JSON.stringify(
+      recheck ? {} : { licenseKey: licenseKey.trim() }
+    );
     // Clear the input on submission, including failed candidates. Never put the
     // credential in SWR, storage, navigation, analytics or error messages.
     setLicenseKey('');
+    if (offline) {
+      setOfflineFile(null);
+      if (fileInput.current) fileInput.current.value = '';
+    }
     try {
-      const result = await fetch(recheck ? `${url}/recheck` : url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Unicis-License-Request': '1',
-        },
-        body: JSON.stringify(body),
-      });
+      if (offline) {
+        if (
+          !candidateFile ||
+          !candidateFile.size ||
+          candidateFile.size > 32768
+        ) {
+          setMessage({ error: true, text: t('errors.file') });
+          return;
+        }
+        // Send the original bytes, so the authenticated server can reject bad
+        // UTF-8/duplicate fields. No token is parsed into UI state or SWR.
+        body = await candidateFile.arrayBuffer();
+      }
+      const result = await fetch(
+        offline ? `${url}/offline` : recheck ? `${url}/recheck` : url,
+        {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Unicis-License-Request': '1',
+          },
+          body,
+        }
+      );
       const json = (await result.json()) as LicenseManagementResponse;
       if (result.ok && json.data?.teamId === teamId && !json.error) {
         await mutate(json, { revalidate: false });
         setMessage({
           error: false,
-          text: recheck ? t('success-rechecked') : t('success-activated'),
+          text: offline
+            ? t('success-imported')
+            : recheck
+              ? t('success-rechecked')
+              : t('success-activated'),
         });
       } else {
         // A recheck may have persisted an authoritative rejection or outage.
@@ -148,6 +183,7 @@ const TeamLicenseSettings = ({
       setMessage({ error: true, text: t('errors.unavailable') });
       await mutate().catch(() => undefined);
     } finally {
+      requestPending.current = false;
       setPending(false);
       // Only revalidate already-mounted current-cache consumers. No credential
       // or proof is copied into their public display/feature metadata.
@@ -169,7 +205,7 @@ const TeamLicenseSettings = ({
 
   const activate = (event: FormEvent) => {
     event.preventDefault();
-    void submit(false);
+    void submit('activate');
   };
 
   return (
@@ -206,6 +242,16 @@ const TeamLicenseSettings = ({
                 </dd>
               </div>
               <div>
+                <dt className="text-muted-foreground">{t('source')}</dt>
+                <dd>
+                  {data.source === 'OFFLINE'
+                    ? t('source-offline')
+                    : data.source === 'ONLINE'
+                      ? t('source-online')
+                      : t('none')}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-muted-foreground">{t('status')}</dt>
                 <dd>{statuses[display.status]}</dd>
               </div>
@@ -224,9 +270,19 @@ const TeamLicenseSettings = ({
                 <dd>{date(data.licenseExpiresAt)}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground">{t('last-check')}</dt>
+                <dt className="text-muted-foreground">
+                  {data.source === 'OFFLINE'
+                    ? t('imported-at')
+                    : t('last-check')}
+                </dt>
                 <dd>{date(data.verifiedAt)}</dd>
               </div>
+              {data.source === 'OFFLINE' && (
+                <div>
+                  <dt className="text-muted-foreground">{t('file-expiry')}</dt>
+                  <dd>{date(data.expiresAt)}</dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted-foreground">{t('key')}</dt>
                 <dd>{data.keyLast4 ? `••••${data.keyLast4}` : t('none')}</dd>
@@ -234,6 +290,9 @@ const TeamLicenseSettings = ({
             </dl>
             {display.status === 'grace' && (
               <p role="status">{t('grace-notice')}</p>
+            )}
+            {display.status === 'clock-error' && (
+              <p role="alert">{t('clock-notice')}</p>
             )}
             {!data.onlineEnabled && <p role="status">{t('online-disabled')}</p>}
           </>
@@ -271,12 +330,40 @@ const TeamLicenseSettings = ({
               disabled={
                 pending || !data?.onlineEnabled || data.source !== 'ONLINE'
               }
-              onClick={() => void submit(true)}
+              onClick={() => void submit('recheck')}
             >
               {t('recheck')}
             </Button>
           </div>
         </form>
+        {data?.hostingType === 'selfhosted' && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit('offline');
+            }}
+            className="space-y-3 border-t pt-4"
+          >
+            <Label htmlFor={`license-file-${teamId}`}>
+              {t('offline-label')}
+            </Label>
+            <p className="text-sm text-muted-foreground">{t('offline-hint')}</p>
+            <Input
+              ref={fileInput}
+              id={`license-file-${teamId}`}
+              type="file"
+              accept=".license.json,.json,application/json"
+              disabled={pending}
+              onChange={(event) => {
+                setOfflineFile(event.target.files?.[0] ?? null);
+                setMessage(null);
+              }}
+            />
+            <Button type="submit" disabled={pending || !offlineFile}>
+              {t('import')}
+            </Button>
+          </form>
+        )}
         {message && (
           <p role={message.error ? 'alert' : 'status'}>{message.text}</p>
         )}

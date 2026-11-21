@@ -2,7 +2,12 @@ import type { Prisma } from '@/generated/client';
 import { prisma } from '@/lib/prisma';
 import { LicenseDataError } from '@/lib/licensing/encoding';
 import type { LicenseCipher } from '@/lib/licensing/encryption';
-import type { HostingType, LicenseState } from '@/lib/licensing/policy';
+import {
+  resolveOfflineClock,
+  type HostingType,
+  type LicenseState,
+} from '@/lib/licensing/policy';
+import { observeLicenseClock, type LicenseClock } from '@/lib/licensing/clock';
 import {
   getVerifiedGrantMaterial,
   getVerifiedDenialMaterial,
@@ -20,6 +25,7 @@ const storedSelect = {
   keyCiphertext: true,
   verifiedToken: true,
   verifiedAt: true,
+  clockHighWaterAt: true,
   lastAuthoritativeStatus: true,
   refreshUnavailable: true,
   version: true,
@@ -27,7 +33,7 @@ const storedSelect = {
 type StoredRow = Prisma.TeamLicenseGetPayload<{ select: typeof storedSelect }>;
 
 export class LicenseStoreError extends Error {
-  constructor(readonly code: 'CONFLICT' | 'STORAGE_FAILURE') {
+  constructor(readonly code: 'CONFLICT' | 'STORAGE_FAILURE' | 'CLOCK_ERROR') {
     super('License store operation failed');
     this.name = 'LicenseStoreError';
   }
@@ -40,10 +46,12 @@ export const createLicenseStore = ({
   verifier,
   cipher,
   db = prisma,
+  observeClock = observeLicenseClock,
 }: {
   verifier: LicenseVerifier;
   cipher: LicenseCipher;
   db?: Pick<typeof prisma, 'teamLicense' | '$transaction'>;
+  observeClock?: LicenseClock;
 }) => {
   const team = (teamId: string) => {
     if (!teamId || teamId.length > 256) throw new LicenseDataError();
@@ -114,6 +122,9 @@ export const createLicenseStore = ({
         status: 'verified',
         snapshot: restore(row, hostingType).snapshot,
         refreshUnavailable: row.refreshUnavailable,
+        ...(row.source === 'OFFLINE' && {
+          clockHighWaterAtMs: row.clockHighWaterAt?.getTime(),
+        }),
       };
     } catch {
       return { status: 'invalid' };
@@ -167,6 +178,15 @@ export const createLicenseStore = ({
       )
         throw new LicenseDataError();
       if (
+        snapshot.source === 'OFFLINE' &&
+        accepted.licenseId === grant.licenseId &&
+        grant.revision <= accepted.revision &&
+        ['REVOKED', 'INVALID', 'EXPIRED'].includes(
+          previous.lastAuthoritativeStatus
+        )
+      )
+        throw new LicenseDataError();
+      if (
         accepted.licenseId === grant.licenseId &&
         accepted.proofId === grant.proofId
       )
@@ -177,15 +197,38 @@ export const createLicenseStore = ({
     if (!previous) {
       return summarize(
         await tx.teamLicense.create({
-          data: { teamId, ...values },
+          data: {
+            teamId,
+            ...values,
+            ...(snapshot.source === 'OFFLINE' && {
+              clockHighWaterAt: new Date(snapshot.verifiedAtMs),
+            }),
+          },
           select: storedSelect,
         }),
         snapshot.hostingType
       );
     }
     const updated = await tx.teamLicense.updateMany({
-      where: { teamId, version: previous.version },
-      data: { ...values, version: { increment: 1 } },
+      where: {
+        teamId,
+        version: previous.version,
+        ...(snapshot.source === 'OFFLINE' && {
+          clockHighWaterAt: previous.clockHighWaterAt,
+        }),
+      },
+      data: {
+        ...values,
+        version: { increment: 1 },
+        ...(snapshot.source === 'OFFLINE' && {
+          clockHighWaterAt: new Date(
+            Math.max(
+              snapshot.verifiedAtMs,
+              previous.clockHighWaterAt?.getTime() ?? 0
+            )
+          ),
+        }),
+      },
     });
     if (updated.count !== 1) throw new LicenseStoreError('CONFLICT');
     return summarize(
@@ -207,6 +250,45 @@ export const createLicenseStore = ({
     throw new LicenseStoreError(conflict ? 'CONFLICT' : 'STORAGE_FAILURE');
   };
   return {
+    async importOffline(
+      teamId: string,
+      token: string,
+      nowMs: number,
+      toleranceMs: number
+    ) {
+      team(teamId);
+      try {
+        const before = await db.teamLicense.findUnique({
+          where: { teamId },
+          select: { version: true },
+        });
+        const expectedVersion = before?.version ?? null;
+        // Authenticate before any clock mutation. The second verification uses
+        // the durable effective time, so reimport cannot revive an expired file.
+        verifier.verifyOffline(token, {
+          teamId,
+          hostingType: 'selfhosted',
+          nowMs,
+        });
+        const highWater = await observeClock(teamId, nowMs, true);
+        const clock = resolveOfflineClock(
+          nowMs,
+          highWater ?? nowMs,
+          toleranceMs
+        );
+        if (!clock.valid) throw new LicenseStoreError('CLOCK_ERROR');
+        const grant = verifier.verifyOffline(token, {
+          teamId,
+          hostingType: 'selfhosted',
+          nowMs: clock.nowMs,
+        });
+        return await db.$transaction((tx) =>
+          persist(tx, teamId, grant, undefined, expectedVersion)
+        );
+      } catch (error) {
+        return storageError(error);
+      }
+    },
     async save({
       teamId,
       grant,
@@ -366,7 +448,8 @@ export const createLicenseStore = ({
     async getState(
       teamId: string,
       hostingType: HostingType,
-      reader?: Pick<Prisma.TransactionClient, 'teamLicense'>
+      reader?: Pick<Prisma.TransactionClient, 'teamLicense'>,
+      nowMs = Date.now()
     ): Promise<LicenseState> {
       team(teamId);
       const query = {
@@ -376,15 +459,29 @@ export const createLicenseStore = ({
       const row = reader
         ? await reader.teamLicense.findUnique(query)
         : await db.teamLicense.findUnique(query);
+      if (row?.source === 'OFFLINE') {
+        const observed = await observeClock(teamId, nowMs);
+        if (observed === null) return { status: 'invalid' };
+        row.clockHighWaterAt = new Date(observed);
+      }
       return state(row, hostingType);
     },
     /** One committed row supplies both display and effective access state. */
-    async getDetails(teamId: string, hostingType: HostingType) {
+    async getDetails(
+      teamId: string,
+      hostingType: HostingType,
+      nowMs = Date.now()
+    ) {
       team(teamId);
       const row = await db.teamLicense.findUnique({
         where: { teamId },
         select: storedSelect,
       });
+      if (row?.source === 'OFFLINE') {
+        const observed = await observeClock(teamId, nowMs);
+        if (observed === null) throw new LicenseStoreError('CONFLICT');
+        row.clockHighWaterAt = new Date(observed);
+      }
       return {
         summary: row ? summarize(row, hostingType) : null,
         state: state(row, hostingType),

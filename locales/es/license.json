@@ -1,4 +1,14 @@
 {
+  "source": "Origen",
+  "source-online": "Verificación en línea",
+  "source-offline": "Archivo sin conexión",
+  "file-expiry": "Vencimiento del archivo",
+  "imported-at": "Importado el",
+  "offline-label": "Archivo de licencia sin conexión",
+  "offline-hint": "Importa el archivo emitido para este equipo (máximo 32 KiB). Importa uno nuevo tras renovar o cambiar de plan.",
+  "import": "Importar archivo sin conexión",
+  "success-imported": "Licencia sin conexión importada.",
+  "clock-notice": "Corrige el reloj del servidor. Volver a importar el mismo archivo no restablece sus comprobaciones de tiempo.",
   "title": "Licencia del equipo",
   "description": "Activa o comprueba la licencia de pago de este equipo.",
   "team-id": "ID del equipo",
@@ -39,6 +49,9 @@
     "grace-exhausted": "Comprobación pendiente; acceso de pago finalizado"
   },
   "errors": {
+    "file": "Elige un archivo JSON de licencia no vacío de hasta 32 KiB.",
+    "offline-unsupported": "Los archivos sin conexión solo pueden importarse en instalaciones autoalojadas.",
+    "clock": "Corrige el reloj del servidor antes de importar una licencia.",
     "session": "Vuelve a iniciar sesión para gestionar la licencia.",
     "forbidden": "Solo un administrador del equipo puede gestionar su licencia.",
     "request": "No se pudo procesar la solicitud. Recarga la página e inténtalo de nuevo.",

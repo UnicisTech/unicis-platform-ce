@@ -1,6 +1,9 @@
 /** @jest-environment node */
 import license, { config } from '@/pages/api/teams/[slug]/license';
 import recheck from '@/pages/api/teams/[slug]/license/recheck';
+import offline, {
+  config as offlineConfig,
+} from '@/pages/api/teams/[slug]/license/offline';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { getLicenseRuntime } from '@/lib/licensing/runtime';
@@ -17,6 +20,8 @@ jest.mock('../../../lib/licensing/runtime', () => ({
 it('wires both routes without Next body parsing', () => {
   expect(typeof license).toBe('function');
   expect(typeof recheck).toBe('function');
+  expect(typeof offline).toBe('function');
+  expect(offlineConfig.api.bodyParser).toBe(false);
   expect(config.api.bodyParser).toBe(false);
 });
 it('queries the real user membership with the requested slug before loading state', async () => {

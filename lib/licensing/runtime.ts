@@ -12,9 +12,21 @@ import {
   type OnlineCheck,
   type RefreshOutcome,
 } from './online';
-import { resolveEntitlement } from './policy';
+import { resolveEntitlement, type LicenseState } from './policy';
 import { createLicensePost } from './transport';
 import { createLicenseVerifier } from './verification';
+import { LicenseDataError } from './encoding';
+
+export type OfflineImportOutcome = {
+  kind: 'updated' | 'invalid' | 'unsupported' | 'clock-error' | 'superseded';
+};
+
+// A database wait may cross the file deadline. Persist that observation before
+// returning expiry, so a subsequent tolerated rollback cannot revive the file.
+const crossedOfflineExpiry = (state: LicenseState, time: number) =>
+  state.snapshot?.source === 'OFFLINE' &&
+  time >= state.snapshot.expiresAtMs &&
+  (state.clockHighWaterAtMs ?? 0) < state.snapshot.expiresAtMs;
 
 /** No process-local entitlement cache: every read observes committed DB state. */
 export const createLicenseRuntime = ({
@@ -33,16 +45,18 @@ export const createLicenseRuntime = ({
   policy: config.policy,
   listOnline: store.listOnline,
   async status(teamId: string): Promise<TeamLicenseStatus> {
-    const { summary, state } = await store.getDetails(
-      teamId,
-      config.hostingType
-    );
+    const time = now();
+    let details = await store.getDetails(teamId, config.hostingType, time);
+    if (crossedOfflineExpiry(details.state, now()))
+      details = await store.getDetails(teamId, config.hostingType, now());
+    const { summary, state } = details;
     const entitlement = resolveEntitlement({
       teamId,
       hostingType: config.hostingType,
       license: state,
       onlinePolicy: config.policy,
       nowMs: now(),
+      clockRollbackToleranceMs: config.clockRollbackToleranceMs,
     });
     return {
       teamId,
@@ -66,13 +80,40 @@ export const createLicenseRuntime = ({
     teamId: string,
     reader?: Pick<Prisma.TransactionClient, 'teamLicense'>
   ) {
+    const time = now();
+    let state = await store.getState(teamId, config.hostingType, reader, time);
+    if (crossedOfflineExpiry(state, now()))
+      state = await store.getState(teamId, config.hostingType, reader, now());
     return resolveEntitlement({
       teamId,
       hostingType: config.hostingType,
-      license: await store.getState(teamId, config.hostingType, reader),
+      license: state,
       onlinePolicy: config.policy,
       nowMs: now(),
+      clockRollbackToleranceMs: config.clockRollbackToleranceMs,
     });
+  },
+  async importOffline(
+    teamId: string,
+    token: string
+  ): Promise<OfflineImportOutcome> {
+    if (config.hostingType !== 'selfhosted') return { kind: 'unsupported' };
+    try {
+      await store.importOffline(
+        teamId,
+        token,
+        now(),
+        config.clockRollbackToleranceMs
+      );
+      return { kind: 'updated' };
+    } catch (error) {
+      if (error instanceof LicenseDataError) return { kind: 'invalid' };
+      if (error instanceof LicenseStoreError) {
+        if (error.code === 'CONFLICT') return { kind: 'superseded' };
+        if (error.code === 'CLOCK_ERROR') return { kind: 'clock-error' };
+      }
+      throw error;
+    }
   },
   async refresh(teamId: string, force = false): Promise<RefreshOutcome> {
     if (!allowNetwork()) return { kind: 'disabled' };
@@ -120,12 +161,16 @@ export const getLicenseRuntime = () => {
     verifier,
     cipher: createLicenseCipher(readLicenseEncryptionConfig()),
   });
-  const check = createOnlineLicenseClient({
-    accountId: trust.accountId,
-    verifier,
-    post: createLicensePost(config.baseUrl, config.timeoutMs),
-    maxAttempts: config.maxAttempts,
-  });
+  // Do not even construct an HTTPS transport for an offline-only deployment.
+  const check: OnlineCheck =
+    licenseNetworkAllowed() && config.baseUrl
+      ? createOnlineLicenseClient({
+          accountId: trust.accountId,
+          verifier,
+          post: createLicensePost(config.baseUrl, config.timeoutMs),
+          maxAttempts: config.maxAttempts,
+        })
+      : async () => ({ kind: 'unavailable' });
   runtime = createLicenseRuntime({
     config,
     store,

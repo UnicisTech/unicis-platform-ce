@@ -42,6 +42,7 @@ export type LicenseState = Readonly<{
   status: LicenseStatus;
   snapshot?: VerifiedLicenseSnapshot;
   refreshUnavailable?: boolean;
+  clockHighWaterAtMs?: number;
 }>;
 
 export type OnlinePolicy = Readonly<{
@@ -56,6 +57,7 @@ export type ResolveEntitlementInput = {
   license?: LicenseState | null;
   onlinePolicy?: OnlinePolicy;
   nowMs?: number;
+  clockRollbackToleranceMs?: number;
 };
 
 export type PlanQuotas = Readonly<{
@@ -81,6 +83,21 @@ const isTier = (tier: unknown): tier is SubscriptionType =>
 
 const isTimestamp = (value: number) =>
   Number.isSafeInteger(value) && value >= 0;
+
+/** Tolerated skew never moves effective time backwards or extends expiry. */
+export const resolveOfflineClock = (
+  nowMs: number,
+  highWaterAtMs: number,
+  toleranceMs: number
+) => ({
+  nowMs: Math.max(nowMs, highWaterAtMs),
+  valid:
+    isTimestamp(nowMs) &&
+    isTimestamp(highWaterAtMs) &&
+    isTimestamp(toleranceMs) &&
+    toleranceMs <= 300000 &&
+    nowMs + toleranceMs >= highWaterAtMs,
+});
 
 export const resolveEntitlement = (
   input: ResolveEntitlementInput
@@ -138,7 +155,16 @@ export const resolveEntitlement = (
     return build('COMMUNITY', 'invalid');
   }
 
-  const nowMs = input.nowMs ?? Date.now();
+  let nowMs = input.nowMs ?? Date.now();
+  if (snapshot.source === 'OFFLINE') {
+    const clock = resolveOfflineClock(
+      nowMs,
+      state.clockHighWaterAtMs ?? Number.NaN,
+      input.clockRollbackToleranceMs ?? 60000
+    );
+    if (!clock.valid) return build('COMMUNITY', 'clock-error');
+    nowMs = clock.nowMs;
+  }
   if (!isTimestamp(nowMs) || nowMs < snapshot.verifiedAtMs) {
     return build('COMMUNITY', 'clock-error');
   }

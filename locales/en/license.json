@@ -1,4 +1,14 @@
 {
+  "source": "Source",
+  "source-online": "Online verification",
+  "source-offline": "Offline file",
+  "file-expiry": "File expires",
+  "imported-at": "Imported at",
+  "offline-label": "Offline license file",
+  "offline-hint": "Import the file issued for this team (maximum 32 KiB). Import a new file after renewal or a plan change.",
+  "import": "Import offline file",
+  "success-imported": "Offline license imported.",
+  "clock-notice": "Correct the server clock. Importing the same file does not reset its time checks.",
   "title": "Team license",
   "description": "Activate or check the paid license for this team.",
   "team-id": "Team ID",
@@ -39,6 +49,9 @@
     "grace-exhausted": "Verification overdue; paid access ended"
   },
   "errors": {
+    "file": "Choose a nonempty license JSON file no larger than 32 KiB.",
+    "offline-unsupported": "Offline files can only be imported on self-hosted deployments.",
+    "clock": "Correct the server clock before importing a license.",
     "session": "Sign in again to manage the license.",
     "forbidden": "Only a team administrator can manage its license.",
     "request": "The request could not be processed. Reload the page and try again.",

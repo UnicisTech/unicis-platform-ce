@@ -1,4 +1,14 @@
 {
+  "source": "Quelle",
+  "source-online": "Online-Prüfung",
+  "source-offline": "Offline-Datei",
+  "file-expiry": "Datei läuft ab",
+  "imported-at": "Importiert am",
+  "offline-label": "Offline-Lizenzdatei",
+  "offline-hint": "Importieren Sie die für dieses Team ausgestellte Datei (maximal 32 KiB). Nach Verlängerung oder Tarifwechsel ist eine neue Datei erforderlich.",
+  "import": "Offline-Datei importieren",
+  "success-imported": "Offline-Lizenz importiert.",
+  "clock-notice": "Korrigieren Sie die Serverzeit. Der erneute Import derselben Datei setzt die Zeitprüfung nicht zurück.",
   "title": "Teamlizenz",
   "description": "Die kostenpflichtige Lizenz dieses Teams aktivieren oder prüfen.",
   "team-id": "Team-ID",
@@ -39,6 +49,9 @@
     "grace-exhausted": "Prüfung überfällig; kostenpflichtiger Zugriff beendet"
   },
   "errors": {
+    "file": "Wählen Sie eine nicht leere Lizenz-JSON-Datei mit höchstens 32 KiB.",
+    "offline-unsupported": "Offline-Dateien können nur in selbst gehosteten Installationen importiert werden.",
+    "clock": "Korrigieren Sie vor dem Lizenzimport die Serverzeit.",
     "session": "Melden Sie sich erneut an, um die Lizenz zu verwalten.",
     "forbidden": "Nur ein Teamadministrator darf die Lizenz verwalten.",
     "request": "Die Anfrage konnte nicht verarbeitet werden. Laden Sie die Seite neu und versuchen Sie es erneut.",

@@ -115,7 +115,7 @@ describe('durable online license lifecycle', () => {
       maxAttempts: 1,
     });
     const runtime = createLicenseRuntime({
-      config,
+      config: { ...config, clockRollbackToleranceMs: 60000 },
       store,
       check,
       now: () => clock,

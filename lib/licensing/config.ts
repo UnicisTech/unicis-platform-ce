@@ -25,23 +25,47 @@ export const readLicenseRuntimeConfig = (
   timeoutMs: number;
   maxAttempts: number;
   transactionTimeoutMs: number;
+  clockRollbackToleranceMs: number;
 } => {
   try {
+    const outboundEnabled = licenseNetworkAllowed(env);
     const integer = (value: string | undefined, min: number, max: number) => {
       if (value === undefined || !value.trim()) throw new Error();
       return z.coerce.number().int().min(min).max(max).parse(value);
     };
-    const timeoutMs = integer(env.LICENSE_HTTP_TIMEOUT_MS ?? '5000', 1, 10000);
-    const maxAttempts = integer(env.LICENSE_HTTP_MAX_ATTEMPTS ?? '2', 1, 3);
-    // Durations must be set explicitly; production values are a release input.
-    return {
-      hostingType: z.enum(['saas', 'selfhosted']).parse(env.DEPLOYMENT_MODE),
-      baseUrl: licenseApiOrigin(env.LICENSEGATE_BASE_URL ?? ''),
-      policy: {
+    let timeoutMs = 5000;
+    let maxAttempts = 2;
+    try {
+      timeoutMs = integer(env.LICENSE_HTTP_TIMEOUT_MS ?? '5000', 1, 10000);
+      maxAttempts = integer(env.LICENSE_HTTP_MAX_ATTEMPTS ?? '2', 1, 3);
+    } catch {
+      if (outboundEnabled) throw new Error();
+    }
+    const hostingType = z
+      .enum(['saas', 'selfhosted'])
+      .parse(env.DEPLOYMENT_MODE);
+    const clockRollbackToleranceMs =
+      integer(env.LICENSE_CLOCK_TOLERANCE_SECONDS ?? '60', 0, 300) * 1000;
+    // Offline trust/storage does not depend on online transport/timing settings.
+    // Missing online policy cannot authorize an existing ONLINE proof.
+    let baseUrl = '';
+    let policy: OnlinePolicy = { checkIntervalMs: 0, gracePeriodMs: 0 };
+    try {
+      baseUrl = licenseApiOrigin(env.LICENSEGATE_BASE_URL ?? '');
+      policy = {
         checkIntervalMs:
           integer(env.LICENSE_CHECK_INTERVAL_MIN, 1, 525600) * 60000,
         gracePeriodMs: integer(env.LICENSE_GRACE_HOURS, 0, 8760) * 3600000,
-      },
+      };
+    } catch {
+      baseUrl = '';
+      if (outboundEnabled) throw new Error();
+    }
+    return {
+      hostingType,
+      baseUrl,
+      policy,
+      clockRollbackToleranceMs,
       timeoutMs,
       maxAttempts,
       transactionTimeoutMs: timeoutMs * maxAttempts + 5300,

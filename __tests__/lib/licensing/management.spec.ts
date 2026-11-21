@@ -54,6 +54,7 @@ describe('team license management boundary', () => {
     status: jest.fn(),
     activate: jest.fn(),
     refresh: jest.fn(),
+    importOffline: jest.fn(),
   };
   const getRuntime = jest.fn(() => runtime);
   let handlers: ReturnType<typeof createLicenseManagementHandlers>;
@@ -68,6 +69,7 @@ describe('team license management boundary', () => {
     runtime.status.mockResolvedValue(status);
     runtime.activate.mockResolvedValue({ kind: 'updated' });
     runtime.refresh.mockResolvedValue({ kind: 'updated' });
+    runtime.importOffline.mockResolvedValue({ kind: 'updated' });
     handlers = createLicenseManagementHandlers({
       getSession: session,
       findMembership: membership,
@@ -82,6 +84,104 @@ describe('team license management boundary', () => {
     await (recheck ? handlers.recheck : handlers.license)(req, res);
     return res;
   };
+
+  const offline = async (
+    req = request({
+      body: JSON.stringify({
+        schemaVersion: 1,
+        token: 'TEST_ONLY_OFFLINE_PROOF',
+      }),
+    })
+  ) => {
+    const res = createMockRes();
+    await handlers.offline(req, res);
+    return res;
+  };
+  it('imports a complete artifact using the authenticated team and no online request', async () => {
+    const res = await offline();
+    expect(res._getStatusCode()).toBe(200);
+    expect(runtime.importOffline).toHaveBeenCalledWith(
+      'team-a',
+      'TEST_ONLY_OFFLINE_PROOF'
+    );
+    expect(runtime.activate).not.toHaveBeenCalled();
+    expect(runtime.refresh).not.toHaveBeenCalled();
+    expect(audit).toHaveBeenCalledWith({
+      action: 'offline',
+      actorId: 'admin-a',
+      teamId: 'team-a',
+      result: 'UPDATED',
+    });
+  });
+  it.each(['OWNER', 'MEMBER', 'AUDITOR'])(
+    'refuses offline import by %s before parsing the file',
+    async (role) => {
+      membership.mockResolvedValue({ teamId: 'team-a', role });
+      const req = request();
+      expect((await offline(req))._getStatusCode()).toBe(403);
+      expect(req.listenerCount('data')).toBe(0);
+      expect(getRuntime).not.toHaveBeenCalled();
+    }
+  );
+  it.each([
+    ['GET', {}, 405],
+    ['POST', { authorization: 'Bearer TEST_ONLY_KEY' }, 401],
+    ['POST', { origin: 'https://foreign.example.test' }, 403],
+    ['POST', { 'content-type': 'text/plain' }, 415],
+    ['POST', { 'content-encoding': 'gzip' }, 415],
+  ] as const)(
+    'rejects an unsafe offline transport: %s %j',
+    async (method, headers, status) => {
+      expect(
+        (await offline(request({ method, headers })))._getStatusCode()
+      ).toBe(status);
+      expect(runtime.importOffline).not.toHaveBeenCalled();
+    }
+  );
+  it.each([
+    '{}',
+    '{"schemaVersion":2,"token":"proof"}',
+    '{"schemaVersion":1,"token":"proof","tier":"ULTIMATE"}',
+    '{"schemaVersion":1,"token":"first","token":"second"}',
+    '{"schemaVersion":1,"token":""}',
+  ])(
+    'rejects an invalid artifact without invoking persistence: %s',
+    async (body) => {
+      expect((await offline(request({ body })))._getStatusCode()).toBe(400);
+      expect(runtime.importOffline).not.toHaveBeenCalled();
+    }
+  );
+  it('accepts offline files beyond the online-key body limit and caps total bytes at 32 KiB', async () => {
+    const body = JSON.stringify({ schemaVersion: 1, token: 'p'.repeat(5000) });
+    expect((await offline(request({ body })))._getStatusCode()).toBe(200);
+    runtime.importOffline.mockClear();
+    expect(
+      (await offline(request({ body: 'x'.repeat(32769) })))._getStatusCode()
+    ).toBe(413);
+    expect(runtime.importOffline).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['invalid', 422, 'LICENSE_INVALID'],
+    ['unsupported', 403, 'LICENSE_OFFLINE_UNSUPPORTED'],
+    ['clock-error', 409, 'LICENSE_CLOCK_ERROR'],
+    ['superseded', 409, 'LICENSE_CONFLICT'],
+  ])('reports safe offline %s outcomes', async (kind, status, code) => {
+    runtime.importOffline.mockResolvedValue({ kind });
+    const res = await offline();
+    expect(res._getStatusCode()).toBe(status);
+    expect(res._getBody().error.code).toBe(code);
+    expect(JSON.stringify(res._getBody())).not.toContain(
+      'TEST_ONLY_OFFLINE_PROOF'
+    );
+  });
+  it('shares the existing mutation budget between offline, activation and recheck', async () => {
+    for (let i = 0; i < 5; i++)
+      expect((await offline())._getStatusCode()).toBe(200);
+    expect((await call())._getStatusCode()).toBe(429);
+    expect((await call(request({ body: '{}' }), true))._getStatusCode()).toBe(
+      429
+    );
+  });
 
   it('requires a session before membership, status, parsing or network work', async () => {
     session.mockResolvedValue(null);

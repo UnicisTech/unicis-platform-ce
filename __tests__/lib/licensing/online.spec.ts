@@ -117,6 +117,7 @@ describe('online license client', () => {
 describe('online runtime configuration', () => {
   const env = {
     DEPLOYMENT_MODE: 'saas',
+    LICENSEGATE_ALLOW_NETWORK: 'true',
     LICENSEGATE_BASE_URL: 'https://issuer.example.test',
     LICENSE_CHECK_INTERVAL_MIN: '60',
     LICENSE_GRACE_HOURS: '72',

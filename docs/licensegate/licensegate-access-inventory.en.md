@@ -104,6 +104,16 @@ This delta addresses F01/F02, the shared plan-lookup row and F06's page/navigati
 - Billing/pricing distinguish the licensed tier from requested/billed plan and `PENDING` status. Existing billing authorization, manual email/request flow, monthly/annual amounts, Wise URL and per-team member basis remain. A successful request refreshes the team billing cache, never a license grant; invalid plan/interval is rejected before email/payment writes. Team switching resets an open order dialog.
 - See iteration 10 for 62 new Jest cases and eight native HTTP/PostgreSQL tests with real NextAuth sessions and signed/encrypted disposable state. Email transport is simulated locally; live issuer signing/provider/browser acceptance remains release work. No new business rule, schema/issuer claim, migration or deployment is introduced. MCP/worker coverage is iteration 11.
 
+## Offline import and clock update — 2026-11-20
+
+Iteration 13 adds `POST /api/teams/[slug]/license/offline` under existing actual-session ADMIN/origin/rate limits. The raw closed 32-KiB artifact is verified for offline type, issuer/account/key, self-hosted team binding, expiry and persisted revision before replacement. Candidate errors preserve the active proof; same-proof imports preserve acceptance/version. Known terminal rejection needs a newer revision for the same license. Source change remains explicit; an in-flight online refresh cannot overwrite import.
+
+The self-hosted settings card sends original bytes, clears the file and displays source, file expiry/native expiry and import time. It is available with online networking disabled and shares cache refresh with activation. No proof enters ordinary DTOs, SWR, request-body monitoring or lifecycle logs. Shared guards/quotas continue using the same resolver; historical reads/basic exports retain their existing behavior.
+
+`clockHighWaterAt` is the only added persisted field. Independent committed observations survive application restart, source/proof replacement and a rolled-back quota transaction. Tolerance is the existing `LICENSE_CLOCK_TOLERANCE_SECONDS`; effective time cannot move behind the floor, so tolerated rollback does not extend expiry. Larger rollback or clock-storage failure removes paid access. UTC DB sessions fix the installed adapter's non-UTC timestamptz interpretation; real non-UTC-default PostgreSQL tests cover it. No automatic timestamp rewrite, application migration, deployment or machine/DB-restore defense is introduced.
+
+See iterations 12–13 for issuer provenance, 27 offline integration scenarios (including six actual issuer file imports), the 130-pass local native regression and remaining release/browser/provider boundaries. The JSON index remains the historical iteration-1 snapshot.
+
 ## Canonical plan baseline
 
 Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing allocations; server RBAC remains an independent requirement.

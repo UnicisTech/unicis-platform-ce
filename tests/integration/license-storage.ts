@@ -318,11 +318,15 @@ describe('isolated license persistence', () => {
     });
     await store.save({ teamId, grant: later });
     assert.equal(await store.getKey(teamId), null);
-    assert.deepEqual(await store.getState(teamId, 'selfhosted'), {
-      status: 'verified',
-      snapshot: grant.snapshot,
-      refreshUnavailable: false,
-    });
+    assert.deepEqual(
+      await store.getState(teamId, 'selfhosted', undefined, NOW),
+      {
+        status: 'verified',
+        snapshot: grant.snapshot,
+        refreshUnavailable: false,
+        clockHighWaterAtMs: NOW,
+      }
+    );
     const row = await prisma.teamLicense.findUniqueOrThrow({
       where: { teamId },
       select: {

@@ -136,6 +136,7 @@ it(
             ),
           }),
           config: {
+            clockRollbackToleranceMs: 60000,
             hostingType,
             baseUrl: origin,
             policy: { checkIntervalMs, gracePeriodMs: 3600000 },

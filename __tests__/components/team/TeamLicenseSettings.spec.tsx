@@ -233,3 +233,89 @@ it('offers a status retry after a failed request without reflecting server detai
   expect(screen.queryByText('TEST_ONLY_INTERNAL_DETAIL')).toBeNull();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
 });
+
+const offlineStatus: TeamLicenseStatus = {
+  ...status,
+  hostingType: 'selfhosted',
+  source: 'OFFLINE',
+  keyLast4: null,
+  onlineEnabled: false,
+};
+const licenseFile = (text: string) => {
+  const file = new File([text], 'test.license.json', {
+    type: 'application/json',
+  });
+  Object.defineProperty(file, 'arrayBuffer', {
+    value: jest
+      .fn()
+      .mockResolvedValue(Uint8Array.from(Buffer.from(text)).buffer),
+  });
+  return file;
+};
+it('offers offline import without enabling online requests, and sends only the exact file bytes', async () => {
+  fetchMock.mockImplementation(() => respond(payload(offlineStatus)));
+  mount();
+  const input = await screen.findByLabelText('Offline license file');
+  const text = '{"schemaVersion":1,"token":"TEST_ONLY_FILE_SECRET"}';
+  fireEvent.change(input, { target: { files: [licenseFile(text)] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Import offline file' }));
+  await screen.findByText('Offline license imported.');
+  const post = fetchMock.mock.calls.find(
+    ([, options]) => options?.method === 'POST'
+  )!;
+  expect(post[0]).toBe('/api/teams/team-a/license/offline');
+  expect(Buffer.from(post[1].body).toString()).toBe(text);
+  expect(post[1].headers['X-Unicis-License-Request']).toBe('1');
+  expect(screen.queryByText('TEST_ONLY_FILE_SECRET')).toBeNull();
+  expect((input as HTMLInputElement).value).toBe('');
+  expect(screen.getByText('Offline file')).toBeTruthy();
+  expect(screen.getByText('File expires')).toBeTruthy();
+});
+it('keeps the current license visible after a rejected import and clears the file', async () => {
+  fetchMock.mockImplementation((_url, options) =>
+    options?.method === 'POST'
+      ? respond({ data: null, error: { code: 'LICENSE_INVALID' } }, false)
+      : respond(payload(offlineStatus))
+  );
+  mount();
+  const input = await screen.findByLabelText('Offline license file');
+  fireEvent.change(input, {
+    target: { files: [licenseFile('{"token":"invalid"}')] },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Import offline file' }));
+  await screen.findByText(catalog.errors.invalid);
+  expect((input as HTMLInputElement).value).toBe('');
+  expect(screen.getByText('Offline file')).toBeTruthy();
+});
+it('rejects oversized files locally before reading or posting the proof', async () => {
+  fetchMock.mockImplementation(() => respond(payload(offlineStatus)));
+  mount();
+  const input = await screen.findByLabelText('Offline license file');
+  const file = licenseFile('x'.repeat(32769));
+  fireEvent.change(input, { target: { files: [file] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Import offline file' }));
+  await screen.findByText(catalog.errors.file);
+  expect(file.arrayBuffer).not.toHaveBeenCalled();
+  expect(
+    fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')
+  ).toBe(false);
+});
+it('does not offer offline import on SaaS', async () => {
+  mount();
+  await screen.findByText('••••1234');
+  expect(screen.queryByLabelText('Offline license file')).toBeNull();
+});
+it('explains that reimport cannot reset server-clock protection', async () => {
+  fetchMock.mockImplementation(() =>
+    respond(
+      payload({
+        ...offlineStatus,
+        status: 'clock-error',
+        effectiveTier: 'COMMUNITY',
+      })
+    )
+  );
+  mount();
+  await screen.findByText(catalog['clock-notice']);
+  expect(screen.getByText('Server clock needs attention')).toBeTruthy();
+});

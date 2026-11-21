@@ -5,7 +5,12 @@ import { PrismaClient } from '../prisma/generated/client';
 
 const createPrismaClient = () =>
   new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+    // The installed adapter normalizes timestamptz offsets as UTC; require UTC
+    // on every connection so license deadlines/clock floors keep their instant.
+    adapter: new PrismaPg({
+      connectionString: process.env.DATABASE_URL!,
+      options: '-c timezone=UTC',
+    }),
     log: ['error'],
     omit: {
       teamLicense: { keyCiphertext: true, verifiedToken: true },

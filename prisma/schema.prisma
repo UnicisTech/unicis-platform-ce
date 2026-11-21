@@ -121,6 +121,7 @@ model TeamLicense {
   keyCiphertext           String?
   verifiedToken           String
   verifiedAt              DateTime                  @db.Timestamptz(3)
+  clockHighWaterAt        DateTime?                 @db.Timestamptz(3)
   lastAuthoritativeStatus LicenseVerificationStatus @default(UNVERIFIED)
   refreshUnavailable      Boolean                   @default(false)
   version                 Int                       @default(1)

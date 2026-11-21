@@ -223,6 +223,7 @@ describe('trusted state, bindings, expiry, and grace', () => {
     const state: LicenseState = {
       status: 'verified',
       snapshot: snapshot({ source: 'OFFLINE', hostingType: 'selfhosted' }),
+      clockHighWaterAtMs: NOW,
       refreshUnavailable: true,
     };
     expect(

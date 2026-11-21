@@ -1,4 +1,14 @@
 {
+  "source": "Origem",
+  "source-online": "Verificação online",
+  "source-offline": "Ficheiro offline",
+  "file-expiry": "Validade do ficheiro",
+  "imported-at": "Importado em",
+  "offline-label": "Ficheiro de licença offline",
+  "offline-hint": "Importe o ficheiro emitido para esta equipa (máximo de 32 KiB). Importe um novo ficheiro após renovar ou mudar de plano.",
+  "import": "Importar ficheiro offline",
+  "success-imported": "Licença offline importada.",
+  "clock-notice": "Corrija o relógio do servidor. Importar novamente o mesmo ficheiro não repõe as verificações de tempo.",
   "title": "Licença da equipe",
   "description": "Ative ou verifique a licença paga desta equipe.",
   "team-id": "ID da equipe",
@@ -39,6 +49,9 @@
     "grace-exhausted": "Prazo de verificação excedido; acesso pago encerrado"
   },
   "errors": {
+    "file": "Escolha um ficheiro JSON de licença não vazio com até 32 KiB.",
+    "offline-unsupported": "Os ficheiros offline só podem ser importados em instalações autoalojadas.",
+    "clock": "Corrija o relógio do servidor antes de importar uma licença.",
     "session": "Entre novamente para gerenciar a licença.",
     "forbidden": "Somente um administrador da equipe pode gerenciar a licença.",
     "request": "Não foi possível processar a solicitação. Recarregue a página e tente novamente.",

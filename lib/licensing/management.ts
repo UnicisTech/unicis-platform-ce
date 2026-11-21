@@ -10,9 +10,9 @@ import type { createLicenseRuntime } from './runtime';
 
 type Runtime = Pick<
   ReturnType<typeof createLicenseRuntime>,
-  'status' | 'activate' | 'refresh'
+  'status' | 'activate' | 'refresh' | 'importOffline'
 >;
-type Action = 'activate' | 'recheck';
+type Action = 'activate' | 'recheck' | 'offline';
 type AuditEvent = {
   action: Action;
   actorId: string | null;
@@ -37,6 +37,14 @@ const errors: Record<LicenseManagementErrorCode, [number, string]> = {
   LICENSE_MANAGEMENT_UNAVAILABLE: [503, 'License management is unavailable.'],
   LICENSE_ONLINE_DISABLED: [503, 'Online license verification is disabled.'],
   LICENSE_NOT_ONLINE: [409, 'There is no online license to recheck.'],
+  LICENSE_OFFLINE_UNSUPPORTED: [
+    403,
+    'Offline licenses are only supported on self-hosted deployments.',
+  ],
+  LICENSE_CLOCK_ERROR: [
+    409,
+    'Restore the server clock before importing a license.',
+  ],
   LICENSE_BUSY: [409, 'A license check is already running.'],
   LICENSE_CONFLICT: [
     409,
@@ -108,7 +116,10 @@ const sameOrigin = (req: NextApiRequest, appUrl: string | undefined) => {
 /** bodyParser is disabled on these routes, so auth runs before parsing and
  * credentials never become req.body (including error-monitoring request data).
  */
-const readBody = async (req: NextApiRequest): Promise<unknown> => {
+const readBody = async (
+  req: NextApiRequest,
+  maxBytes = 4096
+): Promise<unknown> => {
   if (
     !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(
       req.headers['content-type'] ?? ''
@@ -117,7 +128,6 @@ const readBody = async (req: NextApiRequest): Promise<unknown> => {
       req.headers['content-encoding'] !== 'identity')
   )
     throw new ManagementError('UNSUPPORTED_MEDIA_TYPE');
-  const maxBytes = 4096;
   const length = req.headers['content-length'];
   if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) {
     req.resume();
@@ -192,7 +202,7 @@ export const createLicenseManagementHandlers = ({
     ttl: 60000,
   });
   const handler =
-    (recheck: boolean) =>
+    (action: Action) =>
     async (
       req: NextApiRequest,
       res: NextApiResponse<LicenseManagementResponse>
@@ -202,11 +212,15 @@ export const createLicenseManagementHandlers = ({
       res.setHeader('X-Content-Type-Options', 'nosniff');
       let actorId: string | null = null;
       let teamId: string | null = null;
-      const action: Action = recheck ? 'recheck' : 'activate';
+      const recheck = action === 'recheck';
+      const offline = action === 'offline';
       let result: AuditEvent['result'] = 'LICENSE_MANAGEMENT_UNAVAILABLE';
       try {
-        if (req.method !== 'POST' && (recheck || req.method !== 'GET')) {
-          res.setHeader('Allow', recheck ? 'POST' : 'GET, POST');
+        if (
+          req.method !== 'POST' &&
+          (action !== 'activate' || req.method !== 'GET')
+        ) {
+          res.setHeader('Allow', action === 'activate' ? 'GET, POST' : 'POST');
           throw new ManagementError('METHOD_NOT_ALLOWED');
         }
         // Do not invoke the bearer-auth helper, which manufactures an ADMIN role.
@@ -249,27 +263,46 @@ export const createLicenseManagementHandlers = ({
           }
           counter.used++;
           budget.set(teamId, counter);
-          const body = await readBody(req);
+          const body = await readBody(req, offline ? 32768 : 4096);
           const parsed = (
-            recheck ? z.object({}).strict() : activation
+            offline
+              ? z
+                  .object({
+                    schemaVersion: z.literal(1),
+                    token: z.string().min(1).max(32768),
+                  })
+                  .strict()
+              : recheck
+                ? z.object({}).strict()
+                : activation
           ).safeParse(body);
           if (!parsed.success) throw new ManagementError('INVALID_REQUEST');
           const runtime = getRuntime();
-          const outcome = recheck
-            ? await runtime.refresh(teamId, true)
-            : await runtime.activate(
+          const outcome = offline
+            ? await runtime.importOffline(
                 teamId,
-                (parsed.data as { licenseKey: string }).licenseKey
-              );
+                (parsed.data as { token: string }).token
+              )
+            : recheck
+              ? await runtime.refresh(teamId, true)
+              : await runtime.activate(
+                  teamId,
+                  (parsed.data as { licenseKey: string }).licenseKey
+                );
           switch (outcome.kind) {
             case 'updated':
               break;
             case 'denied':
+            case 'invalid':
               throw new ManagementError('LICENSE_INVALID');
             case 'unavailable':
               throw new ManagementError('LICENSE_VERIFICATION_UNAVAILABLE');
             case 'disabled':
               throw new ManagementError('LICENSE_ONLINE_DISABLED');
+            case 'unsupported':
+              throw new ManagementError('LICENSE_OFFLINE_UNSUPPORTED');
+            case 'clock-error':
+              throw new ManagementError('LICENSE_CLOCK_ERROR');
             case 'skipped':
               throw new ManagementError('LICENSE_NOT_ONLINE');
             case 'busy':
@@ -300,5 +333,9 @@ export const createLicenseManagementHandlers = ({
         }
       }
     };
-  return { license: handler(false), recheck: handler(true) };
+  return {
+    license: handler('activate'),
+    recheck: handler('recheck'),
+    offline: handler('offline'),
+  };
 };
