@@ -19,6 +19,8 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that 
 
 ## ✨ Available Tools
 
+> **Plans.** Incident Management and Policy Lifecycle Management require the Premium or Ultimate plan; on Community the platform API answers 403 and the tools report that the module is not included in the plan. The Compliance Portal (also Premium and Ultimate) has no MCP tools yet. The server sends these rules to the client as MCP `instructions` (`SERVER_INSTRUCTIONS` in `src/index.ts`), so keep both in sync.
+
 ### Tasks
 
 Tasks are the core unit of work in Unicis. Each task can carry compliance data (cybersecurity controls, RoPA, TIA, PIA, Risk) as embedded properties.
@@ -163,6 +165,75 @@ The Risk Management module maintains an asset-level risk register. Each task can
 
 ---
 
+### Policy Lifecycle Management (Policy Lifecycle Management)
+
+Controlled documents (policies, procedures, plans, registers) with immutable revisions, approvals, task links, share links and export. The platform API enforces the permission matrix: Members see published revisions only, Auditors see everything, Owner and Admin write.
+
+**Lifecycle.** A revision moves `DRAFT → IN_REVIEW → VALIDATED → PUBLISHED`. A **minor** revision may be published directly (existing acknowledgements stay valid). A **major** revision must be approved by every assigned approver before it can be published and asks everyone to acknowledge again. An author cannot approve their own revision. Published content is never edited: saving creates a new revision.
+
+| Tool                               | Description                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `unicis_list_documents`            | List documents with type, classification, status and search filters                       |
+| `unicis_get_document`              | Get a document with its current revision, or a chosen revision                            |
+| `unicis_list_revisions`            | List revisions with status, kind (MINOR/MAJOR), author and changelog                      |
+| `unicis_diff_revisions`            | Line and word level diff of two revisions                                                 |
+| `unicis_create_document`           | Create a draft document, optionally from one of 14 templates (Owner/Admin)                |
+| `unicis_create_revision`           | Save new content as a revision; fails when nothing changed                                |
+| `unicis_set_classification`        | Set PUBLIC, INTERNAL, CONFIDENTIAL or RESTRICTED                                          |
+| `unicis_assign_approvers`          | Assign approvers and auditors (AUDITOR-role users cannot approve)                         |
+| `unicis_submit_for_approval`       | Send a draft revision to its approvers                                                    |
+| `unicis_decide_approval`           | Approve or request changes (assigned approvers; a comment is required to request changes) |
+| `unicis_publish_revision`          | Publish a validated or minor revision — **requires `confirm: true`**                      |
+| `unicis_archive_document`          | Archive a document and revoke its links — **requires `confirm: true`**                    |
+| `unicis_link_document_to_tasks`    | Link a document to one or many tasks                                                      |
+| `unicis_link_task_to_documents`    | Link a task to one or many documents                                                      |
+| `unicis_unlink_document_from_task` | Remove a manual link (system approval/review links cannot be removed)                     |
+| `unicis_list_document_tasks`       | Tasks of a document, or documents of a task                                               |
+| `unicis_create_share_link`         | Create an OPEN or ROSTER link (the URL is shown once)                                     |
+| `unicis_revoke_share_link`         | Revoke a share link — **requires `confirm: true`**                                        |
+| `unicis_list_acknowledgements`     | Acknowledgement status and evidence (Owner, Admin, Auditor)                               |
+| `unicis_export_document`           | Export a revision as md or html (text); pdf, docx and odt return the download path        |
+
+No tool can create or confirm an acknowledgement: that is a human action through the emailed link (or in the app). A tool that writes nothing fails with an error instead of reporting success.
+
+**Example**
+
+```text
+Create a draft "Access Control Policy" from the access-control-policy template in team acme,
+assign Priya as approver, submit it for approval, and publish it once approved.
+```
+
+### Incident Management
+
+Each task can carry one flat incident report, identified as `INC-{taskNumber}`.
+
+| Tool                     | Description                                                              |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `unicis_get_incident`    | Read a report, or return `report: null` when none is linked              |
+| `unicis_create_incident` | Create a report using the complete `report`; fails if one already exists |
+| `unicis_update_incident` | Update only the fields supplied in `changes`                             |
+| `unicis_delete_incident` | Remove the report while retaining its task and history                   |
+
+All four tools accept `slug` and `taskNumber`. Creation additionally requires `report` with `Status`, `Classification`, `AttackType`, `Severity`, `ReporterId`, `DateOfDetection`, `Description` and `Scope`. Use a current team member's **User ID** as `ReporterId`. Dates use `YYYY-MM-DD`; detection cannot be in the future (UTC), and handling cannot precede detection. Asset names allow 200 characters; description fields allow 2000. Suspected unlawful acts and cross-border impact require details when enabled.
+
+To change only the asset, call `unicis_update_incident` with:
+
+```json
+{
+  "slug": "your-team",
+  "taskNumber": 1,
+  "changes": { "AssetName": "Updated asset" }
+}
+```
+
+Omitted fields and boolean flags remain unchanged. Send an empty string to clear an optional text or handling-date field. Required fields cannot be cleared. `changes: {}` is a validated no-op that adds no audit entry.
+
+Both operations use `/api/teams/{slug}/tasks/{taskNumber}/incident`: `POST` accepts `{ "nextReport": { ... } }` for creation only (409 if a report exists), while `PATCH` accepts `{ "changes": { ... } }` for update only (404 if no report exists). The API merges a patch with the current database report inside its transaction, validates the complete result and current reporter membership, and builds audit history from persisted state. Concurrent edits to different fields are preserved; concurrent edits to the same field use the last committed value. Clients do not supply previous values or audit metadata. Repeated unchanged updates and deletions do not duplicate history.
+
+The previous `unicis_set_incident` tool has been replaced by the separate create/update tools. Rebuild the standalone MCP package and restart the client/server process to refresh the tool list.
+
+---
+
 ### API Keys
 
 | Tool                    | Description                                                                             |
@@ -288,8 +359,11 @@ npm run build
 npm run check-types
 
 # Inspect tools interactively with the MCP Inspector
-API_BEARER_TOKEN=your-key API_BASE_URL=https://platform.unicis.tech \
-  npx @modelcontextprotocol/inspector node dist/index.js
+npx @modelcontextprotocol/inspector \
+  -e API_BASE_URL=https://platform.unicis.tech \
+  -e API_BEARER_TOKEN=your-key \
+  -e TRANSPORT=stdio \
+  node dist/index.js
 ```
 
 From the platform repository root, `npm run test:licensing-mcp` runs the isolated MCP/API/worker licensing integration suite. It requires matching `DATABASE_URL` and `LICENSEGATE_TEST_DATABASE_URL` pointing to an initialized disposable PostgreSQL database on `127.0.0.1`, named `licensegate_test_*`. It creates/deletes its own fixtures and uses no live issuer, email or Fleet service. See [licensing test setup](../../docs/licensegate/licensegate-contract-v1.en.md#isolated-storage-tests).
@@ -301,12 +375,13 @@ src/
 ├── index.ts              # HTTP/stdio transport entry point
 ├── server.ts             # MCP server factory and tool registration
 ├── services/
-│   └── api.ts            # Typed API client (apiGet / apiPost / apiPut / apiDelete)
+│   └── api.ts            # Typed API client (apiGet / apiPost / apiPut / apiPatch / apiDelete)
 └── tools/
     ├── tasks.ts           # Task CRUD, comments, attachments, controls
     ├── compliance.ts      # CSC statuses, API key management
     ├── privacy.ts         # RoPA, TIA, PIA tools
-    └── risk.ts            # Risk management tools
+    ├── risk.ts            # Risk management tools
+    └── incidents.ts       # Incident create, partial update, read and delete
 ```
 
 ---

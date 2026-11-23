@@ -1,0 +1,160 @@
+{
+  "title": "Portal de conformidade",
+  "tab": "Portal de conformidade",
+  "preview-banner": "Pré-visualização: é assim que os visitantes veem o portal. Só é visível para a sua equipa.",
+  "last-updated": "Última atualização: {{date}}",
+  "contact": "Questões de segurança e privacidade:",
+  "sections": "Secções",
+  "nav": {
+    "subprocessors": "Subcontratantes",
+    "controls": "Estado dos controlos",
+    "policies": "Políticas",
+    "privacy": "Privacidade e tratamento de dados"
+  },
+  "nothing-published": "Ainda não há nada publicado neste portal.",
+  "subprocessors": {
+    "title": "Subcontratantes e transferências de dados",
+    "hint": "Subcontratantes que tratam dados pessoais em nosso nome.",
+    "empty": "Não há subcontratantes listados.",
+    "third-country": "Transferência para país terceiro",
+    "tia-completed": "Avaliação de impacto da transferência concluída",
+    "purpose": "Finalidade do tratamento",
+    "measures": "Tipo de medidas de segurança"
+  },
+  "safeguards": {
+    "ADEQUACY": "Decisão de adequação",
+    "SCC": "Cláusulas contratuais-tipo",
+    "BCR": "Regras vinculativas para empresas",
+    "DEROGATION": "Derrogação (art. 49.º)",
+    "OTHER": "Outra garantia"
+  },
+  "marks": {
+    "OK": "Implementado",
+    "NOT_OK": "Não implementado",
+    "NA": "Não aplicável"
+  },
+  "controls": {
+    "title": "Estado dos controlos por referencial",
+    "hint": "Resumo do nosso estado de implementação. As evidências não são publicadas.",
+    "empty": "Nenhum referencial é apresentado.",
+    "show-list": "Mostrar os {{count}} controlos",
+    "legend": "Os controlos ainda não avaliados contam como não implementados.",
+    "code": "Código",
+    "control": "Controlo",
+    "status": "Estado",
+    "legend-title": "Legenda dos estados",
+    "filter-all": "Todos",
+    "search": "Pesquisar controlos",
+    "showing": "A mostrar {{shown}} de {{total}}",
+    "no-match": "Nenhum controlo corresponde."
+  },
+  "policies": {
+    "title": "Políticas públicas",
+    "empty": "Não há políticas públicas publicadas.",
+    "search": "Pesquisar políticas",
+    "no-match": "Nenhuma política corresponde.",
+    "last-reviewed": "Última revisão {{date}}",
+    "next-review": "Próxima revisão {{date}}"
+  },
+  "powered-by": "Powered by",
+  "back": "Voltar ao portal",
+  "back-to-settings": "Voltar às definições",
+  "locked": {
+    "description": "O portal de conformidade está disponível nos planos Premium e Ultimate."
+  },
+  "settings": {
+    "description": "Publique uma página pública com os seus subcontratantes, o estado dos controlos e as políticas públicas. O conteúdo vem do RoPA, TIA, CSC e Policy Lifecycle Management.",
+    "enable": "Ativar o portal de conformidade",
+    "read-only": "Apenas proprietários e administradores podem alterar estas definições.",
+    "public-link": "Ligação pública",
+    "open": "Abrir",
+    "regenerate": "Regenerar ligação",
+    "disabled-note": "Ainda não publicado: ative «Ativar o portal de conformidade» acima para tornar este link acessível. Até lá, devolve «não encontrado».",
+    "preview": "Pré-visualizar",
+    "content": "Conteúdo",
+    "show-subprocessors": "Subcontratantes e transferências",
+    "show-controls": "Estado dos controlos",
+    "show-policies": "Políticas públicas",
+    "frameworks": "Referenciais a apresentar",
+    "frameworks-hint": "Só podem ser escolhidos referenciais ativados no CSC. Sem seleção, a secção do estado dos controlos fica oculta.",
+    "contact": "Email de contacto",
+    "contact-hint": "Apresentado publicamente. Use um endereço funcional como security@example.com, não pessoal.",
+    "intro": "Texto introdutório",
+    "intro-hint": "Texto simples, até 500 caracteres ({{count}}/500).",
+    "show-privacy": "Privacidade e tratamento de dados",
+    "show-privacy-hint": "Desativado por predefinição. Publica categorias de dados, titulares e prazos de conservação resumidos do registo RoPA."
+  },
+  "exclusions": {
+    "title": "Ocultos no portal",
+    "description": "Tudo é publicado automaticamente. Oculte aqui subcontratantes ou políticas individuais.",
+    "none-subprocessors": "Nenhum subcontratante encontrado no RoPA.",
+    "none-policies": "Não há políticas públicas publicadas.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "incomplete": "Os registos RoPA incompletos não são apresentados publicamente (sem nome do destinatário):",
+    "record": "Registo RoPA n.º {{number}}",
+    "review-overdue": "Revisão em atraso: oculta no portal"
+  },
+  "enable-dialog": {
+    "title": "Publicar o seu portal de conformidade?",
+    "body": "Qualquer pessoa com a ligação pode ver o seguinte sem iniciar sessão. Pode ocultar itens, desativar secções ou desativar o portal a qualquer momento.",
+    "subprocessors": "Subcontratantes: {{count}}",
+    "frameworks": "Referenciais com estado dos controlos: {{count}}",
+    "policies": "Políticas públicas: {{count}}",
+    "confirm": "Publicar"
+  },
+  "regenerate-dialog": {
+    "title": "Regenerar a ligação pública?",
+    "body": "A ligação atual deixa de funcionar de imediato e não pode ser restaurada. Partilhe a nova ligação com quem precisar.",
+    "confirm": "Regenerar"
+  },
+  "toasts": {
+    "enabled": "O portal de conformidade está ativo.",
+    "disabled": "Portal de conformidade desativado.",
+    "saved": "Definições guardadas.",
+    "regenerated": "Foi gerada uma nova ligação pública."
+  },
+  "language": "Idioma",
+  "stats": {
+    "frameworks": "Referenciais apresentados",
+    "controls": "Controlos"
+  },
+  "assurance": {
+    "CERTIFIED": "Certificado",
+    "AUDITED": "Auditado por terceiros",
+    "SELF_ASSESSED": "Autoavaliado",
+    "IN_PROGRESS": "Em curso",
+    "EXPIRED": "Expirado",
+    "issued-by": "Emitido por {{body}}",
+    "scope": "Âmbito: {{scope}}",
+    "valid-until": "Válido até {{date}}",
+    "expired-on": "Expirou em {{date}}",
+    "note": "Autoavaliado significa a nossa própria revisão dos controlos, não uma certificação externa. O âmbito pode variar consoante o produto ou a implementação.",
+    "title": "Estado dos referenciais",
+    "description": "Indique como cada referencial foi avaliado. Sem entrada, é apresentado como autoavaliado. Entradas certificadas ou auditadas que ultrapassem a validade são apresentadas como expiradas.",
+    "status": "Nível de garantia",
+    "valid-until-label": "Válido até",
+    "body-label": "Organismo certificador / auditor",
+    "scope-label": "Âmbito (opcional)",
+    "saved": "Estado do referencial guardado.",
+    "reset": "Repor para autoavaliado",
+    "download-certificate": "Baixar certificado",
+    "certificate-label": "Certificado (PDF)",
+    "certificate-hint": "Opcional. Somente PDF, até 10 MB. Os visitantes podem baixá-lo no portal público enquanto o framework estiver certificado ou auditado de forma independente e não expirado.",
+    "certificate-save-first": "Salve primeiro o framework com este status e depois envie o certificado aqui.",
+    "certificate-remove": "Remover",
+    "certificate-hidden": "Há um certificado guardado, mas ele só é publicado enquanto o framework estiver certificado ou auditado de forma independente."
+  },
+  "privacy": {
+    "title": "Privacidade e tratamento de dados",
+    "hint": "Resumo do nosso registo de atividades de tratamento. Indica tipos de dados, não registos individuais.",
+    "categories": "Categorias de dados pessoais",
+    "subjects": "Categorias de titulares de dados",
+    "retention": "Prazos de conservação",
+    "special": "Categorias especiais de dados pessoais",
+    "no-special": "Nenhuma registada.",
+    "empty": "Nenhuma informação publicada."
+  },
+  "unicis-tagline": "GRC de código aberto para startups e PMEs. Pare de perder negócios por causa da lacuna de confiança.",
+  "unicis-learn-more": "Saiba mais"
+}

@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import env from '../env';
+import { logError } from '@/lib/logger';
 
 const resend = new Resend(env.resend.apiKey);
 
@@ -26,7 +27,7 @@ export const sendEmail = async (data: EmailData) => {
 
     return response;
   } catch (error) {
-    console.error('Error sending email:', error);
+    logError('Error sending email:', error);
     throw error;
   }
 };

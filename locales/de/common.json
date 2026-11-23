@@ -125,7 +125,7 @@
         "applications": {
           "0": "Verzeichnis von Verarbeitungstätigkeiten",
           "1": "Transfer-Folgenabschätzung",
-          "2": "Cybersicherheitskontrollen: MVSP"
+          "2": "Cybersicherheitskontrollen: MVSP + GDPR"
         },
         "features": {
           "0": "SSO & SAML",
@@ -141,8 +141,11 @@
         "applications": {
           "0": "Interaktives Awareness-Programm",
           "1": "Datenschutz-Folgenabschätzung",
-          "2": "Cybersicherheitskontrollen: MVSP + ISO27001",
-          "3": "Cybersicherheits-Risikomanagement"
+          "2": "Cybersicherheitskontrollen: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Cybersicherheits-Risikomanagement",
+          "4": "Richtlinien-Lebenszyklusmanagement",
+          "5": "Compliance-Portal (Trust Center)",
+          "6": "Vorfallmanagement"
         },
         "featuresLabel": "Aus Community",
         "features": {
@@ -158,7 +161,7 @@
         "subprice": "pro Mandant und > 6 Admins",
         "applications": {
           "0": "Checkliste für den Auftragsverarbeiter-Fragebogen",
-          "1": "Cybersicherheitskontrollen + NIST CSF2.0 Standard",
+          "1": "Cybersicherheitskontrollen: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Asset-Inventarverwaltung",
           "3": "Benchmark-Bericht",
           "4": "Checkliste zur Lieferantenbewertung",
@@ -1492,7 +1495,21 @@
       "task-commented": "Aufgabe kommentiert",
       "task-deleted": "Aufgabe gelöscht",
       "file-uploaded": "Datei hochgeladen",
-      "comment-reacted": "Kommentarreaktion"
+      "comment-reacted": "Kommentarreaktion",
+      "doc-approval-requested": "Dokumentgenehmigung angefordert",
+      "doc-approval-pending": "Erinnerung an Dokumentgenehmigung",
+      "doc-approval-decided": "Genehmigung entschieden",
+      "doc-validated": "Dokument validiert",
+      "doc-major-published": "Wesentliche Revision veröffentlicht",
+      "doc-minor-published": "Revision veröffentlicht",
+      "doc-review-due": "Dokumentprüfung fällig",
+      "doc-review-completed": "Dokumentprüfung abgeschlossen",
+      "doc-deprecated": "Dokument archiviert",
+      "doc-linked-to-task": "Dokument mit Aufgabe verknüpft",
+      "doc-share-expiring": "Freigabelink läuft ab",
+      "doc-roster-completed": "Empfängerliste vollständig",
+      "doc-ack-confirmed": "Bestätigung abgeschlossen",
+      "doc-ack-pending": "Bestätigung ausstehend"
     },
     "saved": "Benachrichtigungseinstellungen gespeichert"
   },
@@ -1739,5 +1756,19 @@
   "team-quota-exceeded": "Dieses Team hat ein Tariflimit erreicht. Wenden Sie sich an einen Teamadministrator.",
   "licensed-plan": "Lizenzierter Tarif",
   "billing-record-plan": "Abrechnungstarif",
-  "entitlement-unavailable": "Lizenzstatus nicht verfügbar"
+  "entitlement-unavailable": "Lizenzstatus nicht verfügbar",
+  "incident-management": "Vorfallsmanagement",
+  "incident": "Vorfall",
+  "incident-report": "Vorfallsbericht",
+  "incident-created": "Vorfallsbericht erstellt",
+  "incident-updated": "Vorfallsbericht aktualisiert",
+  "incident-deleted": "Vorfallsbericht gelöscht",
+  "incident-has-not-been-created-for-this-task": "Für diese Aufgabe wurde noch kein Vorfallsbericht erstellt",
+  "view-incident-management": "Vorfallsbericht anzeigen",
+  "incident-audit-logs": "Vorfallsverlauf",
+  "dashboard.banner.open-incidents_one": "{{count}} offener Vorfall",
+  "dashboard.banner.open-incidents_other": "{{count}} offene Vorfälle",
+  "pagination.label": "Seitennavigation",
+  "pagination.previous": "Zur vorherigen Seite",
+  "pagination.next": "Zur nächsten Seite"
 }

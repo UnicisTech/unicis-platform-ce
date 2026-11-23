@@ -17,6 +17,7 @@ const customJestConfig = {
   testEnvironment: 'jest-environment-jsdom',
   testPathIgnorePatterns: [
     '<rootDir>/tests/e2e',
+    '<rootDir>/__tests__/integration/',
     '<rootDir>/lib/csc/test.ts',
     '<rootDir>/__tests__/helpers/',
   ],

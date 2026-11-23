@@ -16,6 +16,7 @@ import { notificationService } from '@/lib/notifications/notification-service';
 import { getTeamRecipientsBySlug } from '@/lib/notifications/recipients';
 import { NotificationType } from '@/generated/enums';
 import { prisma } from '@/lib/prisma';
+import { logError } from '@/lib/logger';
 
 export const config = {
   api: {
@@ -84,7 +85,7 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       await fs.promises.unlink(tempFilePath);
     });
   } catch (error) {
-    console.error(error);
+    logError('Unexpected error', error);
     res.status(500).send({
       data: null,
       error: { message: 'Internal server error.' },
@@ -148,7 +149,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
             );
           }
         } catch (notificationError) {
-          console.error(
+          logError(
             'Failed to send file upload notification:',
             notificationError
           );
@@ -156,7 +157,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
 
         res.status(200).json({ url });
       } catch (error: any) {
-        console.error('Failed to save file as attachment:', error);
+        logError('Failed to save file as attachment:', error);
         if (error?.message === 'fileContentMismatch') {
           res.status(500).json({ error: { key: 'fileContentMismatch' } });
         } else {

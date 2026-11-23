@@ -4,6 +4,7 @@ import {
   requireAssetAccess,
   sendAssetAccessError,
 } from '@/lib/asset-management';
+import { headerMatchesSecret } from '@/lib/safe-equal';
 
 export default async function handler(
   req: NextApiRequest,
@@ -14,7 +15,7 @@ export default async function handler(
   }
 
   const serviceSecret = req.headers['x-fleet-secret'];
-  if (!serviceSecret || serviceSecret !== process.env.FLEET_SERVICE_SECRET) {
+  if (!headerMatchesSecret(serviceSecret, process.env.FLEET_SERVICE_SECRET)) {
     return res.status(401).json({ error: 'INVALID_SERVICE_SECRET' });
   }
 

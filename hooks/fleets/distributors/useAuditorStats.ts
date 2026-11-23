@@ -1,5 +1,6 @@
 import fleetFetcher from 'lib/fleet/fleetFetcher';
 import useSWR from 'swr';
+import { logInfo } from '@/lib/logger';
 
 export interface AuditorStats {
   total_nodes: number;
@@ -25,10 +26,7 @@ export const useAuditorStats = (
     {
       shouldRetryOnError: false,
       onError: (err) => {
-        console.log(
-          '[useAuditorStats] Error fetching auditor stats:',
-          err.message
-        );
+        logInfo('[useAuditorStats] Error fetching auditor stats:', err.message);
       },
     }
   );

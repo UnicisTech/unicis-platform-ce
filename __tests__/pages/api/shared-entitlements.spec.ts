@@ -300,7 +300,12 @@ it('returns a licensed SSR plan independent of billing and deployment flags inde
   const access = await getTeamAccess(createMockReq(), res, { slug: 'team-a' });
   expect(access?.plan).toBe('PREMIUM');
   expect(access?.entitlement.tier).toBe('PREMIUM');
-  expect(access?.teamFeatures).toEqual(env.teamFeatures);
+  expect(access?.teamFeatures).toEqual({
+    ...env.teamFeatures,
+    incidentManagement: true,
+    policyHub: true,
+    compliancePortal: true,
+  });
   expect(access?.teamFeatures).not.toBe(env.teamFeatures);
   expect(res._getHeaders()['Cache-Control']).toBe('private, no-store');
 });

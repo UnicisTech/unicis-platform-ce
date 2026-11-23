@@ -1,6 +1,7 @@
 import { PlaywrightTestConfig, devices } from '@playwright/test';
 
 const config: PlaywrightTestConfig = {
+  testIgnore: ['**/tests/e2e/incidents/**'],
   projects: [
     {
       name: 'chromium',

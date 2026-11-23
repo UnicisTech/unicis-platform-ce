@@ -1,4 +1,8 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
+export type {
+  IncidentReport,
+  IncidentReportChanges,
+} from '../incident-schema.js';
 
 export interface ApiResponse<T> {
   data: T;
@@ -152,6 +156,8 @@ export function getClient(): AxiosInstance {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        // Identifies MCP calls in the platform audit log (actor and client)
+        'X-Unicis-Client': 'unicis-mcp',
       },
       timeout: 15000,
       maxRedirects: 0,
@@ -190,6 +196,16 @@ export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   }
 }
 
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  try {
+    const res = await getClient().patch<ApiResponse<T>>(path, body);
+    if (res.data.error) throw new Error(res.data.error.message);
+    return res.data.data;
+  } catch (err) {
+    throw formatError(err);
+  }
+}
+
 export async function apiPostMultipart<T>(
   path: string,
   formData: FormData
@@ -210,6 +226,32 @@ export async function apiDelete<T>(path: string): Promise<T> {
     const res = await getClient().delete<ApiResponse<T>>(path);
     if (res.data.error) throw new Error(res.data.error.message);
     return res.data.data;
+  } catch (err) {
+    throw formatError(err);
+  }
+}
+
+export async function apiDeleteWithBody<T>(
+  path: string,
+  body: unknown
+): Promise<T> {
+  try {
+    const res = await getClient().delete<ApiResponse<T>>(path, { data: body });
+    if (res.data.error) throw new Error(res.data.error.message);
+    return res.data.data;
+  } catch (err) {
+    throw formatError(err);
+  }
+}
+
+/** Raw text download (CSV / exports) with the same auth and error mapping. */
+export async function apiGetText(path: string): Promise<string> {
+  try {
+    const res = await getClient().get<string>(path, {
+      responseType: 'text',
+      transformResponse: (d) => d,
+    });
+    return res.data;
   } catch (err) {
     throw formatError(err);
   }

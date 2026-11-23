@@ -28,6 +28,7 @@ import {
 } from '@/lib/fleet/mock/config';
 import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
 import AssetLicenseNotice from './AssetLicenseNotice';
+import { logError, logInfo } from '@/lib/logger';
 
 interface FleetConnectRequiredProps {
   user: Partial<User>;
@@ -161,7 +162,7 @@ const FleetConnectRequired = ({
               fleetPassword,
             }),
           }).catch((err) => {
-            console.error(
+            logError(
               '[FleetConnect] Failed to complete enrollment by token:',
               err
             );
@@ -176,7 +177,7 @@ const FleetConnectRequired = ({
               fleetPassword,
             }),
           }).catch((err) => {
-            console.error(
+            logError(
               '[FleetConnect] Failed to complete enrollment by email:',
               err
             );
@@ -189,7 +190,7 @@ const FleetConnectRequired = ({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ teamId }),
           }).catch((err) => {
-            console.error('[FleetConnect] Failed to sync member:', err);
+            logError('[FleetConnect] Failed to sync member:', err);
           });
 
           if (canWrite)
@@ -198,7 +199,7 @@ const FleetConnectRequired = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ teamId }),
             }).catch((err) => {
-              console.error('[FleetConnect] Failed to ensure secret:', err);
+              logError('[FleetConnect] Failed to ensure secret:', err);
             });
         }
 
@@ -216,7 +217,7 @@ const FleetConnectRequired = ({
     validationSchema: changeSchema,
     onSubmit: async ({ newPassword }) => {
       try {
-        console.log('[FleetConnect] Changing password for:', user.email);
+        logInfo('[FleetConnect] Changing Fleet password');
         const changeRes = await fetch('/api/fleet/change-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -228,17 +229,17 @@ const FleetConnectRequired = ({
 
         if (!changeRes.ok) {
           const error = await changeRes.json();
-          console.error('[FleetConnect] Password change failed:', error);
+          logError('[FleetConnect] Password change failed:', error);
           throw new Error(
             error.error || t('fleet:fleet-password-update-failed')
           );
         }
 
-        console.log(
+        logInfo(
           '[FleetConnect] Password changed successfully, logging in with new password...'
         );
         await accessFleetAccount(newPassword);
-        console.log('[FleetConnect] Login successful after password change');
+        logInfo('[FleetConnect] Login successful after password change');
 
         if (licensed && enrollmentToken) {
           await fetch('/api/fleet/enroll/complete', {
@@ -249,7 +250,7 @@ const FleetConnectRequired = ({
               fleetPassword: newPassword,
             }),
           }).catch((err) => {
-            console.error(
+            logError(
               '[FleetConnect] Failed to complete enrollment by token after password change:',
               err
             );
@@ -264,7 +265,7 @@ const FleetConnectRequired = ({
               fleetPassword: newPassword,
             }),
           }).catch((err) => {
-            console.error(
+            logError(
               '[FleetConnect] Failed to complete enrollment by email after password change:',
               err
             );
@@ -277,7 +278,7 @@ const FleetConnectRequired = ({
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ teamId }),
           }).catch((err) => {
-            console.error('[FleetConnect] Failed to sync member:', err);
+            logError('[FleetConnect] Failed to sync member:', err);
           });
 
           if (canWrite)
@@ -286,7 +287,7 @@ const FleetConnectRequired = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ teamId }),
             }).catch((err) => {
-              console.error('[FleetConnect] Failed to ensure secret:', err);
+              logError('[FleetConnect] Failed to ensure secret:', err);
             });
         }
 
@@ -295,7 +296,7 @@ const FleetConnectRequired = ({
         setVisible(false);
         setAuthOverride(true);
       } catch (error) {
-        console.error('[FleetConnect] Error in password change flow:', error);
+        logError('[FleetConnect] Error in password change flow:', error);
         toast.error(t('fleet:fleet-password-update-failed'));
       }
     },
@@ -320,7 +321,7 @@ const FleetConnectRequired = ({
         setShowBootstrap(false);
         setAuthOverride(true);
       } catch (error) {
-        console.error('[Bootstrap] Error:', error);
+        logError('[Bootstrap] Error:', error);
         toast.error(
           error instanceof Error
             ? error.message
@@ -364,7 +365,7 @@ const FleetConnectRequired = ({
       setShowForgotPassword(false);
       setVisible(false);
     } catch (error) {
-      console.log(error);
+      logInfo('Unexpected error', error);
       toast.error(t('fleet:fleet-forgot-password-failed'));
     } finally {
       setSendingResetEmail(false);

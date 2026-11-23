@@ -6,7 +6,11 @@ import {
   AlertTriangle,
   ChevronRight,
   HardDrive,
+  FileCheck2,
 } from 'lucide-react';
+import { useRouter } from 'next/router';
+import useCanAccess from 'hooks/useCanAccess';
+import { useDocumentationDashboard } from '@/hooks/useDocumentation';
 import { cn } from '@/components/shadcn/lib/utils';
 import useISO from 'hooks/useISO';
 import useCscStatuses from 'hooks/useCscStatuses';
@@ -479,6 +483,62 @@ function AssetDomainCard({
   );
 }
 
+// ── Policy Lifecycle Management domain ─────────────────────────────────────────
+// Headline is acknowledgement coverage: the number CISOs and DPOs show to
+// auditors. Members (who cannot see evidence) get the published count instead.
+function PolicyCard({ slug }: { slug: string }) {
+  const { t } = useTranslation(['common', 'documentation']);
+  const router = useRouter();
+  const { canAccess } = useCanAccess(slug);
+  const stats = useDocumentationDashboard(
+    canAccess('documentation', ['read']) ? slug : undefined
+  );
+
+  if (!stats) return null;
+
+  const { coverage } = stats;
+  const status: HealthStatus =
+    stats.total === 0
+      ? 'empty'
+      : stats.overdueReviews > 0 || (coverage && coverage.percent < 50)
+        ? 'critical'
+        : (coverage && coverage.percent < 80) || stats.dueSoonReviews > 0
+          ? 'warning'
+          : 'healthy';
+
+  const metric =
+    stats.total === 0
+      ? t('documentation:dashboard.empty')
+      : coverage
+        ? t('documentation:dashboard.coverage', { percent: coverage.percent })
+        : t('documentation:dashboard.published', { count: stats.published });
+
+  const sub =
+    stats.total === 0
+      ? t('documentation:dashboard.start')
+      : stats.overdueReviews > 0 || stats.inReview > 0
+        ? t('documentation:dashboard.attention', {
+            overdue: stats.overdueReviews,
+            waiting: stats.inReview,
+          })
+        : t('documentation:dashboard.on-track', { count: stats.published });
+
+  return (
+    <DomainCard
+      title={t('documentation:module-name', {
+        defaultValue: 'Policy Lifecycle Management',
+      })}
+      metric={metric}
+      sub={sub}
+      status={status}
+      icon={<FileCheck2 size={10} aria-hidden />}
+      active={false}
+      onClick={() => router.push(`/teams/${slug}/documentation`)}
+      actionLabel={t('documentation:dashboard.open')}
+    />
+  );
+}
+
 // ── Public export ──────────────────────────────────────────────────────────────
 export default function DomainHealthRow({
   tasks,
@@ -505,6 +565,7 @@ export default function DomainHealthRow({
         active={activeTab === 2}
         onClick={() => onTabChange(2)}
       />
+      <PolicyCard slug={slug} />
       <AssetDomainCard
         slug={slug}
         team={team}

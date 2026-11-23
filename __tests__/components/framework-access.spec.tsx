@@ -1,3 +1,7 @@
+jest.mock('hooks/useDocumentation', () => ({
+  usePolicyReferences: () => ({}),
+}));
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import CSCSettings from '@/components/team/CSCSettings';
 import IssueCscPanel from '@/components/interfaces/csc/issue-panel/CscPanel';

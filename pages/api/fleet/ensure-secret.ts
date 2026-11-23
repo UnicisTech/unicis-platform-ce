@@ -8,6 +8,8 @@ import {
   expireFleetAccessTokenCookies,
   getFleetAccessTokenFromCookieStore,
 } from '@/lib/fleet/cookies';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 /**
  * Ensures Fleet secret exists for the current user
@@ -49,8 +51,10 @@ export default async function handler(
     }
 
     // Check if secret exists
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const getRes = await fetch(
-      `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`,
+      `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
       {
         method: 'GET',
         headers: {
@@ -73,7 +77,7 @@ export default async function handler(
 
     // 403 - User doesn't have permission (e.g., member role)
     if (getRes.status === 403) {
-      console.log(
+      logInfo(
         `[EnsureSecret] User ${userId} doesn't have permission to access secret (member role)`
       );
       return res.status(200).json({ exists: false, forbidden: true });
@@ -81,8 +85,10 @@ export default async function handler(
 
     // Secret doesn't exist (404), create it
     if (getRes.status === 404) {
+      // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+      // bearer:disable javascript_lang_http_url_using_user_input
       const createRes = await fetch(
-        `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret`,
+        `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
         {
           method: 'POST',
           headers: {
@@ -94,8 +100,11 @@ export default async function handler(
 
       if (createRes.ok) {
         const secret = await createRes.json();
-        console.log(
-          `[EnsureSecret] Created secret for user ${userId} in team ${teamId}`
+        logInfo(
+          '[EnsureSecret] Created secret for user',
+          String(userId),
+          'in team',
+          String(teamId)
         );
         return res.status(201).json({ created: true, secret });
       } else {
@@ -106,7 +115,7 @@ export default async function handler(
             .json({ error: 'Fleet authentication expired' });
         }
         const errorData = await createRes.json().catch(() => ({}));
-        console.error(
+        logError(
           '[EnsureSecret] Failed to create secret:',
           createRes.status,
           errorData
@@ -119,14 +128,14 @@ export default async function handler(
 
     // Other error
     const errorText = await getRes.text();
-    console.error('[EnsureSecret] Unexpected error:', getRes.status, errorText);
+    logError('[EnsureSecret] Unexpected error:', getRes.status, errorText);
     return res.status(500).json({
       error: 'Failed to check secret existence',
       status: getRes.status,
     });
   } catch (err) {
     if (sendAssetAccessError(err, res)) return;
-    console.error('[EnsureSecret] Unhandled error:', err);
+    logError('[EnsureSecret] Unhandled error:', err);
     return res.status(500).json({
       error: 'Internal server error',
       message: err instanceof Error ? err.message : String(err),

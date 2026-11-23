@@ -112,10 +112,10 @@ Full setup guide → [Getting Started](#-getting-started)
 - [OWASP Application Security Verification Standard (ASVS) v5](https://www.unicis.tech/frameworks/owasp-asvs?mtm_campaign=GitHub%20readme)
 - [Payment Card Industry Data Security Standard (PCI DSS v4.0.1)](https://www.unicis.tech/frameworks/pci-dss?mtm_campaign=GitHub%20readme)
 - [ISO/IEC 42001:2023 — AI Management System](https://www.unicis.tech/frameworks/iso42001?mtm_campaign=GitHub%20readme)
+- [EU Cyber Resilience Act (CRA)](https://www.unicis.tech/frameworks/cra/?mtm_campaign=GitHub%20readme)
 
 ### Coming Next
 
-- EU Cyber Resilience Act (CRA)
 - EU Digital Operational Resilience Act (DORA)
 - Cloud Controls Matrix and CAIQ v4 (CSA CCM v4)
 - Trusted Information Security Assessment Exchange (TISAX)
@@ -124,6 +124,12 @@ Full setup guide → [Getting Started](#-getting-started)
 - Custom ...
 
 ## ✨ What's New
+
+**Incident Management** — record a security or privacy incident against any task: status, classification, attack type, severity, reporter, detection and handling dates, root cause, corrective and preventive actions, and legal and cross-border flags. Each report is referenced as `INC-{taskNumber}`, has its own audit history, and appears in the incident list (filters, pagination, CSV and Excel export), the task overview (INC badge), global search, and an incident panel on the Cybersecurity & compliance dashboard tab. Available through the REST API and MCP server. Premium and Ultimate plans.
+
+**Policy Lifecycle Management** — controlled documents (policies, procedures, plans, registers) with immutable revisions, minor and major versions, approvals, periodic review, links to tasks, share links, and acknowledgement tracking. Export to Markdown, HTML, PDF, DOCX, and ODT. Available through the REST API and MCP server. Premium and Ultimate plans.
+
+**Compliance Portal (Trust Center)** — publish a public page with your sub-processors, control status per framework, assurance level and certificates, and public policies, drawn from RoPA, TIA, CSC, and Policy Lifecycle Management. Seven languages, light and dark themes, a regenerable public link, and per-item hiding. Premium and Ultimate plans.
 
 **New Compliance Frameworks** — EU NIS2 Commission Implementing Regulation (EU) 2024/2690 with ENISA Technical Implementation Guidance, and the CCB CyberFundamentals Framework (CyFun) 2023-03-01. Both ship with control guidance, cross-framework mappings, and are available through the REST API and MCP server.
 
@@ -149,6 +155,10 @@ Full setup guide → [Getting Started](#-getting-started)
   <img src="public/readme/unicis-demo.gif" alt="Unicis Platform walkthrough — navigating tasks, cybersecurity controls, privacy modules, and the compliance dashboard" width="100%">
 </p>
 
+<p align="center">
+  <img src="public/readme/unicis-demo-new-modules-draft.gif" alt="Unicis Platform walkthrough — the new modules" width="100%">
+</p>
+
 ## 🤖 MCP Server — AI Assistant Integration
 
 The [Unicis MCP Server](src/mcp-server) is an open-source [Model Context Protocol](https://modelcontextprotocol.io/) server, now maintained in this repository at `src/mcp-server`, that connects AI assistants directly to Unicis Platform. Once configured, you can manage your entire GRC workflow through natural language in Claude, Cursor, VS Code Copilot, or any MCP-compatible client.
@@ -159,6 +169,8 @@ The [Unicis MCP Server](src/mcp-server) is an open-source [Model Context Protoco
 - Privacy — RoPA (Article 30), Transfer Impact Assessment (TIA), Privacy Impact Assessment (PIA/DPIA)
 - Cybersecurity Controls (CSC) — read and update maturity status across all supported frameworks
 - Risk Management — create and manage risk records with Probability × Impact scoring
+- Incident Management — read, create, update, and delete the incident report of a task (Premium and Ultimate)
+- Policy Lifecycle Management — documents, revisions, approvals, task links, share links, acknowledgements, and export (Premium and Ultimate)
 - API Key management
 
 > **Get started:** [src/mcp-server](src/mcp-server)
@@ -319,14 +331,51 @@ npm run test:e2e
 
 _Note: HTML test report is generated inside the `report` folder. Currently supported browsers for test execution `chromium` and `firefox`_
 
-#### 11. Generate SBOM
+##### Incident Management regression tests
 
-We use [syft](https://github.com/anchore/syft) tool for generating SBOM
+The isolated incident suite covers REST permissions, concurrent module updates, the incident UI lifecycle, MCP/REST consistency, and the existing RM/RPA/TIA/PIA forms on desktop and mobile. It requires Google Chrome, the standalone MCP dependencies (`npm ci --prefix src/mcp-server`), and a disposable local PostgreSQL database whose name starts with `unicis_incident_e2e_`.
 
 ```bash
-syft dir:unicis-platform -o spdx-json > sbom-spdx.json
-syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
+INCIDENT_E2E_DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/unicis_incident_e2e_local' npm run test:e2e:incidents
 ```
+
+The suite rejects other database names and remote hosts. It applies the existing Prisma schema only to this database, creates synthetic accounts and sessions, and starts its own server on port 4109 with a separate Next.js cache. It never falls back to `DATABASE_URL`. The disposable database can be dropped after the run. Artifacts and sessions are stored in the OS temporary directory; set `INCIDENT_E2E_STATE_DIR` to choose their location. This suite runs separately from `npm run test:e2e`.
+
+#### 11. Generate SBOM
+
+We use [syft](https://github.com/anchore/syft) to generate the SBOMs `sbom-cyclonedx.xml` (CycloneDX) and `sbom-spdx.json` (SPDX) in the project root:
+
+```bash
+npm run sbom         # regenerate the files if the packages changed
+npm run sbom:check   # exit 1 if they are out of date
+```
+
+The script ([scripts/sbom/generate-sbom.sh](scripts/sbom/generate-sbom.sh)) reads the lock files, so the result is the same on every machine, and it only rewrites the files when the package list changed. GitLab CI runs it on every merge request and commits the refreshed files to the branch (see below).
+
+#### 12. Security scan (Bearer)
+
+We use [Bearer](https://github.com/Bearer/bearer) for static analysis. It must report **zero findings** at every severity.
+
+```bash
+bearer scan .                                              # list findings, exit 1 if any
+bearer scan . --format html --output bearer-report.html    # HTML report
+```
+
+- Fix a finding in the code first. Suppress one only when it is a false positive, with `// bearer:disable <rule_id>` and the reason on the line above.
+- Log through `lib/logger.ts` (`logInfo`, `logWarn`, `logError`) instead of `console.*`: it removes tokens, emails, headers and response bodies from what is written.
+- Compare secrets and tokens with `lib/safe-equal.ts`, not `===`.
+- Developer tooling in `scripts/` is excluded in [bearer.yml](bearer.yml).
+
+#### 13. GitLab CI/CD gates
+
+Every merge request runs two extra jobs ([.gitlab-ci.yml](.gitlab-ci.yml)):
+
+| Job           | Stage      | What it does                                                                                                                                                                                                                                                                                            |
+| ------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bearer_scan` | `security` | Scans the code, saves `bearer-report.html` as a job artifact, shows findings in the merge request security widget, prints them in the log and **fails the pipeline if there is any finding**. It also runs on the default branch. Someone has to fix the findings and push until the scan reports zero. |
+| `sbom_syft`   | `sbom`     | Regenerates `sbom-cyclonedx.xml` and `sbom-spdx.json` with Syft and fails if they differ from the committed files. CI never pushes commits (GitLab Free has no project access tokens): run `npm run sbom` and commit the two files, or download them from the job's artifacts.                          |
+
+To make the gate binding, enable **Settings > Merge requests > Pipelines must succeed** and protect `main`. Tool versions are pinned in the `BEARER_VERSION` and `SYFT_VERSION` variables.
 
 ## Modules
 
@@ -335,6 +384,9 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - [Privacy Impact Assessment](https://www.unicis.tech/solutions/privacy/pia?mtm_campaign=GitHub)
 - [Cybersecurity Controls](https://www.unicis.tech/solutions/cybersecurity/controls?mtm_campaign=GitHub) — including export/import of Statement of Applicability (SoA) in HTML, PDF, and Excel
 - [Cybersecurity Risk Management](https://www.unicis.tech/solutions/cybersecurity/risk-management?mtm_campaign=GitHub)
+- [Incident Management](https://www.unicis.tech/solutions/cybersecurity/incident-management/?mtm_campaign=GitHub) — task-linked incident reports with audit history, filters, and export (Premium and Ultimate plans)
+- [Policy Lifecycle Management](https://www.unicis.tech/solutions/compliance/policy-lifecycle/?mtm_campaign=GitHub) — versioned policies and procedures with approvals, reviews, and acknowledgements (Premium and Ultimate plans)
+- [Compliance Portal](https://www.unicis.tech/solutions/compliance/portal/?mtm_campaign=GitHub) — public trust page with sub-processors, control status, and policies (Premium and Ultimate plans)
 - [Interactive Awareness Program](https://www.unicis.tech/solutions/compliance/awareness?mtm_campaign=GitHub) — including PeerTube embedded videos in courses
 - [REST API](https://www.unicis.tech/docs/platform/introduction?mtm_campaign=GitHub) — OpenAPI 3.0 spec with Swagger UI at `/api-docs`
 - [Notifications](https://www.unicis.tech/docs/platform/settings/?mtm_campaign=GitHub#notifications) — In-app, email, and web push
@@ -346,10 +398,8 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - Right to Erasure Request Form
 - Processor Questionnaire Checklist
 - Vendor Assessment Checklist
-- Benchmark Report — Trust Center as a public compliance page
+- Benchmark Report
 - Vendor Report
-- Incident Management
-- Document Management / Policy Lifecycle
 - KPI sparklines — trend charts on compliance score and open-risk KPI cards
 
 ## 🥇 Features
@@ -379,6 +429,9 @@ syft dir:unicis-platform -o cyclonedx-xml > sbom-cyclonedx.xml
 - REST API — OpenAPI 3.0 spec, Swagger UI at `/api-docs`
 - API Key Bearer Token authentication
 - Direction B Design System — unified card shell, panel headers, table typography, and tab bar across all modules
+- Incident Management — incident reports per task with severity, classification, audit history, filters, and export (Premium and Ultimate)
+- Policy Lifecycle Management — document revisions, approvals, periodic reviews, share links, and acknowledgements (Premium and Ultimate)
+- Compliance Portal — public trust page for sub-processors, control status, and policies (Premium and Ultimate)
 - Live Domain Health Row — real-time Data Protection, Cybersecurity, and Risk Management status on the dashboard
 - WCAG 2.1 AA Accessibility — keyboard navigation, ARIA roles, focus management, screen-reader support, 4.5:1 colour contrast
 - Fully responsive — tested at 375 px, 768 px, and 1280 px across every module and dialog
@@ -419,7 +472,10 @@ locales/
     ├── rpa.json      # Record of Processing Activities labels
     ├── tia.json      # Transfer Impact Assessment labels
     ├── pia.json      # Privacy Impact Assessment fields and risk descriptions
-    └── iap.json      # Interactive Awareness Program dashboard labels
+    ├── iap.json      # Interactive Awareness Program dashboard labels
+    ├── incident.json # Incident Management form, table, and dashboard labels
+    ├── documentation.json  # Policy Lifecycle Management labels
+    └── compliance-portal.json  # Compliance Portal settings and public page labels
 ```
 
 #### Adding a new language

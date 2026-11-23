@@ -68,6 +68,8 @@ export default async function handler(
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
+  // HTTP cache validation of a public avatar ETag, not a secret.
+  // bearer:disable javascript_lang_observable_timing
   if (req.headers['if-none-match'] === etag) {
     return res.status(304).end();
   }

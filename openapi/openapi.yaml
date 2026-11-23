@@ -41,6 +41,8 @@ tags:
     description: Control assignments and framework statuses
   - name: Risk Management (RM)
     description: Risk assessment attachments on tasks
+  - name: Incident Management
+    description: Task-linked incident reports and audit history
   - name: Privacy Impact (PIA)
     description: Privacy impact assessment attachments on tasks
   - name: Record of Processing (RPA)
@@ -53,6 +55,16 @@ tags:
     description: AI assistant
   - name: Notifications
     description: In-app notifications, read state, preferences, and push subscriptions
+  - name: Document Hub
+    description: |
+      Policy Lifecycle Management (PLM; module key `documentation`).
+      Controlled documents with immutable revisions, diff, approvals with
+      segregation of duties, periodic review, share links, email-verified and
+      in-app acknowledgements, task linking and export. Draft, in-review and
+      change-requested revisions are visible to Owner, Admin, Auditor and
+      assigned approvers only.
+  - name: Public
+    description: Unauthenticated Policy Lifecycle Management endpoints used by signer pages. Rate limited. Tokens travel in the path.
   - name: Fleet (Asset Management)
     description: |
       Endpoints backing the Asset Management module. These wrap the team's connection
@@ -73,6 +85,22 @@ components:
       description: NextAuth session cookie (browser-based)
 
   parameters:
+    docId:
+      name: docId
+      in: path
+      required: true
+      description: Document id
+      schema:
+        type: string
+        format: uuid
+    revisionId:
+      name: revisionId
+      in: path
+      required: true
+      description: Revision id
+      schema:
+        type: string
+        format: uuid
     slug:
       name: slug
       in: path
@@ -520,6 +548,214 @@ components:
       required:
         - prevRisk
         - nextRisk
+
+    IncidentReport:
+      type: object
+      additionalProperties: false
+      description: |
+        A flat incident report stored at Task.properties.incident_report.
+        The incident name is Task.title and its reference is INC-{taskNumber}.
+        Optional blank text/date fields are omitted from the stored report.
+        Flag descriptions are retained when their corresponding flag is false.
+      properties:
+        Status:
+          type: string
+          enum: [pending, start, declared, stable, active, resolved, completed]
+        Classification:
+          type: string
+          enum:
+            [
+              general,
+              confidentiality,
+              integrity,
+              availability,
+              access_control,
+              vulnerabilities,
+              technical_failure,
+              theft_or_loss,
+            ]
+        AttackType:
+          type: string
+          enum: [denial_of_service, unauthorised_access, malware, abuse, others]
+        Severity:
+          type: string
+          enum: [low, medium, high, critical]
+        AssetName:
+          type: string
+          maxLength: 200
+        ReporterId:
+          type: string
+          minLength: 1
+          description: User.id (not TeamMember.id) of a current member of the task's team. Membership is checked when saving, not when reading history.
+        DateOfDetection:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Valid YYYY-MM-DD calendar date, no later than today in UTC when saving.
+        HandlingDate:
+          type: string
+          description: Optional YYYY-MM-DD date on or after DateOfDetection. Empty string is treated as absent; future handling dates are allowed.
+          pattern: '^$|^\d{4}-\d{2}-\d{2}$'
+        Description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        Scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        RootCause:
+          type: string
+          maxLength: 2000
+        CorrectiveActions:
+          type: string
+          maxLength: 2000
+        PreventiveActions:
+          type: string
+          maxLength: 2000
+        SuspectedUnlawfulAct:
+          type: boolean
+          default: false
+        UnlawfulActDescription:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when SuspectedUnlawfulAct is true.
+        CrossBorderImpact:
+          type: boolean
+          default: false
+        CrossBorderImpactDetails:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when CrossBorderImpact is true.
+      required:
+        - Status
+        - Classification
+        - AttackType
+        - Severity
+        - ReporterId
+        - DateOfDetection
+        - Description
+        - Scope
+
+    IncidentWriteRequest:
+      type: object
+      additionalProperties: false
+      description: Create a complete report on a task with no existing report. Previous report, actor, and audit logs are server-owned and must not be supplied.
+      required: [nextReport]
+      properties:
+        nextReport:
+          $ref: '#/components/schemas/IncidentReport'
+
+    IncidentReportChanges:
+      type: object
+      additionalProperties: false
+      description: |
+        Only the fields to change. All fields are optional here; required report
+        fields must remain valid after merging with the stored report. Omitted
+        fields and flags are preserved. Empty optional strings clear a field.
+        No boolean defaults are applied to a patch. Null values are not accepted.
+      properties:
+        Status:
+          type: string
+          enum: [pending, start, declared, stable, active, resolved, completed]
+        Classification:
+          type: string
+          enum:
+            [
+              general,
+              confidentiality,
+              integrity,
+              availability,
+              access_control,
+              vulnerabilities,
+              technical_failure,
+              theft_or_loss,
+            ]
+        AttackType:
+          type: string
+          enum: [denial_of_service, unauthorised_access, malware, abuse, others]
+        Severity:
+          type: string
+          enum: [low, medium, high, critical]
+        AssetName:
+          type: string
+          maxLength: 200
+        ReporterId:
+          type: string
+          minLength: 1
+          description: User.id (not TeamMember.id) of a current member of the task's team. Membership is checked when saving, not when reading history.
+        DateOfDetection:
+          type: string
+          format: date
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          description: Valid YYYY-MM-DD calendar date, no later than today in UTC when saving.
+        HandlingDate:
+          type: string
+          description: Optional YYYY-MM-DD date on or after DateOfDetection. Empty string is treated as absent; future handling dates are allowed.
+          pattern: '^$|^\d{4}-\d{2}-\d{2}$'
+        Description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        Scope:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        RootCause:
+          type: string
+          maxLength: 2000
+        CorrectiveActions:
+          type: string
+          maxLength: 2000
+        PreventiveActions:
+          type: string
+          maxLength: 2000
+        SuspectedUnlawfulAct:
+          type: boolean
+        UnlawfulActDescription:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when SuspectedUnlawfulAct is true.
+        CrossBorderImpact:
+          type: boolean
+        CrossBorderImpactDetails:
+          type: string
+          maxLength: 2000
+          description: Nonblank text required when CrossBorderImpact is true.
+    IncidentPatchRequest:
+      type: object
+      additionalProperties: false
+      required: [changes]
+      properties:
+        changes:
+          $ref: '#/components/schemas/IncidentReportChanges'
+      example:
+        changes:
+          AssetName: Updated asset
+
+    IncidentValidationError:
+      type: object
+      properties:
+        data:
+          nullable: true
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+            issues:
+              type: array
+              items:
+                type: object
+                properties:
+                  path:
+                    type: array
+                    items:
+                      oneOf:
+                        - type: string
+                        - type: integer
+                  message:
+                    type: string
 
     ProcedureInput:
       type: object
@@ -1179,6 +1415,173 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+
+  # ─── Incident Management ─────────────────────────────────
+  /api/teams/{slug}/tasks/{taskNumber}/incident:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - name: taskNumber
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    post:
+      operationId: createIncidentReport
+      tags: [Incident Management]
+      summary: Create a task's incident report
+      description: |
+        Requires team access and task:update (OWNER, ADMIN, MEMBER; AUDITOR is read-only).
+        Use the existing task GET endpoint with task:read to retrieve the report and
+        incident_audit_logs. GET on this endpoint returns 405.
+        Report and audit changes commit together in a Serializable transaction.
+        Only creates a report when none exists; returns 409 for duplicate creation.
+        Other task properties are preserved; clients never supply audit metadata.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentWriteRequest'
+      responses:
+        '200':
+          description: Report created, including its audit history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      task:
+                        $ref: '#/components/schemas/Task'
+                  error:
+                    nullable: true
+        '400':
+          description: Invalid task parameters, report fields, or reporter membership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: An incident report already exists; use PATCH to update it
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          description: Write failed; no success event is emitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      operationId: updateIncidentReport
+      tags: [Incident Management]
+      summary: Partially update a task's incident report
+      description: |
+        Requires team access and task:update (OWNER, ADMIN, MEMBER; AUDITOR is read-only).
+        Use the existing task GET endpoint with task:read to retrieve the report and
+        incident_audit_logs. GET on this endpoint returns 405.
+        Report and audit changes commit together in a Serializable transaction.
+        Requires an existing incident report; returns 404 if the task or report is missing.
+        Merges supplied fields with the latest database report inside the transaction,
+        then validates the full result and current reporter membership.
+        Omitted fields and flags stay unchanged; empty optional strings clear a field.
+        Required fields cannot be cleared. Concurrent changes to different fields are
+        preserved; concurrent changes to the same field use the last committed value.
+        No-op updates add no audit or analytics event. Other properties are preserved.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentPatchRequest'
+      responses:
+        '200':
+          description: Report updated, including its audit history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      task:
+                        $ref: '#/components/schemas/Task'
+                  error:
+                    nullable: true
+        '400':
+          description: Invalid task parameters, report fields, or reporter membership
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IncidentValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          description: Write failed; no success event is emitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      operationId: deleteIncidentReport
+      tags: [Incident Management]
+      summary: Remove an incident report from its task
+      description: |
+        Requires team access and task:update. Does not delete the task, attachments,
+        other module data, or audit history. Repeating deletion succeeds without
+        adding a second deletion audit event. No request body is required.
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Report removed or already absent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyDataResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+        '500':
+          description: Write failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   # ─── Privacy Impact Assessment (PIA) ─────────────────────
   /api/teams/{slug}/tasks/{taskNumber}/pia:
@@ -2219,3 +2622,1364 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/BadRequest'
+
+  # ─── Document Hub (Policy Lifecycle Management) ──────────
+  /api/teams/{slug}/documentation:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: listDocumentation
+      tags: [Document Hub]
+      summary: 'List documents'
+      description: 'Filters: status, visibility, type, classification, ownerId, search, overdue. 15 per page, `updatedAt` descending. Members see published documents only.'
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [DRAFT, PUBLISHED, ARCHIVED] },
+          }
+        - {
+            name: visibility,
+            in: query,
+            schema: { type: string, enum: [PRIVATE, PUBLIC] },
+          }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: classification, in: query, schema: { type: string } }
+        - { name: ownerId, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: overdue, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: createDocumentation
+      tags: [Document Hub]
+      summary: 'Create a document'
+      description: 'Requires `documentation:create`. Optionally from a template (`templateKey`).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                templateKey: { type: string }
+                type: { type: string }
+                classification: { type: string }
+                language: { type: string }
+                content: { type: string }
+                reviewCycle: { type: string, nullable: true }
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: getDocumentation
+      tags: [Document Hub]
+      summary: 'Get a document with its current, published and open revisions'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      operationId: updateDocumentation
+      tags: [Document Hub]
+      summary: 'Update document metadata'
+      description: 'Type, classification, language, visibility, owner, review cycle and date. Reclassifying away from Public switches public visibility off and revokes links that no longer comply.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { type: string }
+                classification: { type: string }
+                visibility: { type: string, enum: [PRIVATE, PUBLIC] }
+                ownerId: { type: string, nullable: true }
+                reviewCycle: { type: string, nullable: true }
+                reviewDate: { type: string, format: date-time, nullable: true }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: deleteDocumentation
+      tags: [Document Hub]
+      summary: 'Delete a never-published document'
+      description: 'Only drafts that never had a published revision, acknowledgement, approval, review or system task link. Otherwise returns 409; archive instead.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/archive:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    post:
+      operationId: archiveDocumentation
+      tags: [Document Hub]
+      summary: 'Archive a document'
+      description: 'Revokes active share links, sets visibility PRIVATE and deprecates revisions.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationRevisions
+      tags: [Document Hub]
+      summary: 'List revisions visible to the caller'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: createDocumentationRevision
+      tags: [Document Hub]
+      summary: 'Save a new revision'
+      description: 'Every explicit save creates a revision. Returns `unchanged: true` and creates nothing when content is identical. Fails with 409 `REVISION_CONFLICT` when `baseVersionNumber` is stale and `REVISION_LOCKED` while the open revision is in review.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title: { type: string }
+                content: { type: string }
+                changelog: { type: string }
+                kind: { type: string, enum: [MINOR, MAJOR] }
+                baseVersionNumber: { type: integer }
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    get:
+      operationId: getDocumentationRevision
+      tags: [Document Hub]
+      summary: 'Get one revision'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}/submit:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    post:
+      operationId: submitDocumentationRevision
+      tags: [Document Hub]
+      summary: 'Submit a revision for approval'
+      description: 'Needs at least one approver other than the author (when segregation of duties is on) and a changelog. Creates a system APPROVAL task.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                changelog: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    post:
+      operationId: decideDocumentationApproval
+      tags: [Document Hub]
+      summary: 'Approve or request changes'
+      description: 'Assigned approvers only. One rejection returns the revision to CHANGE_REQUESTED (comment required). All approvals validate it.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [APPROVED, REJECTED] }
+                comment: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}/publish:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    post:
+      operationId: publishDocumentationRevision
+      tags: [Document Hub]
+      summary: 'Publish a validated or minor revision'
+      description: 'A major revision must be validated first. Mirrors the current revision into the document.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}/withdraw:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    post:
+      operationId: withdrawDocumentationSubmission
+      tags: [Document Hub]
+      summary: 'Withdraw a submission'
+      description: 'Supersedes the locked revision with a new draft so history is preserved.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/revisions/{revisionId}/attachments:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+      - $ref: '#/components/parameters/revisionId'
+    get:
+      operationId: getDocumentationRevisionAttachments
+      tags: [Document Hub]
+      summary: 'List or download revision files'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: uploadDocumentationRevisionAttachment
+      tags: [Document Hub]
+      summary: 'Attach a file to a draft revision'
+      description: 'multipart/form-data. Drafts only; files are frozen on publish and included in the content hash.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: deleteDocumentationRevisionAttachment
+      tags: [Document Hub]
+      summary: 'Remove a file from a draft revision'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - $ref: '#/components/parameters/revisionId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/diff:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: diffDocumentationRevisions
+      tags: [Document Hub]
+      summary: 'Diff two revisions'
+      description: 'Line and word level differences of title and content. Files have no inline diff.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - {
+            name: from,
+            in: query,
+            required: true,
+            schema: { type: string, format: uuid },
+          }
+        - {
+            name: to,
+            in: query,
+            required: true,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/approvers:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationApprovers
+      tags: [Document Hub]
+      summary: 'List approvers and auditors'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      operationId: assignDocumentationApprovers
+      tags: [Document Hub]
+      summary: 'Assign approvers and auditors'
+      description: 'Users with the AUDITOR team role cannot be approvers.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [approverIds]
+              properties:
+                approverIds: { type: array, items: { type: string } }
+                auditorIds: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/review:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationReviews
+      tags: [Document Hub]
+      summary: 'List periodic reviews'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: completeDocumentationReview
+      tags: [Document Hub]
+      summary: 'Complete a periodic review'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome: { type: string, enum: [NO_CHANGE, CHANGE_NEEDED] }
+                note: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      operationId: setDocumentationReviewCycle
+      tags: [Document Hub]
+      summary: 'Set the review cycle and date'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewCycle]
+              properties:
+                reviewCycle:
+                  {
+                    type: string,
+                    enum: [quarterly, biannual, annual],
+                    nullable: true,
+                  }
+                reviewDate: { type: string, format: date-time, nullable: true }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationTasks
+      tags: [Document Hub]
+      summary: 'Tasks linked to a document'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: linkDocumentationTasks
+      tags: [Document Hub]
+      summary: 'Link one or many tasks'
+      description: 'Needs `documentation:read` and `task:update`. Already linked tasks are skipped. Returns `created` and `skipped`.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taskNumbers]
+              properties:
+                taskNumbers:
+                  { type: array, maxItems: 200, items: { type: integer } }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: unlinkDocumentationTask
+      tags: [Document Hub]
+      summary: 'Unlink a task'
+      description: 'Only REFERENCE links. APPROVAL and REVIEW links are system links and return 409.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [taskNumber]
+              properties:
+                taskNumber: { type: integer }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/tasks/{taskNumber}/documentation:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/taskNumber'
+    get:
+      operationId: listTaskDocumentation
+      tags: [Document Hub]
+      summary: 'Documents linked to a task'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: linkTaskDocumentation
+      tags: [Document Hub]
+      summary: 'Link one or many documents to a task'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [docIds]
+              properties:
+                docIds: { type: array, maxItems: 200, items: { type: string } }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: unlinkTaskDocumentation
+      tags: [Document Hub]
+      summary: 'Unlink a document from a task'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [docId]
+              properties:
+                docId: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/share-links:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationShareLinks
+      tags: [Document Hub]
+      summary: 'List share links'
+      description: 'Requires `documentation:share`.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: createDocumentationShareLink
+      tags: [Document Hub]
+      summary: 'Create a share link'
+      description: 'The URL is returned once; only a hash is stored. Disabled when email is not configured. Confidential documents cannot use OPEN links; Restricted documents cannot be shared.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: { type: string, enum: [OPEN, ROSTER] }
+                revisionId: { type: string, nullable: true }
+                expiresAt: { type: string, format: date-time, nullable: true }
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: revokeDocumentationShareLink
+      tags: [Document Hub]
+      summary: 'Revoke a share link'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shareLinkId]
+              properties:
+                shareLinkId: { type: string }
+                confirm: { type: boolean }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/recipients:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationRecipients
+      tags: [Document Hub]
+      summary: 'List the roster of a share link'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - {
+            name: shareLinkId,
+            in: query,
+            required: true,
+            schema: { type: string },
+          }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: addDocumentationRecipient
+      tags: [Document Hub]
+      summary: 'Add one recipient'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shareLinkId, name, email]
+              properties:
+                shareLinkId: { type: string }
+                name: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '201':
+          description: Created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    delete:
+      operationId: removeDocumentationRecipient
+      tags: [Document Hub]
+      summary: 'Remove a recipient without acknowledgements'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/recipients/template:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: downloadDocumentationRosterTemplate
+      tags: [Document Hub]
+      summary: 'Download the roster CSV template (name,email)'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/recipients/import:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    post:
+      operationId: importDocumentationRecipients
+      tags: [Document Hub]
+      summary: 'Validate or import roster CSV'
+      description: '`commit: false` returns a preview with invalid and duplicate rows; `commit: true` imports the valid rows.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shareLinkId, csv]
+              properties:
+                shareLinkId: { type: string }
+                csv: { type: string }
+                commit: { type: boolean }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/recipients/invite:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    post:
+      operationId: inviteDocumentationRecipients
+      tags: [Document Hub]
+      summary: 'Send personal links to uninvited recipients'
+      description: 'API and MCP callers must pass `confirm: true`.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shareLinkId]
+              properties:
+                shareLinkId: { type: string }
+                confirm: { type: boolean }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/acknowledgements:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationAcknowledgements
+      tags: [Document Hub]
+      summary: 'List acknowledgements (or CSV with `format=csv`)'
+      description: 'Requires `documentation:view_acknowledgements` (Owner, Admin, Auditor).'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - { name: format, in: query, schema: { type: string, enum: [csv] } }
+        - { name: version, in: query, schema: { type: integer } }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [pending, confirmed, expired] },
+          }
+        - {
+            name: source,
+            in: query,
+            schema: { type: string, enum: [LINK_OPEN, LINK_ROSTER, IN_APP] },
+          }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    post:
+      operationId: acknowledgeDocumentationInApp
+      tags: [Document Hub]
+      summary: 'Acknowledge the latest published revision in the app'
+      description: 'Identity comes from the session. Source IN_APP. A new major revision asks again.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/export:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: exportDocumentation
+      tags: [Document Hub]
+      summary: 'Export a revision'
+      description: 'Footer shows only the export date and the version. Members export published revisions only.'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+        - {
+            name: revisionId,
+            in: query,
+            schema: { type: string, format: uuid },
+          }
+        - {
+            name: format,
+            in: query,
+            required: true,
+            schema: { type: string, enum: [pdf, docx, odt, md, html] },
+          }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/controls:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationControls
+      tags: [Document Hub]
+      summary: 'Controls a document covers'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      operationId: setDocumentationControls
+      tags: [Document Hub]
+      summary: 'Map a document to framework controls'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [controls]
+              properties:
+                controls:
+                  {
+                    type: array,
+                    items:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            framework: { type: string },
+                            controlId: { type: string },
+                          },
+                      },
+                  }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/{docId}/audit:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+      - $ref: '#/components/parameters/docId'
+    get:
+      operationId: listDocumentationAuditTrail
+      tags: [Document Hub]
+      summary: 'Audit trail of a document'
+      parameters:
+        - $ref: '#/components/parameters/docId'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/settings:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: getDocumentationSettings
+      tags: [Document Hub]
+      summary: 'Team rules for approvals and retention'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+    put:
+      operationId: updateDocumentationSettings
+      tags: [Document Hub]
+      summary: 'Update team rules'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                requireMinorApproval: { type: boolean }
+                segregationOfDuties: { type: boolean }
+                retentionYears: { type: integer }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/privacy:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    post:
+      operationId: anonymizeDocumentationAcknowledgements
+      tags: [Document Hub]
+      summary: 'Anonymize one person acknowledgements (erasure request)'
+      description: 'Removes name, email, IP and user agent; hashes, timestamps and counts stay.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, confirm]
+              properties:
+                email: { type: string, format: email }
+                confirm: { type: boolean }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/pending-acknowledgements:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: listPendingDocumentationAcknowledgements
+      tags: [Document Hub]
+      summary: 'Published documents the caller has not acknowledged'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/search:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: searchDocumentation
+      tags: [Document Hub]
+      summary: 'Search documents by title, slug and content'
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/teams/{slug}/documentation/dashboard:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: getDocumentationDashboard
+      tags: [Document Hub]
+      summary: Dashboard figures for Policy Lifecycle Management
+      description: Published, in review, overdue and due-soon counts, and acknowledgement coverage (valid acknowledgements of non-auditor members across published documents). Coverage is null for Members.
+      responses:
+        '200':
+          description: Success
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/teams/{slug}/documentation/counts:
+    parameters:
+      - $ref: '#/components/parameters/slug'
+    get:
+      operationId: getDocumentationCounts
+      tags: [Document Hub]
+      summary: 'Document totals, overdue reviews and per-task link counts'
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/public/documentation/acknowledge:
+    post:
+      operationId: requestDocumentationAcknowledgement
+      tags: [Public]
+      summary: 'Request an email-verified acknowledgement'
+      description: 'Stores a pending acknowledgement and emails a single-use confirmation link valid for 48 hours. The response never reveals whether the email was used. Rate limited by IP and email.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, name, email, consent]
+              properties:
+                token: { type: string }
+                name: { type: string }
+                email: { type: string, format: email }
+                consent: { type: boolean }
+                locale: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/public/documentation/confirm:
+    post:
+      operationId: confirmDocumentationAcknowledgement
+      tags: [Public]
+      summary: 'Confirm an acknowledgement'
+      description: 'POST only. Opening the emailed link never confirms, so email scanners cannot create false confirmations. Idempotent.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmToken]
+              properties:
+                confirmToken: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'
+
+  /api/public/documentation/roster-confirm:
+    post:
+      operationId: confirmDocumentationRosterAcknowledgement
+      tags: [Public]
+      summary: 'Confirm as a roster recipient'
+      description: 'The personal link is the email verification.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, consent]
+              properties:
+                token: { type: string }
+                consent: { type: boolean }
+                locale: { type: string }
+      responses:
+        '200':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '405':
+          $ref: '#/components/responses/MethodNotAllowed'

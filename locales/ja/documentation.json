@@ -1,0 +1,606 @@
+{
+  "module-name": "Policy Lifecycle Management",
+  "module-subtitle": "ポリシーライフサイクル管理",
+  "create-document": "文書を作成",
+  "create": "作成",
+  "edit": "編集",
+  "publish": "公開",
+  "published": "リビジョンを公開しました。",
+  "archive": "アーカイブ",
+  "archived": "文書をアーカイブしました。",
+  "details": "詳細",
+  "overdue": "期限超過",
+  "overdue-reviews": "期限超過のレビュー",
+  "search-placeholder": "文書を検索",
+  "no-results": "条件に一致する文書はありません。",
+  "no-visible-revision": "まだ閲覧できるリビジョンがありません。",
+  "opens-in-new-tab": "(新しいタブで開きます)",
+  "pagination": "ページ送り",
+  "page-of": "{{page}} / {{total}} ページ",
+  "previous": "前へ",
+  "empty": {
+    "title": "文書はまだありません",
+    "description": "ポリシー、手順、計画を作成し、承認者のレビューを経て版を公開し、確認記録を集めます。"
+  },
+  "wizard": {
+    "select-template": "テンプレートを選択",
+    "enter-title": "タイトルを入力",
+    "review": "確認",
+    "description": "テンプレートから3ステップで文書を作成します。",
+    "recommended": "推奨",
+    "template": "テンプレート"
+  },
+  "field": {
+    "title": "タイトル",
+    "type": "種類",
+    "classification": "分類",
+    "status": "ステータス",
+    "owner": "責任者",
+    "language": "言語",
+    "content": "内容",
+    "changelog": "変更履歴"
+  },
+  "column": {
+    "title": "タイトル",
+    "type": "種類",
+    "classification": "分類",
+    "status": "ステータス",
+    "version": "バージョン",
+    "owner": "責任者",
+    "review-date": "レビュー日",
+    "linked-tasks": "関連タスク",
+    "updated": "更新日",
+    "author": "作成者",
+    "date": "日付",
+    "changelog": "変更履歴",
+    "task": "タスク",
+    "due-date": "期限",
+    "link-type": "リンク種別",
+    "actions": "操作",
+    "name": "名前",
+    "email": "メール",
+    "source": "取得元",
+    "requested": "依頼日時",
+    "confirmed": "確認日時",
+    "ip": "IPアドレス"
+  },
+  "type": {
+    "POLICY": "ポリシー",
+    "PROCEDURE": "手順",
+    "PROCESS": "プロセス",
+    "PLAN": "計画",
+    "REGISTER": "台帳",
+    "RECORD": "記録",
+    "REPORT": "報告書",
+    "TEMPLATE": "テンプレート"
+  },
+  "classification": {
+    "PUBLIC": "公開",
+    "INTERNAL": "社内",
+    "CONFIDENTIAL": "機密",
+    "RESTRICTED": "極秘"
+  },
+  "status": {
+    "DRAFT": "下書き",
+    "PUBLISHED": "公開済み",
+    "ARCHIVED": "アーカイブ済み"
+  },
+  "revision-status": {
+    "DRAFT": "下書き",
+    "IN_REVIEW": "レビュー中",
+    "CHANGE_REQUESTED": "修正依頼あり",
+    "VALIDATED": "承認済み",
+    "PUBLISHED": "公開済み",
+    "DEPRECATED": "廃止"
+  },
+  "kind": {
+    "MINOR": "軽微",
+    "MAJOR": "重要"
+  },
+  "tab": {
+    "content": "内容",
+    "history": "履歴",
+    "approvals": "承認",
+    "linked-tasks": "関連タスク",
+    "sharing": "共有",
+    "acknowledgements": "確認記録"
+  },
+  "templates": {
+    "empty": "空白",
+    "information-security-policy": "情報セキュリティポリシー",
+    "incident-report": "インシデント報告書",
+    "vulnerability-report": "脆弱性報告書",
+    "acceptable-use-policy": "利用規程",
+    "access-control-policy": "アクセス制御ポリシー",
+    "backup-recovery-policy": "バックアップ・復旧ポリシー",
+    "data-protection-policy": "データ保護ポリシー",
+    "incident-response-procedure": "インシデント対応手順",
+    "business-continuity-plan": "事業継続計画",
+    "supplier-security-policy": "サプライヤーセキュリティポリシー",
+    "change-management-procedure": "変更管理手順",
+    "data-retention-policy": "データ保持ポリシー",
+    "cryptography-policy": "暗号化ポリシー"
+  },
+  "editor": {
+    "title": "バージョン{{version}}から編集",
+    "empty": "この文書にはまだ内容がありません。",
+    "revision-kind": "リビジョンの種類",
+    "kind-help": {
+      "MINOR": "誤字などの小さな修正。承認なしで公開でき、既存の確認記録は有効なままです。",
+      "MAJOR": "実質的な変更。公開前に承認が必要で、全員が再度確認します。"
+    },
+    "save-revision": "リビジョンを保存",
+    "saved": "リビジョンを保存しました。",
+    "no-changes": "保存する変更はありません。",
+    "show-diff": "変更を表示",
+    "hide-diff": "変更を非表示",
+    "restored": "このブラウザーの未保存テキストを復元しました。",
+    "discard-local": "破棄",
+    "files": "ファイル",
+    "add-file": "ファイルを追加",
+    "file-added": "下書きにファイルを追加しました。",
+    "remove-file": "{{name}}を削除",
+    "files-help": "ファイルはこの下書きリビジョンに属し、公開時に固定されます。"
+  },
+  "diff": {
+    "added": "追加:",
+    "removed": "削除:",
+    "no-changes": "差分はありません。",
+    "summary": "{{additions}}行追加、{{removals}}行削除"
+  },
+  "history": {
+    "title": "リビジョン履歴",
+    "revision": "リビジョン",
+    "compare": "リビジョンを比較",
+    "from": "比較元",
+    "to": "比較先",
+    "need-two": "比較には2つ以上のリビジョンが必要です。",
+    "group": {
+      "published": "公開済み",
+      "in_review": "レビュー中",
+      "drafts": "下書き"
+    }
+  },
+  "approvals": {
+    "people": "承認者と監査人",
+    "approvers": "承認者",
+    "auditors": "監査人",
+    "role-APPROVER": "承認者",
+    "role-AUDITOR": "監査人",
+    "none-assigned": "承認者または監査人がまだ割り当てられていません。",
+    "select-approvers": "承認者を選択",
+    "select-auditors": "監査人を選択",
+    "auditor-note": "レビューの独立性を保つため、監査人ロールのユーザーは承認できません。",
+    "request": "承認を依頼",
+    "request-description": "承認者を選び、変更履歴を入力して、リビジョンを承認に提出します。",
+    "step-approvers": "承認者",
+    "step-changelog": "変更履歴",
+    "step-confirm": "確認",
+    "submit": "承認に提出",
+    "submitted": "承認に提出しました。",
+    "current-review": "現在のレビュー",
+    "no-open": "レビュー待ちのリビジョンはありません。",
+    "comment": "コメント",
+    "approve": "承認",
+    "request-changes": "修正を依頼",
+    "decision-APPROVED": "承認",
+    "decision-REJECTED": "修正依頼",
+    "decision-saved": "決定を記録しました。",
+    "withdraw": "提出を取り下げ",
+    "withdrawn": "提出を取り下げ、新しい下書きを作成しました。",
+    "edit-to-resubmit": "コメントに沿って文書を編集し、再度承認を依頼してください。",
+    "changes-requested-banner": "承認者から修正依頼がありました。コメントに沿ってこの下書きを編集してください。"
+  },
+  "review": {
+    "title": "定期レビュー",
+    "next": "次回レビュー: {{date}}",
+    "not-scheduled": "レビューは予定されていません。",
+    "cycle": "レビュー周期",
+    "cycle-none": "周期なし",
+    "cycle-quarterly": "四半期ごと",
+    "cycle-biannual": "半年ごと",
+    "cycle-annual": "年1回",
+    "date": "次回レビュー日",
+    "cycle-saved": "レビュー予定を保存しました。",
+    "complete": "レビューを完了",
+    "complete-description": "定期レビューの結果を記録します。",
+    "outcome": "結果",
+    "outcome-NO_CHANGE": "変更不要",
+    "outcome-CHANGE_NEEDED": "変更が必要(下書きを作成)",
+    "note": "メモ",
+    "completed": "レビューを記録しました。"
+  },
+  "audit": {
+    "title": "監査証跡",
+    "action": {
+      "document": {
+        "created": "文書を作成",
+        "updated": "詳細を更新",
+        "archived": "文書をアーカイブ",
+        "deleted": "文書を削除",
+        "approvers_assigned": "承認者を割り当て",
+        "task_linked": "タスクを関連付け",
+        "task_unlinked": "タスクの関連付けを解除",
+        "controls_set": "コントロールをマッピング",
+        "review_cycle_set": "レビュー周期を設定",
+        "review_completed": "レビューを完了",
+        "exported": "文書をエクスポート"
+      },
+      "revision": {
+        "created": "リビジョンを保存",
+        "submitted": "承認に提出",
+        "withdrawn": "提出を取り下げ",
+        "decision": "承認の決定",
+        "published": "リビジョンを公開"
+      },
+      "share": {
+        "created": "共有リンクを作成",
+        "revoked": "共有リンクを無効化"
+      },
+      "roster": {
+        "recipient_added": "宛先を追加",
+        "imported": "名簿をインポート",
+        "invited": "招待を送信"
+      },
+      "acknowledgement": {
+        "confirmed": "確認を完了",
+        "in_app": "アプリ内で確認"
+      },
+      "acknowledgements": {
+        "exported": "確認記録をエクスポート",
+        "anonymized": "確認記録を匿名化"
+      },
+      "settings": {
+        "updated": "設定を更新"
+      }
+    }
+  },
+  "linking": {
+    "title": "関連タスク",
+    "tasks": "タスク",
+    "documents": "文書",
+    "link-tasks": "タスクを関連付け",
+    "link-tasks-description": "1つ以上のタスクを選択します。関連付け済みのタスクはスキップされます。",
+    "link-n-tasks": "{{count}}件のタスクを関連付け",
+    "select-tasks": "タスクを検索して選択",
+    "create-task": "タスクを作成",
+    "none": "この文書に関連付けられたタスクはありません。",
+    "unlink-task": "タスク{{task}}の関連付けを解除",
+    "unlinked": "関連付けを解除しました。",
+    "result": "{{created}}件を関連付け、{{skipped}}件は関連付け済み。",
+    "type-REFERENCE": "参照",
+    "type-APPROVAL": "承認",
+    "type-REVIEW": "レビュー",
+    "system-link": "システムリンクです。承認またはレビューの完了時に終了します。",
+    "linked-documents": "関連文書",
+    "link-document": "文書を関連付け",
+    "link-document-description": "このタスクに関連付ける文書を1つ以上選択します。",
+    "link-n-documents": "{{count}}件の文書を関連付け",
+    "select-documents": "文書を検索して選択",
+    "create-and-link": "作成して関連付け",
+    "created-and-linked": "文書を作成して関連付けました。",
+    "none-for-task": "このタスクに関連付けられた文書はありません。",
+    "open": "(文書を開く)",
+    "unlink-document": "文書「{{title}}」の関連付けを解除",
+    "documents-count": "関連文書{{count}}件"
+  },
+  "sharing": {
+    "public-page": "公開ページ",
+    "public-help": "安定した公開ページに、公開分類の文書の現在の公開リビジョンを表示します。",
+    "public-requires": "公開済みで分類が「公開」の文書のみ公開できます。",
+    "make-public": "公開にする",
+    "make-private": "非公開にする",
+    "visibility-saved": "公開設定を更新しました。",
+    "links": "共有リンク",
+    "create": "共有リンクを作成",
+    "create-description": "プラットフォーム外の人と文書を共有し、確認記録を集めます。",
+    "mode": "アクセス方式",
+    "mode-OPEN": "オープンリンク",
+    "mode-OPEN-help": "リンクを知っている人は誰でも閲覧でき、メールを確認して確認記録を残せます。",
+    "mode-ROSTER": "指名名簿",
+    "mode-ROSTER-help": "指名された宛先ごとに個別リンクをメールで送ります。",
+    "open-not-allowed": "機密文書ではオープンリンクを使えません。",
+    "revision": "リビジョン",
+    "latest": "常に最新の公開版",
+    "pinned": "固定リビジョン",
+    "expiry": "有効期限(任意)",
+    "expires": "{{date}}に失効",
+    "confirmed-count": "{{count}}件確認済み",
+    "active": "有効",
+    "inactive": "無効",
+    "revoke": "無効化",
+    "revoke-confirm": "リンクは直ちに使えなくなります。収集済みの確認記録は保持されます。",
+    "copy-once": "今すぐリンクをコピーしてください。セキュリティのため一度だけ表示されます。",
+    "link-url": "共有リンク",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました。",
+    "none": "共有リンクはまだありません。",
+    "disabled-no-email": "この環境ではメールが設定されていないため、共有は無効です。",
+    "not-published": "共有する前に文書を公開してください。",
+    "restricted": "極秘文書はチーム外に共有できません。",
+    "roster-created": "名簿を作成しました。下で宛先を追加(またはCSVをインポート)し、招待を送信してください。各自に個別リンクがメールで届きます。",
+    "roster-not-applicable": "確認の対象はポリシー、手順、プロセスのみのため、名簿もそれらでのみ利用できます。"
+  },
+  "roster": {
+    "title": "名簿",
+    "name": "名前",
+    "email": "メール",
+    "add": "宛先を追加",
+    "import": "名簿をインポート",
+    "import-description": "CSVをアップロードし、検証結果を確認してから招待を送信します。",
+    "step-upload": "アップロード",
+    "step-preview": "プレビュー",
+    "step-send": "送信",
+    "download-template": "CSVテンプレートをダウンロード",
+    "csv-file": "CSVファイル",
+    "csv-paste": "またはCSVテキストを貼り付け",
+    "csv-required": "先にCSVファイルまたはテキストを追加してください。",
+    "nothing-to-import": "インポートできる有効な行がありません。",
+    "preview-summary": "有効{{valid}}行、却下{{invalid}}行。",
+    "line": "{{line}}行目",
+    "error-INVALID_EMAIL": "有効なメールアドレスを入力してください。",
+    "error-DUPLICATE": "ファイル内でメールが重複しています。",
+    "error-EXISTING": "すでに名簿にあります。",
+    "error-MISSING_NAME": "名前がありません。",
+    "send": "招待を送信",
+    "send-help": "宛先を保存しました。各自の個別リンクをメールで送信します。",
+    "invited": "招待{{sent}}件を送信、{{failed}}件が失敗しました。",
+    "progress": "{{total}}人中{{confirmed}}人が確認済み",
+    "progress-label": "名簿の進捗: {{total}}人中{{confirmed}}人が確認済み",
+    "col-name": "名前",
+    "col-email": "メール",
+    "col-invited": "招待日",
+    "col-status": "ステータス"
+  },
+  "ack": {
+    "title": "確認記録",
+    "all": "すべて",
+    "pending": "保留中",
+    "confirmed": "確認済み",
+    "expired": "期限切れ",
+    "source-LINK_OPEN": "オープンリンク",
+    "source-LINK_ROSTER": "名簿リンク",
+    "source-IN_APP": "アプリ内",
+    "export-csv": "CSVをエクスポート",
+    "none": "一致する確認記録はありません。",
+    "progress": "確認済み{{confirmed}}件、保留{{pending}}件",
+    "progress-label": "確認の進捗: {{total}}件中{{confirmed}}件が確認済み",
+    "banner-label": "確認が必要です",
+    "banner": "{{title}} バージョン{{version}}を確認してください",
+    "consent": "「{{title}}」バージョン{{version}}を読み、同意します。",
+    "acknowledge": "確認する",
+    "thanks": "ありがとうございます。確認を記録しました。",
+    "not-a-signature": "これは確認であり、適格電子署名ではありません。",
+    "dashboard-pending": "確認待ちの文書が{{count}}件あります",
+    "auditor-note": "監査人はポリシーの確認を行いません。関連タスクにコメントや提案を追加してください。"
+  },
+  "export": {
+    "title": "エクスポート",
+    "format": "エクスポート形式",
+    "download": "ダウンロード",
+    "version": "バージョン",
+    "format-pdf": "PDF",
+    "format-docx": "Word (.docx)",
+    "format-odt": "OpenDocument (.odt)",
+    "format-md": "Markdown (.md)",
+    "format-html": "HTML"
+  },
+  "confirm": {
+    "publish-title": "このリビジョンを公開しますか?",
+    "publish-body": "現在のバージョンになり、公開中の版を置き換えます。重要なリビジョンでは全員に再確認を求めます。",
+    "publish-action": "公開",
+    "archive-title": "この文書をアーカイブしますか?",
+    "archive-body": "アーカイブした文書は編集できません。共有リンクは無効化され、公開設定はオフになります。",
+    "archive-action": "アーカイブ",
+    "delete-title": "この文書を削除しますか?",
+    "delete-body": "一度も公開されていない文書のみ削除できます。この操作は元に戻せません。",
+    "delete-action": "削除"
+  },
+  "settings": {
+    "title": "Policy Lifecycle Managementの設定",
+    "description": "承認と保持に関するチーム共通のルールです。",
+    "approval-rules": "承認ルール",
+    "require-minor-approval": "軽微なリビジョンも承認を必須にする",
+    "segregation": "作成者は自分のリビジョンを承認できない(職務分掌)",
+    "retention": "アーカイブ後の保持期間(年)",
+    "retention-help": "この期間後、確認記録の個人データは匿名化されます。ハッシュ、タイムスタンプ、件数は保持されます。",
+    "saved": "設定を保存しました。"
+  },
+  "public": {
+    "unavailable-title": "このページは利用できません",
+    "unavailable-body": "リンクが無効、期限切れ、または取り消されています。",
+    "version": "バージョン{{version}}",
+    "acknowledge": "この文書を確認する",
+    "name": "お名前",
+    "email": "メールアドレス",
+    "name-required": "お名前を入力してください。",
+    "consent-required": "確認のためチェックボックスをオンにしてください。",
+    "hello": "{{name}}さん、こんにちは",
+    "send-link": "確認リンクを送信",
+    "check-email": "アドレスが有効な場合、確認リンクを送信しました。リンクは48時間、1回のみ有効です。",
+    "confirm": "確認する",
+    "confirm-title": "確認の完了",
+    "confirm-body": "{{name}}さん、「確認する」を押して「{{title}}」バージョン{{version}}を確認してください。",
+    "confirmed": "ありがとうございます。確認が完了しました。受領メールを送信しました。",
+    "already-confirmed": "確認はすでに完了しています。",
+    "link-expired": "この確認リンクは期限切れです。文書のリンクを開き直して新しいリンクを依頼してください。",
+    "error": "問題が発生しました。もう一度お試しください。"
+  },
+  "errors": {
+    "GENERIC": "問題が発生しました。",
+    "VALIDATION": "入力内容に誤りがあります。",
+    "title-required": "タイトルは必須です。",
+    "FORBIDDEN": "この操作は許可されていません。",
+    "DOCUMENT_NOT_FOUND": "文書が見つかりません。",
+    "DOCUMENT_ARCHIVED": "アーカイブ済みの文書は変更できません。",
+    "REVISION_NOT_FOUND": "リビジョンが見つかりません。",
+    "REVISION_CONFLICT": "より新しいリビジョンが保存されています。再読み込みしてやり直してください。",
+    "REVISION_LOCKED": "このリビジョンはレビュー中です。編集するには提出を取り下げてください。",
+    "REVISION_FROZEN": "公開済み・レビュー済みのリビジョンは変更できません。",
+    "NO_BASE_REVISION": "元にできる公開済みリビジョンがありません。",
+    "CHANGELOG_REQUIRED": "変更履歴を入力してください。",
+    "APPROVER_REQUIRED": "作成者以外の承認者を1人以上割り当ててください。",
+    "INVALID_TRANSITION": "このステータス変更は許可されていません。",
+    "MAJOR_REQUIRES_APPROVAL": "重要なリビジョンは公開前に承認が必要です。",
+    "MINOR_REQUIRES_APPROVAL": "このチームでは軽微なリビジョンにも承認が必要です。",
+    "APPROVALS_INCOMPLETE": "まだ全承認者が承認していません。",
+    "NO_REJECTION": "修正を依頼した承認者はいません。",
+    "NOT_AN_ASSIGNED_APPROVER": "割り当てられた承認者のみ決定できます。",
+    "COMMENT_REQUIRED": "修正を依頼する際はコメントが必要です。",
+    "REVISION_NOT_IN_REVIEW": "このリビジョンはレビュー中ではありません。",
+    "SEGREGATION_OF_DUTIES": "作成者は自分のリビジョンを承認できません。",
+    "ALREADY_DECIDED": "このリビジョンについてはすでに決定済みです。",
+    "AUDITOR_CANNOT_APPROVE": "監査人ロールのユーザーは承認者にできません。",
+    "NOT_A_TEAM_MEMBER": "割り当てる全員がチームメンバーである必要があります。",
+    "OWNER_NOT_MEMBER": "責任者はチームメンバーである必要があります。",
+    "REVIEW_DATE_NOT_FUTURE": "レビュー日は未来の日付にしてください。",
+    "PUBLIC_REQUIRES_PUBLISHED_PUBLIC": "公開済みで分類が「公開」の文書のみ公開できます。",
+    "DELETE_NOT_ALLOWED_ARCHIVE_INSTEAD": "この文書には保持すべき履歴があります。代わりにアーカイブしてください。",
+    "NOT_PUBLISHED": "文書は公開されていません。",
+    "SLUG_CONFLICT": "一意のアドレスを作成できませんでした。別のタイトルをお試しください。",
+    "TASK_NOT_FOUND": "タスクが見つかりません。",
+    "LINK_NOT_FOUND": "リンクが見つかりません。",
+    "SYSTEM_LINK_LOCKED": "システムリンクは手動で削除できません。",
+    "TOO_MANY_LINKS": "一度に指定できる件数を超えています。",
+    "INVALID_TASK_NUMBER": "タスク番号が正しくありません。",
+    "SHARING_DISABLED_NO_EMAIL": "メールが設定されていないため、共有は無効です。",
+    "RESTRICTED_NOT_SHAREABLE": "極秘文書は共有できません。",
+    "CONFIDENTIAL_NO_OPEN_LINK": "機密文書ではオープンリンクを使えません。",
+    "EXPIRY_NOT_FUTURE": "有効期限は未来の日付にしてください。",
+    "SHARE_LINK_NOT_FOUND": "共有リンクが見つかりません。",
+    "SHARE_LINK_REVOKED": "この共有リンクは無効化されています。",
+    "NOT_A_ROSTER_LINK": "名簿リンクではありません。",
+    "DUPLICATE_RECIPIENT": "このメールはすでに名簿にあります。",
+    "RECIPIENT_HAS_EVIDENCE": "この人には確認記録があるため削除できません。",
+    "RECIPIENT_NOT_FOUND": "宛先が見つかりません。",
+    "CONFIRMATION_REQUIRED": "明示的な確認が必要です。",
+    "ATTACHMENT_NOT_FOUND": "ファイルが見つかりません。",
+    "FILE_REQUIRED": "ファイルを選択してください。",
+    "UNSUPPORTED_FILE_TYPE": "このファイル形式には対応していません。",
+    "FILE_CONTENT_MISMATCH": "ファイルの内容が拡張子と一致しません。",
+    "FROM_AND_TO_REQUIRED": "比較する2つのリビジョンを選択してください。",
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "監査人はポリシーの確認を行いません。",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "確認の対象はポリシー、手順、プロセスのみです。",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "極秘文書に関与できるのはオーナーと管理者のみで、監査人も含まれません。"
+  },
+  "notify": {
+    "push-title": "Policy Lifecycle Management",
+    "push-body": "新しい通知があります。",
+    "approval-requested": {
+      "title": "承認の依頼",
+      "body": "「{{title}}」バージョン{{version}}があなたの承認を待っています。"
+    },
+    "approval-digest": {
+      "title": "承認依頼{{count}}件",
+      "body": "承認待ちの文書が{{count}}件あります。"
+    },
+    "approval-pending": {
+      "title": "承認が未対応です",
+      "body": "「{{title}}」バージョン{{version}}があなたの決定を{{days}}日間待っています。"
+    },
+    "approved": {
+      "title": "リビジョンが承認されました",
+      "body": "{{name}}さんが「{{title}}」バージョン{{version}}を承認しました。"
+    },
+    "changes-requested": {
+      "title": "修正の依頼",
+      "body": "{{name}}さんが「{{title}}」バージョン{{version}}の修正を依頼しました。"
+    },
+    "validated": {
+      "title": "リビジョンが承認完了",
+      "body": "全承認者が「{{title}}」バージョン{{version}}を承認しました。公開できます。"
+    },
+    "major-published": {
+      "title": "重要なリビジョンを公開",
+      "body": "「{{title}}」バージョン{{version}}が公開されました。内容を確認し、確認記録を残してください。"
+    },
+    "minor-published": {
+      "title": "リビジョンを公開",
+      "body": "「{{title}}」バージョン{{version}}が公開されました。"
+    },
+    "review-due": {
+      "title": "レビュー期限が近づいています",
+      "body": "「{{title}}」のレビュー期限まであと{{days}}日です。"
+    },
+    "review-overdue": {
+      "title": "レビュー期限超過",
+      "body": "「{{title}}」のレビューが期限を過ぎています。"
+    },
+    "review-completed": {
+      "title": "レビュー完了",
+      "body": "「{{title}}」のレビューが記録されました。"
+    },
+    "archived": {
+      "title": "文書をアーカイブしました",
+      "body": "「{{title}}」がアーカイブされました。"
+    },
+    "linked": {
+      "title": "文書があなたのタスクに関連付けられました",
+      "body": "「{{title}}」があなたのタスクに関連付けられました。"
+    },
+    "share-expiring": {
+      "title": "共有リンクの期限が近づいています",
+      "body": "「{{title}}」の共有リンクが7日以内に失効します。"
+    },
+    "roster-completed": {
+      "title": "名簿が完了",
+      "body": "宛先{{count}}人全員が確認しました。"
+    },
+    "ack-pending": {
+      "title": "確認が未完了です",
+      "body": "確認待ちの文書が{{count}}件あります。"
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{sender}}から「{{title}}」の確認依頼",
+      "body": "{{name}}さん、{{sender}}が「{{title}}」バージョン{{version}}の確認をお願いしています。以下の個別リンクをご利用ください。このリンクはあなた専用です。"
+    },
+    "reinvite": {
+      "subject": "{{sender}}から「{{title}}」の新バージョン",
+      "body": "{{name}}さん、{{sender}}が「{{title}}」の新バージョン({{version}})を公開しました。内容を読み、改めて確認してください。"
+    },
+    "reminder": {
+      "subject": "{{sender}}からのリマインダー: 文書の確認をお願いします",
+      "body": "{{name}}さん、{{sender}}は「{{title}}」の確認をまだお待ちしています。"
+    },
+    "reminder-group": {
+      "subject": "{{sender}}からのリマインダー: 確認待ちの文書{{count}}件",
+      "body": "{{name}}さん、{{sender}}は{{count}}件の文書の確認をお待ちしています。{{items}}"
+    },
+    "confirm": {
+      "subject": "「{{title}}」の確認を完了してください",
+      "body": "{{name}}さん、{{sender}}の「{{title}}」バージョン{{version}}を読んだことを、下のボタンで確認してください。リンクは1回のみ有効で、{{hours}}時間後に失効します。心当たりがない場合はこのメールを無視してください。"
+    },
+    "receipt": {
+      "subject": "受領: 「{{title}}」を確認しました",
+      "body": "{{name}}さん、{{sender}}宛ての「{{title}}」バージョン{{version}}の確認を{{time}}に記録しました。文書ハッシュ: {{hash}}。"
+    }
+  },
+  "search-heading": "Policy Lifecycle Managementの文書",
+  "control": {
+    "policies-covering": "このコントロールをカバーするポリシー"
+  },
+  "soa-column": "ポリシー",
+  "dashboard": {
+    "coverage": "確認率 {{percent}}%",
+    "published": "公開済み {{count}}件",
+    "attention": "期限超過のレビュー {{overdue}}件 · 承認待ち {{waiting}}件",
+    "on-track": "ポリシー {{count}}件 · レビューは予定通り",
+    "empty": "ポリシーはまだありません",
+    "start": "ポリシーを追加しましょう",
+    "open": "Policy Lifecycle Management を開く",
+    "stats-title": "Policy Lifecycle Management",
+    "coverage-label": "確認カバー率: {{expected}}件中{{acknowledged}}件 ({{percent}}%)",
+    "acknowledged-of": "確認 {{acknowledged}} / {{expected}}",
+    "published-label": "公開済みポリシー",
+    "in-review": "承認待ち",
+    "overdue": "期限超過のレビュー",
+    "due-soon": "30日以内のレビュー"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "スタートアップと中小企業向けのオープンソースGRC。信頼のギャップで商談を失うのはもう終わりにしましょう。",
+    "learn-more": "詳しく見る"
+  }
+}

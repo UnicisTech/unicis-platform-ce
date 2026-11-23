@@ -1,0 +1,173 @@
+{
+  "fields": {
+    "Status": "Status",
+    "Classification": "Classification",
+    "AttackType": "Attack type",
+    "Severity": "Severity",
+    "AssetName": "Asset name",
+    "ReporterId": "Reporter",
+    "DateOfDetection": "Date of detection",
+    "HandlingDate": "Handling date",
+    "Description": "Description",
+    "Scope": "Scope",
+    "RootCause": "Root cause",
+    "CorrectiveActions": "Corrective actions",
+    "PreventiveActions": "Preventive actions",
+    "SuspectedUnlawfulAct": "Suspected unlawful act",
+    "UnlawfulActDescription": "Describe the suspected unlawful act",
+    "CrossBorderImpact": "Cross-border impact",
+    "CrossBorderImpactDetails": "Cross-border impact details"
+  },
+  "status": {
+    "pending": "Pending",
+    "start": "Started",
+    "declared": "Declared",
+    "stable": "Stable",
+    "active": "Active",
+    "resolved": "Resolved",
+    "completed": "Completed"
+  },
+  "classification": {
+    "general": "General",
+    "confidentiality": "Confidentiality",
+    "integrity": "Integrity",
+    "availability": "Availability",
+    "access_control": "Access control",
+    "vulnerabilities": "Vulnerabilities",
+    "technical_failure": "Technical failure",
+    "theft_or_loss": "Theft or loss"
+  },
+  "attack-type": {
+    "denial_of_service": "Denial of service",
+    "unauthorised_access": "Unauthorised access",
+    "malware": "Malware",
+    "abuse": "Abuse",
+    "others": "Others"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "steps": {
+    "incidentDetails": "Incident Details",
+    "descriptionAndScope": "Description & Scope",
+    "responseAndRemediation": "Response & Remediation",
+    "legalAndCrossBorder": "Legal & Cross-Border"
+  },
+  "groups": {
+    "legal": "Legal considerations",
+    "crossBorder": "Cross-border impact"
+  },
+  "dialog": {
+    "create-title": "Create incident report",
+    "edit-title": "Edit incident report",
+    "description": "Report an incident against an existing task. The task provides the incident name and reference number.",
+    "choose-task": "Choose a task",
+    "no-tasks": "No tasks are available. Create a task first, or edit an existing incident report.",
+    "loading": "Loading team access and reporters…",
+    "retry-members": "Retry loading reporters",
+    "unavailable-reporter": "Reporter is no longer a team member"
+  },
+  "descriptions": {
+    "optional": "Optional",
+    "assetName": "Optionally identify the affected asset, system, or service. Maximum 200 characters.",
+    "dateOfDetection": "When was this incident first detected? Cannot be later than today in UTC.",
+    "handlingDate": "When did handling begin? Must be on or after detection; a planned future date is allowed.",
+    "description": "Describe what happened. Maximum 2,000 characters.",
+    "scope": "Describe the affected systems, data, or people. Maximum 2,000 characters.",
+    "rootCause": "Describe the underlying cause, once known. Maximum 2,000 characters.",
+    "correctiveActions": "Describe actions taken to contain and resolve the incident. Maximum 2,000 characters.",
+    "preventiveActions": "Describe actions to prevent recurrence. Maximum 2,000 characters.",
+    "unlawfulAct": "Select if you suspect an unlawful act. Provide details below, up to 2,000 characters.",
+    "crossBorderImpact": "Select if more than one jurisdiction is affected. Provide details below, up to 2,000 characters."
+  },
+  "placeholders": {
+    "select": "Select an option",
+    "assetName": "e.g. Production database, customer portal, employee laptop",
+    "description": "Describe the incident",
+    "scope": "Describe the affected scope"
+  },
+  "validation": {
+    "task-required": "Please select a task",
+    "task-unavailable": "This task is no longer available. Select another task.",
+    "status-required": "Please select a status",
+    "classification-required": "Please select a classification",
+    "attack-type-required": "Please select an attack type",
+    "severity-required": "Please select a severity",
+    "reporter-required": "Please select a reporter",
+    "reporter-invalid": "Select a current member of this team as the reporter",
+    "date-of-detection-required": "Please enter the date of detection",
+    "date-invalid": "Enter a valid date in YYYY-MM-DD format",
+    "date-cannot-be-future": "Detection date cannot be later than today in UTC",
+    "handling-date-invalid": "Handling date cannot be before the date of detection",
+    "description-required": "Please describe the incident",
+    "scope-required": "Please describe the scope",
+    "unlawful-act-description-required": "Please describe the suspected unlawful act",
+    "cross-border-details-required": "Please provide cross-border impact details",
+    "max-length": "Use no more than {{count}} characters",
+    "invalid-value": "Enter a valid value",
+    "server-field": "Please check {{field}} and try again"
+  },
+  "loading": "Loading incidents…",
+  "loading-reporter": "Loading reporter…",
+  "table": {
+    "caption": "Incident reports",
+    "id": "ID",
+    "name": "Incident name",
+    "status": "Status",
+    "classification": "Classification",
+    "attack-type": "Attack type",
+    "severity": "Severity",
+    "asset-name": "Asset",
+    "reporter": "Reporter",
+    "date-of-detection": "Detected",
+    "open": "Open {{id}}: {{name}}"
+  },
+  "actions": {
+    "edit": "Edit {{id}}: {{name}}",
+    "delete": "Delete {{id}}: {{name}}",
+    "retry": "Retry"
+  },
+  "panel": {
+    "tabs-label": "Incident report sections"
+  },
+  "empty-state": {
+    "title": "No incidents reported yet",
+    "description": "Track security and privacy incidents against your tasks — status, severity, root cause, and remediation."
+  },
+  "delete": {
+    "title": "Delete incident report?",
+    "description": "This removes the report from the task. The task, its attachments, other module data and incident history are kept.",
+    "deleting": "Deleting…"
+  },
+  "audit": {
+    "unset": "Not set"
+  },
+  "errors": {
+    "tasks-load": "Incidents could not be loaded. Retry to load the task list.",
+    "members-display": "Team members could not be loaded. Some names may be unavailable.",
+    "delete-refresh-failed": "The report was deleted, but the view could not be refreshed. Reload the page.",
+    "members-load": "Reporters could not be loaded. Retry before continuing.",
+    "validation": "Some details could not be saved. Review the highlighted fields and try again.",
+    "session-expired": "Your session has expired. Sign in again before saving.",
+    "task-not-found": "This task is no longer available. Your changes have not been saved.",
+    "refresh-failed": "The report was saved, but the view could not be refreshed. Reload the page.",
+    "report-exists": "An incident report already exists for this task. Reload the page to edit it.",
+    "report-not-found": "This incident report no longer exists. Reload the page before creating another report."
+  },
+  "list": {
+    "severity-filter": "Filter by severity",
+    "classification-filter": "Filter by classification",
+    "no-results": "No incidents match the selected filters."
+  },
+  "dashboard": {
+    "stats-title": "Incident management",
+    "open": "Open incidents",
+    "open-incidents": "Open incidents",
+    "critical": "Critical (open)",
+    "high": "High (open)",
+    "closed": "Resolved / completed"
+  }
+}

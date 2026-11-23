@@ -9,6 +9,7 @@ import {
 } from '@/components/shared';
 import useTasks from 'hooks/useTasks';
 import useCanAccess from 'hooks/useCanAccess';
+import useTeamMembersMap from 'hooks/useTeamMembersMap';
 import usePagination from 'hooks/usePagination';
 import type { ApiResponse, Task, Team } from 'types';
 import { CreateTask } from '@/components/interfaces/Task';
@@ -47,7 +48,11 @@ const Tasks = ({ team }: { team: Team }) => {
   const router = useRouter();
   const { slug } = router.query as { slug: string };
   const { isLoading, isError, tasks, mutateTasks } = useTasks(slug as string);
-  const [visible, setVisible] = useState(false);
+  const createForDocument =
+    typeof router.query.createFor === 'string'
+      ? router.query.createFor
+      : undefined;
+  const [visible, setVisible] = useState(!!createForDocument);
   const [importVisible, setImportVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<null | number>(null);
@@ -58,6 +63,7 @@ const Tasks = ({ team }: { team: Team }) => {
   const [perPage, setPerPage] = useState<number>(10);
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess(team.slug);
+  const { membersById } = useTeamMembersMap(slug);
   const canCreateTask = canAccess('task', ['create']);
   const canUpdateTask = canAccess('task', ['update']);
   const canDeleteTask = canAccess('task', ['delete']);
@@ -121,7 +127,7 @@ const Tasks = ({ team }: { team: Team }) => {
     const teamName = team.name;
     try {
       if (format === 'xlsx') await exportTasksXlsx(tasks, teamName);
-      else if (format === 'csv') exportTasksCsv(tasks, teamName);
+      else if (format === 'csv') exportTasksCsv(tasks, teamName, membersById);
       else if (format === 'html') exportTasksHtml(tasks, teamName);
       else if (format === 'pdf') exportTasksPdf(tasks, teamName);
       else if (format === 'ods') exportTasksOds(tasks, teamName);
@@ -285,7 +291,12 @@ const Tasks = ({ team }: { team: Team }) => {
             />
           )}
         </div>
-        <CreateTask visible={visible} setVisible={setVisible} team={team} />
+        <CreateTask
+          visible={visible}
+          setVisible={setVisible}
+          team={team}
+          linkDocumentId={createForDocument}
+        />
         <TaskImportModal
           visible={importVisible}
           setVisible={setImportVisible}

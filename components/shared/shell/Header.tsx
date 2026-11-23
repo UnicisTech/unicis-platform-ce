@@ -7,6 +7,10 @@ import { Bars3Icon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import AccountDropdown from './AccountDropdown';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import GlobalSearch from './GlobalSearch';
+import {
+  useDocumentationCounts,
+  useDocumentationDetails,
+} from '@/hooks/useDocumentation';
 import useTeamTasks from 'hooks/useTeamTasks';
 import useIap from 'hooks/useIAP';
 import useCscIso from 'hooks/useCscIso';
@@ -23,6 +27,7 @@ import {
   hasRmRisk,
   hasRpaProcedure,
   hasTiaProcedure,
+  hasIncidentReport,
 } from '@/lib/properties';
 
 // ── Route → display title + record count ─────────────────────────────────────
@@ -36,12 +41,22 @@ interface ModuleTitle {
 }
 
 function useModuleTitle(): ModuleTitle {
-  const { t } = useTranslation(['common', 'fleet']);
+  const { t } = useTranslation(['common', 'fleet', 'documentation']);
   const { asPath, query, isReady } = useRouter();
   const slug = (query.slug as string) || '';
 
   const { tasks } = useTeamTasks(slug);
   const { teamCourses } = useIap(false, slug);
+  const onDocumentation = asPath.includes('/documentation');
+  const { total: docCount } = useDocumentationCounts(slug, onDocumentation);
+  const docIdInPath = asPath.match(/\/documentation\/([^/?]+)/)?.[1];
+  const { doc: openDoc } = useDocumentationDetails(
+    onDocumentation ? slug : undefined,
+    docIdInPath
+  );
+  const docTitle = openDoc?.title;
+  const docTitleFor = () =>
+    docTitle ? `v${openDoc?.version} - ${docTitle}` : undefined;
   const { iso } = useCscIso(slug);
   const { team } = useTeam(slug);
   const { data: session } = useSession();
@@ -59,20 +74,36 @@ function useModuleTitle(): ModuleTitle {
   const { tag } = useGetTagId(fleetTeamId, tagId);
 
   // Total items per module — mirrors the counts each module's own table shows.
-  const { rpaCount, tiaCount, piaCount, rmCount } = useMemo(() => {
-    if (!tasks) return { rpaCount: 0, tiaCount: 0, piaCount: 0, rmCount: 0 };
-    let rpa = 0;
-    let tia = 0;
-    let pia = 0;
-    let rm = 0;
-    for (const task of tasks) {
-      if (hasRpaProcedure(task.properties)) rpa++;
-      if (hasTiaProcedure(task.properties)) tia++;
-      if (hasPiaRisk(task.properties)) pia++;
-      if (hasRmRisk(task.properties)) rm++;
-    }
-    return { rpaCount: rpa, tiaCount: tia, piaCount: pia, rmCount: rm };
-  }, [tasks]);
+  const { rpaCount, tiaCount, piaCount, rmCount, incidentCount } =
+    useMemo(() => {
+      if (!tasks)
+        return {
+          rpaCount: 0,
+          tiaCount: 0,
+          piaCount: 0,
+          rmCount: 0,
+          incidentCount: 0,
+        };
+      let rpa = 0;
+      let tia = 0;
+      let pia = 0;
+      let rm = 0;
+      let incidents = 0;
+      for (const task of tasks) {
+        if (hasRpaProcedure(task.properties)) rpa++;
+        if (hasTiaProcedure(task.properties)) tia++;
+        if (hasPiaRisk(task.properties)) pia++;
+        if (hasRmRisk(task.properties)) rm++;
+        if (hasIncidentReport(task.properties)) incidents++;
+      }
+      return {
+        rpaCount: rpa,
+        tiaCount: tia,
+        piaCount: pia,
+        rmCount: rm,
+        incidentCount: incidents,
+      };
+    }, [tasks]);
 
   // Count controls in the currently selected framework tab only — the tab
   // itself lives in ?framework= (set by Dashboards.tsx) since it's local UI
@@ -152,6 +183,17 @@ function useModuleTitle(): ModuleTitle {
     }
     if (relative.startsWith('/tasks'))
       return { title: t('all-tasks'), count: tasks?.length ?? 0 };
+    if (relative.startsWith('/documentation')) {
+      const docMatch = relative.match(/^\/documentation\/([^/?]+)/);
+      return {
+        title: t('documentation:module-name', {
+          defaultValue: 'Policy Lifecycle Management',
+        }),
+        count: docCount,
+        subTitle: docMatch ? docTitleFor() : undefined,
+        titleHref: `/teams/${slug}/documentation`,
+      };
+    }
     if (relative.startsWith('/rpa'))
       return { title: t('rpa-activities'), count: rpaCount };
     if (relative.startsWith('/tia'))
@@ -164,6 +206,8 @@ function useModuleTitle(): ModuleTitle {
       return { title: t('iap'), count: iapCount };
     if (relative.startsWith('/risk-management'))
       return { title: t('rm'), count: rmCount };
+    if (relative.startsWith('/incident-management'))
+      return { title: t('incident-management'), count: incidentCount };
     const assetDetailMatch = relative.match(/^\/assets\/([^/]+)/);
     if (assetDetailMatch) {
       return {
@@ -248,9 +292,12 @@ function useModuleTitle(): ModuleTitle {
     slug,
     tasks,
     rpaCount,
+    docCount,
+    docTitle,
     tiaCount,
     piaCount,
     rmCount,
+    incidentCount,
     cscCount,
     iapCount,
     assetSubTitle,

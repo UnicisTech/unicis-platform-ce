@@ -5,6 +5,7 @@ import { getTeamEntitlement } from '@/lib/licensing/access';
 import { FEATURE_TIER } from '@/lib/licensing/features';
 import { isAllowed } from '@/lib/permissions';
 import { getSession } from '@/lib/session';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -66,7 +67,8 @@ export default async function handler(
     }
 
     return res.status(200).json({ hasPlan: true });
-  } catch {
+  } catch (error) {
+    logError('Error checking plan:', error);
     return res
       .status(500)
       .json({ error: 'Internal Server Error', hasPlan: false });

@@ -24,6 +24,8 @@ export const MatomoCategory = {
   Billing: 'Billing',
   VendorAssessment: 'Vendor-Assessment',
   Handbook: 'Handbook',
+  PolicyHub: 'Policy-Hub',
+  CompliancePortal: 'Compliance-Portal',
 } as const;
 
 export const MatomoEvent = {
@@ -70,6 +72,14 @@ export const MatomoEvent = {
   RopaSaved: { category: MatomoCategory.Assessment, action: 'RoPA-Saved' },
   TiaSaved: { category: MatomoCategory.Assessment, action: 'TIA-Saved' },
   PiaSaved: { category: MatomoCategory.Assessment, action: 'PIA-Saved' },
+  IncidentCreated: {
+    category: MatomoCategory.Assessment,
+    action: 'Incident-Created',
+  },
+  IncidentUpdated: {
+    category: MatomoCategory.Assessment,
+    action: 'Incident-Updated',
+  },
 
   // Risk management
   RiskCreated: { category: MatomoCategory.Risk, action: 'Risk-Created' },
@@ -94,6 +104,67 @@ export const MatomoEvent = {
   TierUpgradeComplete: {
     category: MatomoCategory.Billing,
     action: 'Tier-Upgrade-Complete',
+  },
+
+  // Policy Lifecycle Management (server-side; name = enum, never a title)
+  PolicyDocCreated: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Doc-Created',
+  },
+  PolicyRevisionSubmitted: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Revision-Submitted',
+  },
+  PolicyApprovalDecided: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Approval-Decided',
+  },
+  PolicyRevisionPublished: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Revision-Published',
+  },
+  PolicyDocExported: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Doc-Exported',
+  },
+  PolicyShareLinkCreated: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Share-Link-Created',
+  },
+  PolicyAcknowledged: {
+    category: MatomoCategory.PolicyHub,
+    action: 'Policy-Acknowledged',
+  },
+
+  // Compliance Portal admin actions. The public /compliance/* pages are not
+  // tracked: visitors are anonymous third parties.
+  PortalEnabled: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Enabled',
+  },
+  PortalDisabled: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Disabled',
+  },
+  PortalLinkRegenerated: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Link-Regenerated',
+  },
+  PortalAssuranceSet: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Assurance-Set',
+  },
+  PortalCertificateUploaded: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Certificate-Uploaded',
+  },
+  PortalCertificateRemoved: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Certificate-Removed',
+  },
+  PortalSettingsSaved: {
+    category: MatomoCategory.CompliancePortal,
+    action: 'Portal-Settings-Saved',
   },
 
   // Vendor assessment (not yet implemented in the platform — placeholder)

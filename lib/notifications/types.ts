@@ -10,6 +10,11 @@ export type CreateNotificationPayload = {
   teamId?: string | null;
   metadata?: Record<string, unknown> | null;
   dedupeKey?: string | null;
+  /** Generic text for push, so no document content leaves the platform. */
+  pushTitle?: string;
+  pushBody?: string;
+  /** Hold the email so a digest job can group it (e.g. approval requests). */
+  deferEmail?: boolean;
 };
 
 export type DeliveryAttempt = {

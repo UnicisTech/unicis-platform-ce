@@ -944,3 +944,10 @@ No feature flag is needed — this is purely additive (new optional Task propert
 | `createdByUser` / `updatedByUser`                     | —                                  | redundant with the existing generic audit log's `actor` field                |
 | `attachments`                                         | —                                  | reuses Task-level attachments (§3.6), no incident-scoped list                |
 | `createdAt` / `updatedAt` / `createdBy` / `updatedBy` | —                                  | redundant with Task's own timestamps + audit log                             |
+
+## Plans, analytics and monitoring (current state)
+
+- **Plan:** Premium and Ultimate only (`teamFeatures.incidentManagement`). Community teams get a 404 on the page, 403 from the API and MCP, and no sidebar, search, task-tab or dashboard entries (RBAC resource `incident`, removed from the permissions response on Community).
+- **Matomo:** `Incident-Created` and `Incident-Updated`, sent server-side with the severity as value.
+- **GlitchTip:** module tag `incident` (`captureModuleError('incident', …)` on unexpected 500s). No report text is sent.
+- **Badge:** INC.

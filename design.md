@@ -286,7 +286,7 @@ Top-to-bottom, each module item is conditionally rendered behind its own `canAcc
 1. Dashboard
 2. All Tasks (overdue badge)
 3. Asset Management (Ultimate plan + `asset_dashboard` permission — see Asset Management module notes; **note:** this sidebar item only checks plan/permission, not live Fleet connection — the connection prompt lives on the Asset Management page itself)
-4. RPA → TIA → PIA → CSC (open-controls badge) → IAP → Risk Management (open-risks badge)
+4. RPA → TIA → PIA → CSC (open-controls badge) → IAP → Risk Management (open-risks badge) → Incident Management (open-incidents badge; Premium and Ultimate plan + `incident` permission)
 5. _divider_
 6. REST API Docs (`/api-docs`, internal route, opens in a new tab) → Documentation → Knowledge Base → Feedback → Support (all external links)
 7. Settings (pinned to the sidebar footer, outside this list)
@@ -369,6 +369,8 @@ All module tables require a horizontal scroll wrapper. Narrow screens must scrol
 **Rule:** `overflow-x-auto` is **mandatory** on every table wrapper. Tables must never force the page to scroll horizontally.
 
 Applied to: All Tasks (`TaskListView`), RPA (`RpaTable`), TIA (`TiaTable`), PIA (`RisksTable`), RM (`RisksTable`), CSC (`StatusesTable`), dashboard Task Matrix.
+
+**Exception: public Compliance Portal controls table** (`components/compliance-portal/PortalPage.tsx`). It has only three short columns (Code | Control | Status), so it reflows instead of scrolling: `table-fixed` with a `<colgroup>` (widths on `<col>`, not on `th`, because the header is `sr-only` on phones): Code `w-20 sm:w-28`, Status `w-9 sm:w-24`, code text `text-[11px] sm:text-[12px]`, long values `break-words`. The header row is `sr-only` below `sm`.
 
 ---
 
@@ -589,6 +591,44 @@ Before submitting any new component or page, verify:
 
 ---
 
+## Analytics & Monitoring (Matomo and GlitchTip) — MANDATORY for every new feature
+
+Every new module or feature must decide, before it is merged, what it measures (Matomo) and how its failures are seen (GlitchTip). Treat both like accessibility and translations: part of "done", not a follow-up.
+
+### New-feature checklist
+
+- [ ] **Matomo:** the milestones of the feature have events in `lib/matomo/events.ts` and are fired (see rules below). Page views of authenticated pages are tracked automatically by URL and need no code.
+- [ ] **GlitchTip:** unexpected errors reach GlitchTip with a `module` tag (see below). New API wrappers and public routes do not swallow errors with only `console.error`.
+- [ ] **Privacy:** public or token pages that carry secrets in the URL are not tracked by Matomo and their URLs are scrubbed before reaching GlitchTip (`lib/documentation/scrub.ts`).
+- [ ] **Tests:** the taxonomy test (`__tests__/lib/matomo-events.spec.ts`) and the error-tracking test (`__tests__/lib/error-tracking.spec.ts`) still pass; add cases for new categories, modules or scrub rules.
+- [ ] **Docs:** the module doc under `docs/` lists its events and its error-tracking tag (see `docs/policy-hub.md` and `docs/compliance-portal.md`).
+
+### Matomo (analytics)
+
+Files: `lib/matomo/events.ts` (taxonomy), `lib/matomo/server.ts` (`trackServerEvent`, for API routes), `lib/matomo/client.ts` (`trackEvent`, for browser code).
+
+- **One Action per milestone, unique across the whole taxonomy.** Matomo Goals can match only one dimension, so every Action must be usable as "Action equals X". Category is for grouping only.
+- **Add a Category per module** (`MatomoCategory`), then its events under a comment naming the module. Current modules include `Policy-Hub` and `Compliance-Portal`.
+- **Name and value are enums, counts or buckets only.** Never titles, organisation names, comments, emails or any user-entered text.
+- **Prefer server-side events** in the API route, right after the operation succeeded, so one event equals one real change. Call `trackServerEvent(...)` after the write, never before and never awaited.
+- **Never let tracking fail a request.** Both helpers are fire-and-forget and swallow their own errors.
+- **Do not track** anonymous third-party visitors (public Compliance Portal `/compliance/*`) or token pages (`/d/*`, `/api/public/documentation/*`). Matomo is for authenticated product usage.
+- **What to track:** create, submit, approve, publish, export, share, enable/disable, configuration saved. Not every click.
+
+### GlitchTip (error monitoring)
+
+Files: `sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `lib/error-tracking.ts`, `lib/documentation/scrub.ts`. GlitchTip is reached through `@sentry/nextjs`; the environment tag is `NEXT_PUBLIC_APP_ENV`.
+
+- **Tag errors with the module:** call `captureModuleError('<module>', error)` or wrap an async function with `withErrorTracking('<module>', fn)` from `lib/error-tracking.ts`. Add the new module name to the `TrackedModule` type.
+- **Report unexpected errors only.** Expected outcomes (400 validation, 401, 403, 404, 429) are not reported. The shared `sendDocError` already follows this: it reports only the final 500 path.
+- **Never swallow.** A `catch` that only calls `console.error` hides the failure from GlitchTip. Report it, or rethrow it.
+- **No user content in events.** Pass ids or enums in `extra`, never document text, names or emails.
+- **Scrub secrets from URLs.** Anything that carries a bearer token or an unguessable link in the path must be added to `TOKEN_PATHS` in `lib/documentation/scrub.ts` (today: `/d/*`, share-file links and the public portal slug `/compliance/[slug]`). `beforeSend`, `beforeSendTransaction` and breadcrumbs all use it.
+- **Structured logs:** all three Sentry configs set `enableLogs` from the `GLITCHTIP_ENABLE_LOGS` environment variable (`lib/glitchtip-logs.ts`), and GlitchTip shows them under _Logs_. Logs are on unless it is `false`, `0`, `off` or `no`. Set it in `.env` or in the CapRover app environment variables. Server and edge read it at runtime; the browser bundle gets it at build time through `next.config.js`, so set it before a build (the `Dockerfile` passes it as a build argument). The GlitchTip server has its own switch, `GLITCHTIP_ENABLE_LOGS=False`, which drops logs on ingest. Server `console.warn` and `console.error` are forwarded as logs. For a milestone call `logModuleEvent('<module>', 'Message', { ...ids and enums })` from `lib/error-tracking.ts`; `captureModuleError` writes a log as well. Log messages and attributes pass through `scrubSentryLog`, so the same no-user-content and URL-scrubbing rules apply. Logs are not a substitute for events: use `captureModuleError` for failures.
+- **Known gap:** `instrumentation.ts` has no `onRequestError` hook, so errors thrown while rendering a page or in a route that does not use the helpers are not reported automatically. Wrap new server-side data loaders with `withErrorTracking`.
+
+---
+
 ## Core Design Tokens
 
 ### Card / Panel Container
@@ -661,13 +701,15 @@ className =
 
 Self-contained, no DaisyUI dependency. Used in the All Tasks table and the dashboard Task Overview matrix.
 
-| Module | Background      | Text              | Key             |
-| ------ | --------------- | ----------------- | --------------- |
-| RPA    | `bg-red-600`    | `text-red-100`    | `rpa_procedure` |
-| TIA    | `bg-blue-600`   | `text-blue-100`   | `tia_procedure` |
-| PIA    | `bg-yellow-500` | `text-yellow-950` | `pia_risk`      |
-| RM     | `bg-green-600`  | `text-green-100`  | `rm_risk`       |
-| CSC    | `bg-slate-500`  | `text-slate-100`  | `csc_controls`  |
+| Module | Background      | Text              | Key                                |
+| ------ | --------------- | ----------------- | ---------------------------------- |
+| RPA    | `bg-red-600`    | `text-red-100`    | `rpa_procedure`                    |
+| TIA    | `bg-blue-600`   | `text-blue-100`   | `tia_procedure`                    |
+| PIA    | `bg-yellow-500` | `text-yellow-950` | `pia_risk`                         |
+| RM     | `bg-green-600`  | `text-green-100`  | `rm_risk`                          |
+| CSC    | `bg-slate-500`  | `text-slate-100`  | `csc_controls`                     |
+| PLM    | `bg-sky-600`    | `text-sky-100`    | `plm` (tasks linked to a document) |
+| INC    | `bg-orange-700` | `text-orange-100` | `incident_report`                  |
 
 Base badge class:
 
@@ -745,6 +787,21 @@ All table action columns use icon-only buttons. Text buttons ("Edit", "Delete") 
 ```
 
 Applied to: `TaskListView`, `RpaTable`, `TiaTable`, `RisksTable` (PIA + RM), `Members`, `PendingInvitations`, `CoursesTable`, `Webhooks`.
+
+---
+
+## Public Compliance Portal
+
+`/compliance/{slug}` follows Direction B on a public, unauthenticated shell (`PublicShell` with `wide`):
+
+- **Header:** blue gradient hero card with the team name as `h1` and a small uppercase "Compliance Portal" label. No logo, because teams have none.
+- **Navigation:** sticky pill row under the header (`min-h-[40px]` touch targets).
+- **Framework tiles:** Unicis framework icons from `/images/frameworks/unicis-<name>.svg`, each with an assurance badge (Certified, Independently audited, Self-assessed, In progress, Expired).
+- **Stat cards:** Controls, Policies, Sub-processors in the StatCard style.
+- **Controls:** grouped by section, with search and a status filter, a legend explaining the three status icons, and a self-assessed scope note.
+- **Language and theme:** language switcher (7 locales, `?lang=` wins over the browser language) and a System/Light/Dark theme switcher.
+- **Footer:** "Powered by Unicis.Tech" linking to https://www.unicis.tech/.
+- **Plan gating:** the portal and Policy Lifecycle Management are Premium and Ultimate features; see `docs/compliance-portal.md` and `docs/policy-hub.md`.
 
 ---
 
@@ -1172,6 +1229,35 @@ Fleet session credentials use HttpOnly server cookies; browser helpers call the 
 
 **Dashboard summary card + tab:** see "Asset Management card" under Domain Health Row, above, and "Tab 3" under Tab panels.
 
+### Policy Lifecycle Management (PLM)
+
+**Files:** `components/documentation/`, `pages/teams/[slug]/documentation/`, `pages/d/`, `pages/policies/`
+**Module key:** `documentation` (routes, RBAC, API). **Label:** "Policy Lifecycle Management" (`documentation:module-name`); tasks linked to a document carry the **PLM** module badge (task rows, Kanban, dashboard matrix).
+
+- Sidebar entry sits above the divider, before RPA, behind `canAccess('documentation', ['read'])`. The icon is the module mark (`public/unicis-policy-hub-logo.svg`, the same blue mark in both themes because sidebar items stay light in dark mode). Neutral badge = document total, amber = documents overdue for review.
+- Title and count come from `Header` (`useModuleTitle()`); on a document the breadcrumb is `Policy Hub › v2 - Title`. **No in-page `<h1>`** (the public signer page is standalone and has one).
+- List: toolbar `flex items-center justify-between gap-2 mb-4 flex-wrap` (and `flex-wrap` on the controls group); card shell with an inner `overflow-x-auto`; 15 per page.
+- Detail: `grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4`. Content comes first on mobile; details follow. Tabs use the pill switcher with the full ARIA tab pattern (arrow, Home, End). Acknowledgements and Sharing tabs are hidden for roles without access.
+- History: grouped sidebar (Published / In review / Drafts) on `lg+`, a labelled `<select>` below `lg` (`HistorySidebar`, same idea as `SectionRail`). The diff (`DiffView`) is side by side on `lg+` and inline below; additions and removals carry `+` / `-` and screen-reader text, never colour alone.
+- Badges (`badges.tsx`): Shadcn `Badge` with a dot and text. Classification: Public green, Internal blue, Confidential amber, Restricted red.
+- Multi-step flows (create wizard, request approval, roster import) use `Stepper` with the sticky-footer dialog pattern; Next/Save stay visible at 375 and 1280 px.
+- Pickers are searchable multi-select comboboxes (`MultiSelect`): `#taskNumber title` for tasks, `title (type, vN)` for documents; already linked items are excluded.
+- Task integration: "Linked Documents" subsection in the task Attachments tab (`LinkedDocumentsSection`, `LinkDocumentModal`), document count badge on task rows and Kanban cards (`TaskDocumentBadge`). System links (approval, review) show a lock and no unlink button.
+- Public pages (`/d/[token]`, `/d/confirm/[confirmToken]`, `/policies/[team]/[doc]`) are standalone: same card shell and dark tokens, `<html lang>` follows the page locale, `px-4 sm:px-6`, readable maximum width, results in `role="status"` / `role="alert"`. Token pages send `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow` and are excluded from Matomo and scrubbed from GlitchTip.
+- Version labels ("v3") come from `versionLabel()` — identifiers, not translated text. All other strings live in `locales/<locale>/documentation.json` (7 locales); components use `useTranslation(['common', 'documentation'])` and every team page lists the namespace in `serverSideTranslations`.
+
+### Incident Management (INC)
+
+**Files:** `components/interfaces/incident-management/`, `pages/teams/[slug]/incident-management.tsx`, `pages/api/teams/[slug]/tasks/[taskNumber]/incident.ts`, `models/incident.ts`, `lib/incident/`, `src/mcp-server/src/tools/incidents.ts`. **Spec:** `docs/incident-management-implementation-spec.md`.
+
+- **Plan and RBAC:** Premium and Ultimate only (`teamFeatures.incidentManagement`, `hasIncidentManagement()`). RBAC resource `incident` (Owner, Admin, Member `*`; Auditor `read`), removed from `GET /api/teams/[slug]/permissions` on Community, so `canAccess('incident', ['read'])` hides the sidebar entry, global search, task tab, audit log and dashboard panel. The page 404s and the API answers 403 `Incident Management is not included in your plan`.
+- One flat report per task (`Task.properties.incident_report`), reference `INC-{taskNumber}`, name = task title. Task badge: **INC**.
+- Module page: `ModuleEmptyState`, toolbar with `flex-wrap`, table inside `ManagementCardContent scrollable`, create/edit in a 4-step `Stepper` dialog with the sticky-footer pattern and `TaskPicker`.
+- Dashboard: "Task overview by module" has an INC row; the Cybersecurity & compliance tab shows `IncidentStatistics` right after the framework analysis (open, critical, high, closed).
+- Translations: `locales/<locale>/incident.json` in all 7 locales; pages that can show it list `incident` in `serverSideTranslations`.
+- Analytics and monitoring: Matomo `Incident-Created` / `Incident-Updated` (server-side, value = severity); unexpected API failures go to GlitchTip through `captureModuleError('incident', …)`.
+- API and MCP: documented in `openapi/openapi.yaml` (tag Incident Management); MCP tools `unicis_get/create/update/delete_incident`.
+
 ### Dashboard
 
 **File:** `pages/teams/[slug]/dashboard.tsx`
@@ -1209,6 +1295,9 @@ All Create/Add/primary action buttons use Shadcn `<Button variant="default">`. D
 - `risk-management/Dashboard.tsx`
 - `iap/admin/AdminPage.tsx`
 - `shared/ModuleEmptyState.tsx`
+- `shared/UpgradeGate.tsx` (the "Upgrade plan" button)
+
+Toggle switches (`role="switch"`, e.g. Compliance Portal settings) use the same primary colour as the buttons when on: `bg-primary` (`dark:bg-blue-500`), never a different blue such as `sky-*`. Grey (`bg-slate-200 dark:bg-slate-700`) when off.
 
 ---
 
@@ -1277,7 +1366,7 @@ All Create/Add/primary action buttons use Shadcn `<Button variant="default">`. D
 - **dotenv** — Environment variable management
 - **DOMPurify** — XSS prevention
 - **Matomo Analytics** — Privacy-respecting analytics; page views plus server/client event tracking (`lib/matomo/server.ts`, `lib/matomo/client.ts`, `lib/matomo/events.ts`) — e.g. pricing page content tracking, activation funnel events (first framework selection)
-- **GlitchTip (via `@sentry/nextjs`)** — error tracking across client, server, and edge runtimes (`sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`); events tagged with `NEXT_PUBLIC_APP_ENV` (local/dev/prod) instead of `NODE_ENV` since both deployed environments run in production mode
+- **GlitchTip (via `@sentry/nextjs`)** — error tracking across client, server, and edge runtimes (`sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `lib/error-tracking.ts`); events carry a `module` tag for Policy Hub and Compliance Portal; see _Analytics & Monitoring_; events tagged with `NEXT_PUBLIC_APP_ENV` (local/dev/prod) instead of `NODE_ENV` since both deployed environments run in production mode
 
 ---
 

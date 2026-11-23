@@ -20,6 +20,9 @@ import {
 } from '@/components/shadcn/ui/drawer';
 import { getCscControls } from '@/lib/properties';
 import useControlGuidance from '@/hooks/useControlGuidance';
+import useCanAccess from 'hooks/useCanAccess';
+import { versionLabel } from '@/components/documentation/utils';
+import { usePoliciesForControl } from '@/hooks/useDocumentation';
 
 interface ControlMappingDrawerProps {
   isOpen: boolean;
@@ -77,8 +80,14 @@ export default function ControlMappingDrawer({
   readOnly = false,
   canWriteFramework,
 }: ControlMappingDrawerProps) {
-  const { t, i18n } = useTranslation('common');
+  const { t, i18n } = useTranslation(['common', 'documentation']);
   const { slug } = useRouter().query;
+  const { canAccess } = useCanAccess(slug as string);
+  const policies = usePoliciesForControl(
+    canAccess('documentation', ['read']) ? (slug as string) : undefined,
+    currentFramework,
+    controlId
+  );
   const { guidance } = useControlGuidance(
     currentFramework,
     controlId,
@@ -276,6 +285,28 @@ export default function ControlMappingDrawer({
         </DrawerHeader>
 
         <div className="flex-1 overflow-y-auto divide-y">
+          {policies.length > 0 && (
+            <section className="p-4" aria-labelledby="control-policies">
+              <h3
+                id="control-policies"
+                className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
+                {t('documentation:control.policies-covering')}
+              </h3>
+              <ul className="mt-2 space-y-1">
+                {policies.map((p) => (
+                  <li key={p.id} className="text-sm">
+                    <Link
+                      href={`/teams/${slug}/documentation/${p.id}`}
+                      className="text-blue-700 dark:text-blue-400 hover:underline"
+                    >
+                      {p.title} ({versionLabel(p.version)})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {guidance && (
             <section className="p-4">
               <details>

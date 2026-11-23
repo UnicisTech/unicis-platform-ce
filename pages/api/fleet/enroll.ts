@@ -7,6 +7,8 @@ import {
   sendAssetAccessError,
 } from '@/lib/asset-management';
 import crypto from 'crypto';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError } from '@/lib/logger';
 
 type Body = {
   email?: string;
@@ -49,12 +51,12 @@ export default async function handler(
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
 
     if (!fleetBase) {
-      console.error('FLEET_API_URL not defined');
+      logError('FLEET_API_URL not defined');
       return res.status(503).json({ error: 'FLEET_NOT_CONFIGURED' });
     }
 
     if (!fleetServiceToken) {
-      console.error('FLEET_SERVICE_TOKEN not defined');
+      logError('FLEET_SERVICE_TOKEN not defined');
       return res.status(503).json({ error: 'FLEET_SERVICE_TOKEN_MISSING' });
     }
 
@@ -173,14 +175,16 @@ export default async function handler(
 
     if (!createRes.ok) {
       const text = await createRes.text();
-      console.error('Fleet create-temporary failed:', text);
+      logError('Fleet create-temporary failed:', text);
       return res.status(500).json({ error: 'FLEET_CREATE_FAILED' });
     }
 
     const fleetRole = mapPlatformRoleToFleetRole(targetMembership.role);
 
+    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+    // bearer:disable javascript_lang_http_url_using_user_input
     const memberRes = await fetch(
-      `${fleetBase}/api/v1/team/${team.id}/service/members`,
+      `${fleetBase}/api/v1/team/${fleetPathSegment(team.id)}/service/members`,
       {
         method: 'POST',
         headers: {
@@ -196,7 +200,7 @@ export default async function handler(
 
     if (!memberRes.ok) {
       const text = await memberRes.text();
-      console.error('Fleet add member failed:', text);
+      logError('Fleet add member failed:', text);
       return res.status(500).json({ error: 'FLEET_ADD_MEMBER_FAILED' });
     }
 
@@ -242,7 +246,7 @@ export default async function handler(
     });
   } catch (err) {
     if (sendAssetAccessError(err, res)) return;
-    console.error('Fleet enroll API error:', err);
+    logError('Fleet enroll API error:', err);
     return res.status(500).json({ error: 'FAILED_TO_ENROLL' });
   }
 }

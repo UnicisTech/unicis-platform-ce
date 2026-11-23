@@ -72,6 +72,7 @@ export function downloadSoaHtml(payload: SoaPayload): void {
     </div>`;
   }).join('');
 
+  const hasPolicies = rows.some((r) => r.policies);
   const tableRows = rows
     .map((row, i) => {
       const c = STATUS_COLORS[row.status] ?? { bg: '#eee', fg: '#333' };
@@ -81,6 +82,7 @@ export function downloadSoaHtml(payload: SoaPayload): void {
       <td>${esc(row.control)}</td>
       <td class="req">${esc(row.requirements)}</td>
       <td><span class="badge" style="background:${c.bg};color:${c.fg}">${esc(row.statusLabel)}</span></td>
+      ${hasPolicies ? `<td>${esc(row.policies ?? '')}</td>` : ''}
     </tr>`;
     })
     .join('');
@@ -142,7 +144,7 @@ export function downloadSoaHtml(payload: SoaPayload): void {
   <thead>
     <tr>
       <th>${esc(s.colCode)}</th><th>${esc(s.colSection)}</th><th>${esc(s.colControl)}</th>
-      <th>${esc(s.colRequirements)}</th><th>${esc(s.colStatus)}</th>
+      <th>${esc(s.colRequirements)}</th><th>${esc(s.colStatus)}</th>${hasPolicies ? `<th>${esc(s.colPolicies ?? 'Policies')}</th>` : ''}
     </tr>
   </thead>
   <tbody>${tableRows}</tbody>

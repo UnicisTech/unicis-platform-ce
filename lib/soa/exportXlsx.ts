@@ -103,6 +103,7 @@ export async function downloadSoaXlsx(payload: SoaPayload): Promise<void> {
     str.colControl,
     str.colRequirements,
     str.colStatus,
+    ...(rows.some((r) => r.policies) ? [str.colPolicies ?? 'Policies'] : []),
   ].forEach((label, i) => {
     const cell = ws.getCell(5, i + 1);
     cell.value = label;
@@ -130,6 +131,7 @@ export async function downloadSoaXlsx(payload: SoaPayload): Promise<void> {
       row.control,
       row.requirements,
       row.statusLabel,
+      ...(rows.some((r) => r.policies) ? [row.policies ?? ''] : []),
     ].forEach((v, ci) => {
       const cell = ws.getCell(r, ci + 1);
       cell.value = v;

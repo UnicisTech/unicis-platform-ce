@@ -16,7 +16,10 @@ import { useAuditorStats } from 'hooks/fleets/distributors/useAuditorStats';
 import NavigationItems from './NavigationItems';
 import type { NavigationProps, MenuItem } from './NavigationItems';
 import Icon from '../Icon';
+import { getOpenIncidentSummary } from '@/lib/incident/summary';
 import { useAssetModuleAccess } from '@/hooks/fleets/useAssetModuleAccess';
+import { useDocumentationCounts } from '@/hooks/useDocumentation';
+import PolicyHubIcon from '@/components/documentation/PolicyHubIcon';
 import {
   hasCscControls,
   hasPiaRisk,
@@ -30,7 +33,7 @@ interface NavigationItemsProps extends NavigationProps {
 }
 
 const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
-  const { t } = useTranslation(['common', 'fleet']);
+  const { t } = useTranslation(['common', 'fleet', 'documentation']);
   const { canAccess } = useCanAccess(slug);
   const { isReady: hasAssetModuleAccess } = useAssetModuleAccess(slug);
   const { team } = useTeam(slug);
@@ -39,6 +42,8 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
   });
   const { tasks } = useTeamTasks(slug);
   const { teamCourses } = useIap(false, slug);
+  const canReadPolicies = canAccess('documentation', ['read']);
+  const policyCounts = useDocumentationCounts(slug, canReadPolicies);
   const relativePath = activePathname?.slice(`/teams/${slug}`.length) || '';
 
   // ── Badge counts ────────────────────────────────────────────────────────────
@@ -49,6 +54,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
     overdueCount,
     openCscCount,
     openRmCount,
+    openIncidentCount,
     rpaCount,
     tiaCount,
     piaCount,
@@ -58,6 +64,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
         overdueCount: 0,
         openCscCount: 0,
         openRmCount: 0,
+        openIncidentCount: 0,
         rpaCount: 0,
         tiaCount: 0,
         piaCount: 0,
@@ -83,6 +90,7 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
       overdueCount: overdue,
       openCscCount: csc,
       openRmCount: rm,
+      openIncidentCount: getOpenIncidentSummary(tasks).count,
       rpaCount: rpa,
       tiaCount: tia,
       piaCount: pia,
@@ -130,6 +138,24 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
             assetCount > 0
               ? { count: assetCount, variant: 'neutral' }
               : undefined,
+        }
+      : null,
+    canReadPolicies
+      ? {
+          name: t('documentation:module-name', {
+            defaultValue: 'Policy Lifecycle Management',
+          }),
+          href: `/teams/${slug}/documentation`,
+          icon: PolicyHubIcon,
+          active:
+            activePathname?.startsWith(`/teams/${slug}`) &&
+            relativePath.startsWith('/documentation'),
+          badge:
+            policyCounts.overdue > 0
+              ? { count: policyCounts.overdue, variant: 'amber' }
+              : policyCounts.total > 0
+                ? { count: policyCounts.total, variant: 'neutral' }
+                : undefined,
         }
       : null,
     canAccess('rpa', ['read'])
@@ -206,6 +232,22 @@ const TeamNavigation = ({ slug, activePathname }: NavigationItemsProps) => {
           badge:
             openRmCount > 0
               ? { count: openRmCount, variant: 'red' }
+              : undefined,
+        }
+      : null,
+    canAccess('incident', ['read'])
+      ? {
+          name: t('incident-management'),
+          href: `/teams/${slug}/incident-management`,
+          icon: () => (
+            <span aria-hidden="true">
+              <Icon src="/unicis-incident-logo.svg" />
+            </span>
+          ),
+          active: activePathname === `/teams/${slug}/incident-management`,
+          badge:
+            openIncidentCount > 0
+              ? { count: openIncidentCount, variant: 'orange' }
               : undefined,
         }
       : null,

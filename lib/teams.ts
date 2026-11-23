@@ -7,8 +7,10 @@ import { getSession } from './session';
 import { getTeamMember } from 'models/team';
 import { parseTeamProperties } from '@/lib/properties';
 import env from '@/lib/env';
+import { hasFeatureTier } from '@/lib/licensing/features';
 import { getTeamEntitlementView } from '@/lib/licensing/view';
 import { isAllowed } from '@/lib/permissions';
+import type { TeamFeature } from 'types';
 
 export async function getTeamAccess(
   req: NextApiRequest | GetServerSidePropsContext['req'],
@@ -48,8 +50,12 @@ export async function getTeamAccess(
   if (teamMember.teamId !== team.id) return null;
   const entitlement = await getTeamEntitlementView(team.id);
   const plan = entitlement.tier;
-  // Navigation describes available integrations/history, not paid permission.
-  const teamFeatures = { ...env.teamFeatures };
+  const teamFeatures: TeamFeature = {
+    ...env.teamFeatures,
+    incidentManagement: hasFeatureTier(plan, 'incidentManagement'),
+    policyHub: hasFeatureTier(plan, 'policyHub'),
+    compliancePortal: hasFeatureTier(plan, 'compliancePortal'),
+  };
 
   return {
     session,

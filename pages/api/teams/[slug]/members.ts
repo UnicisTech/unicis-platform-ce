@@ -1,3 +1,4 @@
+import env from '@/lib/env';
 import { ApiError } from '@/lib/errors';
 import { prisma } from '@/lib/prisma';
 import { sendAudit } from '@/lib/retraced';
@@ -13,6 +14,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { recordMetric } from '@/lib/metrics';
 import { updateTeamMemberRole } from 'models/membership';
 import { TeamQuotaError } from '@/lib/licensing/quotas';
+import { logError, logInfo } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -129,7 +131,7 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
   const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
   if (fleetServiceToken) {
     try {
-      await fetch(`${req.headers.origin}/api/fleet/sync-member`, {
+      await fetch(`${env.appUrl}/api/fleet/sync-member`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -140,9 +142,9 @@ const handlePATCH = async (req: NextApiRequest, res: NextApiResponse) => {
           userId: memberId,
         }),
       });
-      console.log(`[Members] Synced role to Fleet for user ${memberId}`);
+      logInfo('[Members] Synced role to Fleet for user', String(memberId));
     } catch (error) {
-      console.error('[Members] Failed to sync role to Fleet:', error);
+      logError('[Members] Failed to sync role to Fleet:', error);
       // Don't fail the request if Fleet sync fails
     }
   }

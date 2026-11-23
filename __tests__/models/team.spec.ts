@@ -194,4 +194,31 @@ describe('throwIfNoTeamAccess', () => {
       user: sessionUser,
     });
   });
+
+  it('throws a typed 401 for missing sessions', async () => {
+    (getSession as jest.Mock).mockResolvedValue(null);
+    await expect(
+      throwIfNoTeamAccess(
+        createMockReq({ query: { slug: 'team' } }),
+        createMockRes()
+      )
+    ).rejects.toMatchObject({ status: 401, message: 'Unauthorized' });
+  });
+
+  it('maps missing team membership to a typed 403 without masking database failures', async () => {
+    (getSession as jest.Mock).mockResolvedValue({ user: { id: 'user-1' } });
+    prismaMock.teamMember = {
+      findFirstOrThrow: jest.fn().mockRejectedValue({ code: 'P2025' }),
+    };
+    const req = createMockReq({ query: { slug: 'other-team' } });
+    await expect(
+      throwIfNoTeamAccess(req, createMockRes())
+    ).rejects.toMatchObject({ status: 403 });
+
+    const databaseError = new Error('Database unavailable');
+    prismaMock.teamMember.findFirstOrThrow.mockRejectedValue(databaseError);
+    await expect(throwIfNoTeamAccess(req, createMockRes())).rejects.toBe(
+      databaseError
+    );
+  });
 });

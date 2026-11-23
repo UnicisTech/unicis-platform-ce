@@ -1,0 +1,173 @@
+{
+  "fields": {
+    "Status": "Statut",
+    "Classification": "Classification",
+    "AttackType": "Type d’attaque",
+    "Severity": "Gravité",
+    "AssetName": "Nom de l’actif",
+    "ReporterId": "Déclarant",
+    "DateOfDetection": "Date de détection",
+    "HandlingDate": "Date de prise en charge",
+    "Description": "Description",
+    "Scope": "Périmètre",
+    "RootCause": "Cause racine",
+    "CorrectiveActions": "Actions correctives",
+    "PreventiveActions": "Actions préventives",
+    "SuspectedUnlawfulAct": "Acte illicite suspecté",
+    "UnlawfulActDescription": "Décrivez l’acte illicite suspecté",
+    "CrossBorderImpact": "Impact transfrontalier",
+    "CrossBorderImpactDetails": "Détails de l’impact transfrontalier"
+  },
+  "status": {
+    "pending": "En attente",
+    "start": "Démarré",
+    "declared": "Déclaré",
+    "stable": "Stable",
+    "active": "Actif",
+    "resolved": "Résolu",
+    "completed": "Terminé"
+  },
+  "classification": {
+    "general": "Général",
+    "confidentiality": "Confidentialité",
+    "integrity": "Intégrité",
+    "availability": "Disponibilité",
+    "access_control": "Contrôle d’accès",
+    "vulnerabilities": "Vulnérabilités",
+    "technical_failure": "Défaillance technique",
+    "theft_or_loss": "Vol ou perte"
+  },
+  "attack-type": {
+    "denial_of_service": "Déni de service",
+    "unauthorised_access": "Accès non autorisé",
+    "malware": "Logiciel malveillant",
+    "abuse": "Utilisation abusive",
+    "others": "Autres"
+  },
+  "severity": {
+    "low": "Faible",
+    "medium": "Modérée",
+    "high": "Élevée",
+    "critical": "Critique"
+  },
+  "steps": {
+    "incidentDetails": "Détails de l’incident",
+    "descriptionAndScope": "Description et périmètre",
+    "responseAndRemediation": "Réponse et remédiation",
+    "legalAndCrossBorder": "Aspects juridiques et transfrontaliers"
+  },
+  "groups": {
+    "legal": "Aspects juridiques",
+    "crossBorder": "Impact transfrontalier"
+  },
+  "dialog": {
+    "create-title": "Créer un rapport d’incident",
+    "edit-title": "Modifier le rapport d’incident",
+    "description": "Signalez un incident lié à une tâche existante. La tâche fournit le nom et la référence de l’incident.",
+    "choose-task": "Choisir une tâche",
+    "no-tasks": "Aucune tâche disponible. Créez d’abord une tâche ou modifiez un rapport d’incident existant.",
+    "loading": "Chargement des droits d’accès et des déclarants…",
+    "retry-members": "Réessayer de charger les déclarants",
+    "unavailable-reporter": "Le déclarant ne fait plus partie de l’équipe"
+  },
+  "descriptions": {
+    "optional": "Facultatif",
+    "assetName": "Indiquez éventuellement l’actif, le système ou le service concerné. Maximum 200 caractères.",
+    "dateOfDetection": "Quand cet incident a-t-il été détecté pour la première fois ? La date ne peut pas être postérieure à aujourd’hui en UTC.",
+    "handlingDate": "Quand la prise en charge a-t-elle commencé ? La date doit être égale ou postérieure à la détection ; une date future planifiée est autorisée.",
+    "description": "Décrivez ce qui s’est passé. Maximum 2 000 caractères.",
+    "scope": "Décrivez les systèmes, données ou personnes concernés. Maximum 2 000 caractères.",
+    "rootCause": "Décrivez la cause racine lorsqu’elle est connue. Maximum 2 000 caractères.",
+    "correctiveActions": "Décrivez les actions prises pour contenir et résoudre l’incident. Maximum 2 000 caractères.",
+    "preventiveActions": "Décrivez les actions destinées à éviter une récidive. Maximum 2 000 caractères.",
+    "unlawfulAct": "Cochez cette case si vous suspectez un acte illicite. Précisez les détails ci-dessous, dans la limite de 2 000 caractères.",
+    "crossBorderImpact": "Cochez cette case si plusieurs juridictions sont concernées. Précisez les détails ci-dessous, dans la limite de 2 000 caractères."
+  },
+  "placeholders": {
+    "select": "Sélectionner une option",
+    "assetName": "Par exemple : base de production, portail client, ordinateur portable d’un salarié",
+    "description": "Décrivez l’incident",
+    "scope": "Décrivez le périmètre concerné"
+  },
+  "validation": {
+    "task-required": "Veuillez sélectionner une tâche",
+    "task-unavailable": "Cette tâche n’est plus disponible. Sélectionnez-en une autre.",
+    "status-required": "Veuillez sélectionner un statut",
+    "classification-required": "Veuillez sélectionner une classification",
+    "attack-type-required": "Veuillez sélectionner un type d’attaque",
+    "severity-required": "Veuillez sélectionner une gravité",
+    "reporter-required": "Veuillez sélectionner un déclarant",
+    "reporter-invalid": "Sélectionnez un membre actuel de cette équipe comme déclarant",
+    "date-of-detection-required": "Veuillez saisir la date de détection",
+    "date-invalid": "Saisissez une date valide au format YYYY-MM-DD",
+    "date-cannot-be-future": "La date de détection ne peut pas être postérieure à aujourd’hui en UTC",
+    "handling-date-invalid": "La date de prise en charge ne peut pas précéder la date de détection",
+    "description-required": "Veuillez décrire l’incident",
+    "scope-required": "Veuillez décrire le périmètre",
+    "unlawful-act-description-required": "Veuillez décrire l’acte illicite suspecté",
+    "cross-border-details-required": "Veuillez préciser l’impact transfrontalier",
+    "max-length": "Utilisez au maximum {{count}} caractères",
+    "invalid-value": "Saisissez une valeur valide",
+    "server-field": "Veuillez vérifier {{field}} et réessayer"
+  },
+  "loading": "Chargement des incidents…",
+  "loading-reporter": "Chargement du déclarant…",
+  "table": {
+    "caption": "Rapports d’incident",
+    "id": "ID",
+    "name": "Nom de l’incident",
+    "status": "Statut",
+    "classification": "Classification",
+    "attack-type": "Type d’attaque",
+    "severity": "Gravité",
+    "asset-name": "Actif",
+    "reporter": "Déclarant",
+    "date-of-detection": "Détecté le",
+    "open": "Ouvrir {{id}} : {{name}}"
+  },
+  "actions": {
+    "edit": "Modifier {{id}} : {{name}}",
+    "delete": "Supprimer {{id}} : {{name}}",
+    "retry": "Réessayer"
+  },
+  "panel": {
+    "tabs-label": "Sections du rapport d’incident"
+  },
+  "empty-state": {
+    "title": "Aucun incident signalé",
+    "description": "Suivez les incidents de sécurité et de confidentialité liés à vos tâches : statut, gravité, cause racine et remédiation."
+  },
+  "delete": {
+    "title": "Supprimer le rapport d’incident ?",
+    "description": "Cette action supprime le rapport de la tâche. La tâche, ses pièces jointes, les données des autres modules et l’historique de l’incident sont conservés.",
+    "deleting": "Suppression…"
+  },
+  "audit": {
+    "unset": "Non renseigné"
+  },
+  "errors": {
+    "tasks-load": "Impossible de charger les incidents. Réessayez pour charger la liste des tâches.",
+    "members-display": "Impossible de charger les membres de l’équipe. Certains noms peuvent être indisponibles.",
+    "delete-refresh-failed": "Le rapport a été supprimé, mais la vue n’a pas pu être actualisée. Rechargez la page.",
+    "members-load": "Impossible de charger les déclarants. Réessayez avant de continuer.",
+    "validation": "Certaines informations n’ont pas pu être enregistrées. Vérifiez les champs signalés et réessayez.",
+    "session-expired": "Votre session a expiré. Reconnectez-vous avant d’enregistrer.",
+    "task-not-found": "Cette tâche n’est plus disponible. Vos modifications n’ont pas été enregistrées.",
+    "refresh-failed": "Le rapport a été enregistré, mais la vue n’a pas pu être actualisée. Rechargez la page.",
+    "report-exists": "Un rapport d’incident existe déjà pour cette tâche. Rechargez la page pour le modifier.",
+    "report-not-found": "Ce rapport d’incident n’existe plus. Rechargez la page avant d’en créer un autre."
+  },
+  "list": {
+    "severity-filter": "Filtrer par gravité",
+    "classification-filter": "Filtrer par classification",
+    "no-results": "Aucun incident ne correspond aux filtres sélectionnés."
+  },
+  "dashboard": {
+    "stats-title": "Gestion des incidents",
+    "open": "Ouvrir les incidents",
+    "open-incidents": "Incidents ouverts",
+    "critical": "Critiques (ouverts)",
+    "high": "Élevés (ouverts)",
+    "closed": "Résolus / terminés"
+  }
+}

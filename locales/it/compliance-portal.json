@@ -1,0 +1,160 @@
+{
+  "title": "Portale di conformità",
+  "tab": "Portale di conformità",
+  "preview-banner": "Anteprima: così i visitatori vedono il portale. È visibile solo al tuo team.",
+  "last-updated": "Ultimo aggiornamento: {{date}}",
+  "contact": "Richieste su sicurezza e privacy:",
+  "sections": "Sezioni",
+  "nav": {
+    "subprocessors": "Sub-responsabili",
+    "controls": "Stato dei controlli",
+    "policies": "Policy",
+    "privacy": "Privacy e trattamento dei dati"
+  },
+  "nothing-published": "Su questo portale non è ancora stato pubblicato nulla.",
+  "subprocessors": {
+    "title": "Sub-responsabili e trasferimenti di dati",
+    "hint": "Responsabili che trattano dati personali per nostro conto.",
+    "empty": "Nessun sub-responsabile elencato.",
+    "third-country": "Trasferimento verso un paese terzo",
+    "tia-completed": "Valutazione d’impatto del trasferimento completata",
+    "purpose": "Finalità del trattamento",
+    "measures": "Tipo di misure di sicurezza"
+  },
+  "safeguards": {
+    "ADEQUACY": "Decisione di adeguatezza",
+    "SCC": "Clausole contrattuali tipo",
+    "BCR": "Norme vincolanti d’impresa",
+    "DEROGATION": "Deroga (art. 49)",
+    "OTHER": "Altra garanzia"
+  },
+  "marks": {
+    "OK": "Attuato",
+    "NOT_OK": "Non attuato",
+    "NA": "Non applicabile"
+  },
+  "controls": {
+    "title": "Stato dei controlli per framework",
+    "hint": "Riepilogo del nostro stato di attuazione. Le evidenze non vengono pubblicate.",
+    "empty": "Nessun framework visualizzato.",
+    "show-list": "Mostra tutti i {{count}} controlli",
+    "legend": "I controlli non ancora valutati sono considerati non attuati.",
+    "code": "Codice",
+    "control": "Controllo",
+    "status": "Stato",
+    "legend-title": "Legenda degli stati",
+    "filter-all": "Tutti",
+    "search": "Cerca controlli",
+    "showing": "Mostrati {{shown}} di {{total}}",
+    "no-match": "Nessun controllo corrisponde."
+  },
+  "policies": {
+    "title": "Policy pubbliche",
+    "empty": "Nessuna policy pubblica pubblicata.",
+    "search": "Cerca politiche",
+    "no-match": "Nessuna politica corrisponde.",
+    "last-reviewed": "Ultima revisione {{date}}",
+    "next-review": "Prossima revisione {{date}}"
+  },
+  "powered-by": "Powered by",
+  "back": "Torna al portale",
+  "back-to-settings": "Torna alle impostazioni",
+  "locked": {
+    "description": "Il portale di conformità è disponibile nei piani Premium e Ultimate."
+  },
+  "settings": {
+    "description": "Pubblica una pagina pubblica con sub-responsabili, stato dei controlli e policy pubbliche. I contenuti provengono da RoPA, TIA, CSC e Policy Lifecycle Management.",
+    "enable": "Attiva il portale di conformità",
+    "read-only": "Solo proprietari e amministratori possono modificare queste impostazioni.",
+    "public-link": "Link pubblico",
+    "open": "Apri",
+    "regenerate": "Rigenera link",
+    "disabled-note": "Non ancora pubblicato: attiva «Attiva il portale di conformità» qui sopra per rendere attivo questo link. Fino ad allora restituisce «non trovato».",
+    "preview": "Anteprima",
+    "content": "Contenuto",
+    "show-subprocessors": "Sub-responsabili e trasferimenti",
+    "show-controls": "Stato dei controlli",
+    "show-policies": "Policy pubbliche",
+    "frameworks": "Framework da visualizzare",
+    "frameworks-hint": "Si possono scegliere solo i framework attivati in CSC. Senza selezione la sezione dello stato dei controlli è nascosta.",
+    "contact": "Email di contatto",
+    "contact-hint": "Mostrato pubblicamente. Usa un indirizzo aziendale come security@example.com, non personale.",
+    "intro": "Testo introduttivo",
+    "intro-hint": "Testo semplice, fino a 500 caratteri ({{count}}/500).",
+    "show-privacy": "Privacy e trattamento dei dati",
+    "show-privacy-hint": "Disattivato per impostazione predefinita. Pubblica categorie di dati, interessati e periodi di conservazione sintetizzati dal registro RoPA."
+  },
+  "exclusions": {
+    "title": "Nascosti dal portale",
+    "description": "Tutto viene pubblicato automaticamente. Nascondi qui singoli sub-responsabili o policy.",
+    "none-subprocessors": "Nessun sub-responsabile trovato nel RoPA.",
+    "none-policies": "Nessuna policy pubblica pubblicata.",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "incomplete": "I record RoPA incompleti non vengono mostrati pubblicamente (manca il nome del destinatario):",
+    "record": "Record RoPA n. {{number}}",
+    "review-overdue": "Revisione scaduta: nascosta nel portale"
+  },
+  "enable-dialog": {
+    "title": "Pubblicare il portale di conformità?",
+    "body": "Il link consente a chiunque di vedere quanto segue senza accedere. Puoi nascondere elementi, disattivare sezioni o disattivare il portale in qualsiasi momento.",
+    "subprocessors": "Sub-responsabili: {{count}}",
+    "frameworks": "Framework con stato dei controlli: {{count}}",
+    "policies": "Policy pubbliche: {{count}}",
+    "confirm": "Pubblica"
+  },
+  "regenerate-dialog": {
+    "title": "Rigenerare il link pubblico?",
+    "body": "Il link attuale smette di funzionare subito e non può essere ripristinato. Condividi il nuovo link con chi ne ha bisogno.",
+    "confirm": "Rigenera"
+  },
+  "toasts": {
+    "enabled": "Il portale di conformità è online.",
+    "disabled": "Portale di conformità disattivato.",
+    "saved": "Impostazioni salvate.",
+    "regenerated": "È stato generato un nuovo link pubblico."
+  },
+  "language": "Lingua",
+  "stats": {
+    "frameworks": "Framework riportati",
+    "controls": "Controlli"
+  },
+  "assurance": {
+    "CERTIFIED": "Certificato",
+    "AUDITED": "Verificato da terzi",
+    "SELF_ASSESSED": "Autovalutato",
+    "IN_PROGRESS": "In corso",
+    "EXPIRED": "Scaduto",
+    "issued-by": "Rilasciato da {{body}}",
+    "scope": "Ambito: {{scope}}",
+    "valid-until": "Valido fino al {{date}}",
+    "expired-on": "Scaduto il {{date}}",
+    "note": "Autovalutato indica la nostra revisione dei controlli, non una certificazione esterna. L’ambito può variare in base al prodotto o alla distribuzione.",
+    "title": "Stato dei framework",
+    "description": "Indica come è stato valutato ciascun framework. Senza voce risulta autovalutato. Le voci certificate o verificate oltre la data di validità risultano scadute.",
+    "status": "Livello di garanzia",
+    "valid-until-label": "Valido fino al",
+    "body-label": "Ente di certificazione / revisore",
+    "scope-label": "Ambito (facoltativo)",
+    "saved": "Stato del framework salvato.",
+    "reset": "Ripristina autovalutato",
+    "download-certificate": "Scarica il certificato",
+    "certificate-label": "Certificato (PDF)",
+    "certificate-hint": "Facoltativo. Solo PDF, fino a 10 MB. I visitatori possono scaricarlo dal portale pubblico finché il framework è certificato o verificato da terzi e non scaduto.",
+    "certificate-save-first": "Salva prima il framework con questo stato, poi carica qui il certificato.",
+    "certificate-remove": "Rimuovi",
+    "certificate-hidden": "Un certificato è salvato ma viene pubblicato solo finché il framework è certificato o verificato da terzi."
+  },
+  "privacy": {
+    "title": "Privacy e trattamento dei dati",
+    "hint": "Sintesi del nostro registro delle attività di trattamento. Elenca tipi di dati, non singoli record.",
+    "categories": "Categorie di dati personali",
+    "subjects": "Categorie di interessati",
+    "retention": "Periodi di conservazione",
+    "special": "Categorie particolari di dati personali",
+    "no-special": "Nessuna registrata.",
+    "empty": "Nessuna informazione pubblicata."
+  },
+  "unicis-tagline": "GRC open source per startup e PMI. Smetti di perdere contratti a causa del divario di fiducia.",
+  "unicis-learn-more": "Scopri di più"
+}

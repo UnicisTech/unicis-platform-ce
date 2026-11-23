@@ -141,8 +141,11 @@
         "applications": {
           "0": "Programa Interativo de Conscientização",
           "1": "Avaliação de Impacto de Privacidade",
-          "2": "Controles de Cibersegurança: ISO 27001 + EU NIS2 + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
-          "3": "Gestão de Risco de Cibersegurança"
+          "2": "Controles de Cibersegurança: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Gestão de Risco de Cibersegurança",
+          "4": "Gestão do Ciclo de Vida de Políticas",
+          "5": "Portal de Conformidade (Trust Center)",
+          "6": "Gestão de incidentes"
         },
         "featuresLabel": "Do Community",
         "features": {
@@ -158,7 +161,7 @@
         "subprice": "por tenant e > 6 administradores",
         "applications": {
           "0": "Checklist de Questionário do Processador",
-          "1": "Controles de Cibersegurança: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Controles de Cibersegurança: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestão de Inventário de Ativos",
           "3": "Relatório de Benchmark",
           "4": "Checklist de Avaliação de Fornecedores",
@@ -1492,7 +1495,21 @@
       "task-commented": "Comentário em tarefa",
       "task-deleted": "Tarefa excluída",
       "file-uploaded": "Arquivo enviado",
-      "comment-reacted": "Reação a comentário"
+      "comment-reacted": "Reação a comentário",
+      "doc-approval-requested": "Aprovação de documento pedida",
+      "doc-approval-pending": "Lembrete de aprovação de documento",
+      "doc-approval-decided": "Aprovação decidida",
+      "doc-validated": "Documento validado",
+      "doc-major-published": "Revisão maior publicada",
+      "doc-minor-published": "Revisão publicada",
+      "doc-review-due": "Revisão de documento em breve",
+      "doc-review-completed": "Revisão de documento concluída",
+      "doc-deprecated": "Documento arquivado",
+      "doc-linked-to-task": "Documento associado a tarefa",
+      "doc-share-expiring": "Ligação de partilha a expirar",
+      "doc-roster-completed": "Lista de destinatários concluída",
+      "doc-ack-confirmed": "Confirmação concluída",
+      "doc-ack-pending": "Confirmação pendente"
     },
     "saved": "Preferências de notificações salvas"
   },
@@ -1739,5 +1756,19 @@
   "team-quota-exceeded": "Esta equipe atingiu um limite do plano. Entre em contato com um administrador da equipe.",
   "licensed-plan": "Plano licenciado",
   "billing-record-plan": "Plano de cobrança",
-  "entitlement-unavailable": "Estado da licença indisponível"
+  "entitlement-unavailable": "Estado da licença indisponível",
+  "incident-management": "Gestão de incidentes",
+  "incident": "Incidente",
+  "incident-report": "Relatório de incidente",
+  "incident-created": "Relatório de incidente criado",
+  "incident-updated": "Relatório de incidente atualizado",
+  "incident-deleted": "Relatório de incidente excluído",
+  "incident-has-not-been-created-for-this-task": "Nenhum relatório de incidente foi criado para esta tarefa",
+  "view-incident-management": "Ver relatório de incidente",
+  "incident-audit-logs": "Histórico do incidente",
+  "dashboard.banner.open-incidents_one": "{{count}} incidente aberto",
+  "dashboard.banner.open-incidents_other": "{{count}} incidentes abertos",
+  "pagination.label": "Paginação",
+  "pagination.previous": "Ir para a página anterior",
+  "pagination.next": "Ir para a próxima página"
 }

@@ -29,7 +29,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   return {
     props: {
-      ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+      ...(locale
+        ? await serverSideTranslations(locale, ['documentation', 'common'])
+        : {}),
       teamFeatures: env.teamFeatures,
     },
   };

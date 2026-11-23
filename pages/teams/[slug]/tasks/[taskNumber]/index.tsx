@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
+import LinkedDocumentsSection from '@/components/interfaces/Task/LinkedDocumentsSection';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { GetServerSidePropsContext } from 'next';
 import {
@@ -51,7 +52,18 @@ import {
 } from '@/components/interfaces/pia';
 import useRpaCreation from 'hooks/useRpaCreation';
 import { Button } from '@/components/shadcn/ui/button';
-import { getPiaRisk, getRmRisk, getTiaProcedure } from '@/lib/properties';
+import {
+  getIncidentReport,
+  getPiaRisk,
+  getRmRisk,
+  getTiaProcedure,
+} from '@/lib/properties';
+import {
+  IncidentReportDialog,
+  IncidentTaskPanel,
+  IncidentAuditLogs,
+  DeleteIncidentReport,
+} from '@/components/interfaces/incident-management';
 
 // ── Direction B panel card ─────────────────────────────────────────────────────
 const Panel = ({
@@ -73,12 +85,14 @@ const TaskById = () => {
   const [tiaVisible, setTiaVisible] = useState(false);
   const [piaVisible, setPiaVisible] = useState(false);
   const [rmVisible, setRmVisible] = useState(false);
+  const [incidentVisible, setIncidentVisible] = useState(false);
+  const [incidentDeleteVisible, setIncidentDeleteVisible] = useState(false);
 
   const [activeTab, setActiveTab] = useState('Overview');
   const [activeCommentTab, setActiveCommentTab] = useState('Comments');
 
   const router = useRouter();
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'incident']);
   const { taskNumber, slug } = router.query as {
     slug: string;
     taskNumber: string;
@@ -97,6 +111,8 @@ const TaskById = () => {
   if (isLoading || teamLoading || !ISO) return <Loading />;
   if (!task || !team || isError || teamError)
     return <Error message={(isError || teamError)?.message || ''} />;
+
+  const incidentReport = getIncidentReport(task.properties);
 
   return (
     <>
@@ -251,7 +267,71 @@ const TaskById = () => {
         </div>
       )}
 
+      {activeTab === 'Incident Management' &&
+        canAccess('incident', ['read']) && (
+          <div
+            id={toTaskPanelId('Incident Management')}
+            role="tabpanel"
+            aria-labelledby={toTaskTabId('Incident Management')}
+          >
+            <Panel
+              title={t('incident-report')}
+              action={
+                canAccess('task', ['update']) ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIncidentVisible(true)}
+                    >
+                      {t(
+                        incidentReport
+                          ? 'incident:dialog.edit-title'
+                          : 'incident:dialog.create-title'
+                      )}
+                    </Button>
+                    {incidentReport && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        className="bg-red-700 text-white hover:bg-red-800 dark:bg-red-700 dark:hover:bg-red-800"
+                        aria-label={t('incident:actions.delete', {
+                          id: `INC-${task.taskNumber}`,
+                          name: task.title,
+                        })}
+                        onClick={() => setIncidentDeleteVisible(true)}
+                      >
+                        {t('delete')}
+                      </Button>
+                    )}
+                  </div>
+                ) : undefined
+              }
+            >
+              <div className="p-4">
+                <IncidentTaskPanel task={task} slug={slug} />
+              </div>
+            </Panel>
+          </div>
+        )}
+
       {/* ── Dialogs ─────────────────────────────────────────────────── */}
+      <IncidentReportDialog
+        open={incidentVisible}
+        onOpenChange={setIncidentVisible}
+        selectedTask={task}
+        prevReport={incidentReport}
+        mutateTasks={mutateTask}
+      />
+      <DeleteIncidentReport
+        task={task}
+        slug={slug}
+        open={incidentDeleteVisible}
+        onOpenChange={setIncidentDeleteVisible}
+        mutateTasks={mutateTask}
+      />
       {tiaVisible && (
         <CreateTiaProcedure
           open={tiaVisible}
@@ -285,6 +365,7 @@ const TaskById = () => {
       <Panel title={t('attachments')}>
         <div className="p-4">
           <Attachments task={task} mutateTask={mutateTask} />
+          <LinkedDocumentsSection slug={slug} taskNumber={task.taskNumber} />
         </div>
       </Panel>
 
@@ -344,6 +425,13 @@ const TaskById = () => {
               <RmAuditLogs task={task} slug={slug} />
             </div>
           </Panel>
+          {canAccess('incident', ['read']) && (
+            <Panel title={t('incident-audit-logs')}>
+              <div className="p-4">
+                <IncidentAuditLogs task={task} slug={slug} />
+              </div>
+            </Panel>
+          )}
         </div>
       )}
     </>
@@ -377,6 +465,8 @@ export async function getServerSideProps({
             'tia',
             'pia',
             'rm',
+            'documentation',
+            'incident',
             ...cscTranslations,
           ])
         : {}),

@@ -5,6 +5,7 @@ import env from '@/lib/env';
 import { TeamQuotaError } from '@/lib/licensing/quotas';
 import { ApiError } from '@/lib/errors';
 import { handleEvents } from '@/lib/jackson/dsyncEvents';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -16,7 +17,7 @@ export default async function handler(
     }
 
     if (!verifyWebhookSignature(req)) {
-      console.error('Signature verification failed.');
+      logError('Signature verification failed.');
       res.end();
       return;
     }
@@ -38,7 +39,7 @@ export default async function handler(
       return res
         .status(error.status)
         .json({ error: { message: error.message } });
-    console.error('[DirectorySync] event-failed');
+    logError('[DirectorySync] event-failed');
     return res
       .status(500)
       .json({ error: { message: 'Directory provisioning failed.' } });

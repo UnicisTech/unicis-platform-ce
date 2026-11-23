@@ -1,9 +1,11 @@
 import type { Prisma } from '@/generated/client';
 import { runSerializableTransaction } from '@/lib/prisma-transaction';
+import { purgeTeam } from '@/lib/compliance-portal/cache';
 
 type PropertiesMutation = (
-  properties: Prisma.JsonValue
-) => Prisma.InputJsonValue;
+  properties: Prisma.JsonValue,
+  tx: Prisma.TransactionClient
+) => Prisma.InputJsonValue | Promise<Prisma.InputJsonValue>;
 
 export const updateTaskPropertiesBySlugAndNumber = async ({
   slug,
@@ -30,10 +32,13 @@ export const updateTaskPropertiesBySlugAndNumber = async ({
       return null;
     }
 
-    return tx.task.update({
+    const updated = await tx.task.update({
       where: { id: task.id },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
+    // RoPA/TIA data feeds the public Compliance Portal
+    purgeTeam(updated.teamId);
+    return updated;
   });
 
 export const updateTaskPropertiesById = async ({
@@ -53,10 +58,12 @@ export const updateTaskPropertiesById = async ({
       return null;
     }
 
-    return tx.task.update({
+    const updated = await tx.task.update({
       where: { id: taskId },
-      data: { properties: mutate(task.properties) },
+      data: { properties: await mutate(task.properties, tx) },
     });
+    purgeTeam(updated.teamId);
+    return updated;
   });
 
 type TeamPropertiesMutation<Result> = (properties: Prisma.JsonValue) => {
@@ -74,7 +81,7 @@ export const updateTeamPropertiesBySlug = async <Result>({
   runSerializableTransaction(async (tx) => {
     const team = await tx.team.findUniqueOrThrow({
       where: { slug },
-      select: { properties: true },
+      select: { id: true, properties: true },
     });
     const mutation = mutate(team.properties);
 
@@ -83,6 +90,8 @@ export const updateTeamPropertiesBySlug = async <Result>({
         where: { slug },
         data: { properties: mutation.properties },
       });
+      // CSC statuses feed the public Compliance Portal
+      purgeTeam(team.id);
     }
 
     return mutation.result;

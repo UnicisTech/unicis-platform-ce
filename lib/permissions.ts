@@ -7,7 +7,9 @@ export type Action =
   | 'read'
   | 'delete'
   | 'leave'
-  | 'comment';
+  | 'comment'
+  | 'share'
+  | 'view_acknowledgements';
 export type Resource =
   | 'team'
   | 'team_member'
@@ -34,7 +36,10 @@ export type Resource =
   | 'tia'
   | 'pia'
   | 'csc'
-  | 'rm';
+  | 'rm'
+  | 'documentation'
+  | 'incident'
+  | 'compliance_portal';
 
 export type RolePermissions = {
   [role in RoleType]: Permission[];
@@ -66,6 +71,14 @@ export const availableRoles = [
 
 export const permissions: RolePermissions = {
   OWNER: [
+    {
+      resource: 'compliance_portal',
+      actions: '*',
+    },
+    {
+      resource: 'documentation',
+      actions: '*',
+    },
     {
       resource: 'team',
       actions: ['read', 'leave', 'update'],
@@ -112,6 +125,10 @@ export const permissions: RolePermissions = {
     },
     {
       resource: 'task',
+      actions: '*',
+    },
+    {
+      resource: 'incident',
       actions: '*',
     },
     {
@@ -169,6 +186,14 @@ export const permissions: RolePermissions = {
   ],
   ADMIN: [
     {
+      resource: 'compliance_portal',
+      actions: '*',
+    },
+    {
+      resource: 'documentation',
+      actions: '*',
+    },
+    {
       resource: 'team',
       actions: '*',
     },
@@ -214,6 +239,10 @@ export const permissions: RolePermissions = {
     },
     {
       resource: 'task',
+      actions: '*',
+    },
+    {
+      resource: 'incident',
       actions: '*',
     },
     {
@@ -271,6 +300,14 @@ export const permissions: RolePermissions = {
   ],
   MEMBER: [
     {
+      resource: 'compliance_portal',
+      actions: ['read'],
+    },
+    {
+      resource: 'documentation',
+      actions: ['read'],
+    },
+    {
       resource: 'team',
       actions: ['read', 'leave'],
     },
@@ -291,6 +328,10 @@ export const permissions: RolePermissions = {
       actions: '*',
     },
     {
+      resource: 'incident',
+      actions: '*',
+    },
+    {
       resource: 'iap_course',
       actions: ['read', 'update'],
     },
@@ -300,6 +341,14 @@ export const permissions: RolePermissions = {
     },
   ],
   AUDITOR: [
+    {
+      resource: 'compliance_portal',
+      actions: ['read'],
+    },
+    {
+      resource: 'documentation',
+      actions: ['read', 'view_acknowledgements'],
+    },
     {
       resource: 'team',
       actions: ['read'],
@@ -315,6 +364,10 @@ export const permissions: RolePermissions = {
     {
       resource: 'task',
       actions: ['read', 'comment'],
+    },
+    {
+      resource: 'incident',
+      actions: ['read'],
     },
     {
       resource: 'csc',

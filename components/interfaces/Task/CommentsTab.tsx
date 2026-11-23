@@ -34,7 +34,7 @@ const CommentsTab = ({
             'px-3 py-[6px] text-[12px] font-medium rounded-md transition-all whitespace-nowrap',
             menu.active
               ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-xs'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:text-slate-200 bg-transparent border border-transparent'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-700 dark:text-slate-200 bg-transparent border border-transparent'
           )}
         >
           {t(tabI18nKeys[menu.name] ?? menu.name)}

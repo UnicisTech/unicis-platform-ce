@@ -1,0 +1,606 @@
+{
+  "module-name": "Policy Lifecycle Management",
+  "module-subtitle": "Gestión del ciclo de vida de políticas",
+  "create-document": "Crear documento",
+  "create": "Crear",
+  "edit": "Editar",
+  "publish": "Publicar",
+  "published": "Revisión publicada.",
+  "archive": "Archivar",
+  "archived": "Documento archivado.",
+  "details": "Detalles",
+  "overdue": "vencida",
+  "overdue-reviews": "Revisiones vencidas",
+  "search-placeholder": "Buscar documentos",
+  "no-results": "Ningún documento coincide con los filtros.",
+  "no-visible-revision": "Aún no tiene ninguna revisión disponible.",
+  "opens-in-new-tab": "(se abre en una pestaña nueva)",
+  "pagination": "Paginación",
+  "page-of": "Página {{page}} de {{total}}",
+  "previous": "Anterior",
+  "empty": {
+    "title": "Aún no hay documentos",
+    "description": "Cree políticas, procedimientos y planes, hágalos revisar por aprobadores, publique versiones y recoja acuses de lectura."
+  },
+  "wizard": {
+    "select-template": "Elegir plantilla",
+    "enter-title": "Introducir título",
+    "review": "Revisar",
+    "description": "Cree un documento a partir de una plantilla en tres pasos.",
+    "recommended": "Recomendada",
+    "template": "Plantilla"
+  },
+  "field": {
+    "title": "Título",
+    "type": "Tipo",
+    "classification": "Clasificación",
+    "status": "Estado",
+    "owner": "Responsable",
+    "language": "Idioma",
+    "content": "Contenido",
+    "changelog": "Registro de cambios"
+  },
+  "column": {
+    "title": "Título",
+    "type": "Tipo",
+    "classification": "Clasificación",
+    "status": "Estado",
+    "version": "Versión",
+    "owner": "Responsable",
+    "review-date": "Fecha de revisión",
+    "linked-tasks": "Tareas vinculadas",
+    "updated": "Actualizado",
+    "author": "Autor",
+    "date": "Fecha",
+    "changelog": "Registro de cambios",
+    "task": "Tarea",
+    "due-date": "Vencimiento",
+    "link-type": "Tipo de vínculo",
+    "actions": "Acciones",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "source": "Origen",
+    "requested": "Solicitado",
+    "confirmed": "Confirmado",
+    "ip": "Dirección IP"
+  },
+  "type": {
+    "POLICY": "Política",
+    "PROCEDURE": "Procedimiento",
+    "PROCESS": "Proceso",
+    "PLAN": "Plan",
+    "REGISTER": "Registro",
+    "RECORD": "Constancia",
+    "REPORT": "Informe",
+    "TEMPLATE": "Plantilla"
+  },
+  "classification": {
+    "PUBLIC": "Pública",
+    "INTERNAL": "Interna",
+    "CONFIDENTIAL": "Confidencial",
+    "RESTRICTED": "Restringida"
+  },
+  "status": {
+    "DRAFT": "Borrador",
+    "PUBLISHED": "Publicado",
+    "ARCHIVED": "Archivado"
+  },
+  "revision-status": {
+    "DRAFT": "Borrador",
+    "IN_REVIEW": "En revisión",
+    "CHANGE_REQUESTED": "Cambios solicitados",
+    "VALIDATED": "Validada",
+    "PUBLISHED": "Publicada",
+    "DEPRECATED": "Obsoleta"
+  },
+  "kind": {
+    "MINOR": "Menor",
+    "MAJOR": "Mayor"
+  },
+  "tab": {
+    "content": "Contenido",
+    "history": "Historial",
+    "approvals": "Aprobaciones",
+    "linked-tasks": "Tareas vinculadas",
+    "sharing": "Compartir",
+    "acknowledgements": "Acuses de lectura"
+  },
+  "templates": {
+    "empty": "Vacío",
+    "information-security-policy": "Política de seguridad de la información",
+    "incident-report": "Informe de incidente",
+    "vulnerability-report": "Informe de vulnerabilidad",
+    "acceptable-use-policy": "Política de uso aceptable",
+    "access-control-policy": "Política de control de acceso",
+    "backup-recovery-policy": "Política de copias de seguridad y recuperación",
+    "data-protection-policy": "Política de protección de datos",
+    "incident-response-procedure": "Procedimiento de respuesta a incidentes",
+    "business-continuity-plan": "Plan de continuidad del negocio",
+    "supplier-security-policy": "Política de seguridad de proveedores",
+    "change-management-procedure": "Procedimiento de gestión de cambios",
+    "data-retention-policy": "Política de conservación de datos",
+    "cryptography-policy": "Política de criptografía"
+  },
+  "editor": {
+    "title": "Editar desde la versión {{version}}",
+    "empty": "Este documento aún no tiene contenido.",
+    "revision-kind": "Tipo de revisión",
+    "kind-help": {
+      "MINOR": "Errata o cambio pequeño. Se publica sin aprobación y los acuses existentes siguen siendo válidos.",
+      "MAJOR": "Cambio sustancial. Debe aprobarse antes de publicar y todos vuelven a acusar recibo."
+    },
+    "save-revision": "Guardar revisión",
+    "saved": "Revisión guardada.",
+    "no-changes": "No hay cambios que guardar.",
+    "show-diff": "Mostrar cambios",
+    "hide-diff": "Ocultar cambios",
+    "restored": "Se restauró el texto sin guardar de este navegador.",
+    "discard-local": "Descartarlo",
+    "files": "Archivos",
+    "add-file": "Añadir archivo",
+    "file-added": "Archivo añadido al borrador.",
+    "remove-file": "Quitar {{name}}",
+    "files-help": "Los archivos pertenecen a esta revisión en borrador y se congelan al publicarla."
+  },
+  "diff": {
+    "added": "Añadido:",
+    "removed": "Eliminado:",
+    "no-changes": "Sin diferencias.",
+    "summary": "{{additions}} añadidas, {{removals}} eliminadas"
+  },
+  "history": {
+    "title": "Historial de revisiones",
+    "revision": "Revisión",
+    "compare": "Comparar revisiones",
+    "from": "Desde",
+    "to": "Hasta",
+    "need-two": "Se necesitan al menos dos revisiones para comparar.",
+    "group": {
+      "published": "Publicadas",
+      "in_review": "En revisión",
+      "drafts": "Borradores"
+    }
+  },
+  "approvals": {
+    "people": "Aprobadores y auditores",
+    "approvers": "Aprobadores",
+    "auditors": "Auditores",
+    "role-APPROVER": "Aprobador",
+    "role-AUDITOR": "Auditor",
+    "none-assigned": "Aún no hay aprobadores ni auditores asignados.",
+    "select-approvers": "Seleccionar aprobadores",
+    "select-auditors": "Seleccionar auditores",
+    "auditor-note": "Los usuarios con el rol Auditor no pueden aprobar, para mantener la independencia de las revisiones.",
+    "request": "Solicitar aprobación",
+    "request-description": "Elija aprobadores, escriba un registro de cambios y envíe la revisión a aprobación.",
+    "step-approvers": "Aprobadores",
+    "step-changelog": "Registro de cambios",
+    "step-confirm": "Confirmar",
+    "submit": "Enviar a aprobación",
+    "submitted": "Enviado a aprobación.",
+    "current-review": "Revisión actual",
+    "no-open": "Ninguna revisión espera aprobación.",
+    "comment": "Comentario",
+    "approve": "Aprobar",
+    "request-changes": "Solicitar cambios",
+    "decision-APPROVED": "Aprobada",
+    "decision-REJECTED": "Cambios solicitados",
+    "decision-saved": "Decisión registrada.",
+    "withdraw": "Retirar envío",
+    "withdrawn": "Envío retirado. Se creó un nuevo borrador.",
+    "edit-to-resubmit": "Edite el documento según los comentarios y solicite la aprobación de nuevo.",
+    "changes-requested-banner": "Un aprobador solicitó cambios. Edite este borrador según los comentarios."
+  },
+  "review": {
+    "title": "Revisión periódica",
+    "next": "Próxima revisión: {{date}}",
+    "not-scheduled": "No hay ninguna revisión programada.",
+    "cycle": "Ciclo de revisión",
+    "cycle-none": "Sin ciclo",
+    "cycle-quarterly": "Trimestral",
+    "cycle-biannual": "Semestral",
+    "cycle-annual": "Anual",
+    "date": "Próxima fecha de revisión",
+    "cycle-saved": "Calendario de revisión guardado.",
+    "complete": "Completar revisión",
+    "complete-description": "Registre el resultado de la revisión periódica.",
+    "outcome": "Resultado",
+    "outcome-NO_CHANGE": "No se necesitan cambios",
+    "outcome-CHANGE_NEEDED": "Se necesitan cambios (crea un borrador)",
+    "note": "Nota",
+    "completed": "Revisión registrada."
+  },
+  "audit": {
+    "title": "Registro de auditoría",
+    "action": {
+      "document": {
+        "created": "Documento creado",
+        "updated": "Detalles actualizados",
+        "archived": "Documento archivado",
+        "deleted": "Documento eliminado",
+        "approvers_assigned": "Aprobadores asignados",
+        "task_linked": "Tarea vinculada",
+        "task_unlinked": "Tarea desvinculada",
+        "controls_set": "Controles asociados",
+        "review_cycle_set": "Ciclo de revisión definido",
+        "review_completed": "Revisión completada",
+        "exported": "Documento exportado"
+      },
+      "revision": {
+        "created": "Revisión guardada",
+        "submitted": "Enviado a aprobación",
+        "withdrawn": "Envío retirado",
+        "decision": "Decisión de aprobación",
+        "published": "Revisión publicada"
+      },
+      "share": {
+        "created": "Enlace para compartir creado",
+        "revoked": "Enlace para compartir revocado"
+      },
+      "roster": {
+        "recipient_added": "Destinatario añadido",
+        "imported": "Lista importada",
+        "invited": "Invitaciones enviadas"
+      },
+      "acknowledgement": {
+        "confirmed": "Acuse confirmado",
+        "in_app": "Acuse en la aplicación"
+      },
+      "acknowledgements": {
+        "exported": "Acuses exportados",
+        "anonymized": "Acuses anonimizados"
+      },
+      "settings": {
+        "updated": "Ajustes actualizados"
+      }
+    }
+  },
+  "linking": {
+    "title": "Tareas vinculadas",
+    "tasks": "Tareas",
+    "documents": "Documentos",
+    "link-tasks": "Vincular tareas",
+    "link-tasks-description": "Seleccione una o varias tareas. Las tareas ya vinculadas se omiten.",
+    "link-n-tasks": "Vincular {{count}} tareas",
+    "select-tasks": "Buscar y seleccionar tareas",
+    "create-task": "Crear tarea",
+    "none": "Ninguna tarea está vinculada a este documento.",
+    "unlink-task": "Desvincular la tarea {{task}}",
+    "unlinked": "Vínculo eliminado.",
+    "result": "{{created}} vinculadas, {{skipped}} ya vinculadas.",
+    "type-REFERENCE": "Referencia",
+    "type-APPROVAL": "Aprobación",
+    "type-REVIEW": "Revisión",
+    "system-link": "Vínculo del sistema. Termina cuando finaliza la aprobación o la revisión.",
+    "linked-documents": "Documentos vinculados",
+    "link-document": "Vincular documento",
+    "link-document-description": "Seleccione uno o varios documentos para vincular a esta tarea.",
+    "link-n-documents": "Vincular {{count}} documentos",
+    "select-documents": "Buscar y seleccionar documentos",
+    "create-and-link": "Crear y vincular",
+    "created-and-linked": "Documento creado y vinculado.",
+    "none-for-task": "Ningún documento está vinculado a esta tarea.",
+    "open": "(abrir documento)",
+    "unlink-document": "Desvincular el documento {{title}}",
+    "documents-count": "{{count}} documentos vinculados"
+  },
+  "sharing": {
+    "public-page": "Página pública",
+    "public-help": "Una página pública estable muestra la revisión publicada actual de un documento Público.",
+    "public-requires": "Solo los documentos publicados con clasificación Pública pueden hacerse públicos.",
+    "make-public": "Hacer público",
+    "make-private": "Hacer privado",
+    "visibility-saved": "Visibilidad actualizada.",
+    "links": "Enlaces para compartir",
+    "create": "Crear enlace para compartir",
+    "create-description": "Comparta este documento con personas ajenas a la plataforma y recoja acuses de lectura.",
+    "mode": "Modo de acceso",
+    "mode-OPEN": "Enlace abierto",
+    "mode-OPEN-help": "Cualquiera con el enlace puede leer y acusar recibo confirmando su correo.",
+    "mode-ROSTER": "Lista nominal",
+    "mode-ROSTER-help": "Cada destinatario nombrado recibe un enlace personal por correo.",
+    "open-not-allowed": "Los documentos confidenciales no pueden usar un enlace abierto.",
+    "revision": "Revisión",
+    "latest": "Siempre la última publicada",
+    "pinned": "Revisión fija",
+    "expiry": "Caduca el (opcional)",
+    "expires": "caduca el {{date}}",
+    "confirmed-count": "{{count}} confirmados",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "revoke": "Revocar",
+    "revoke-confirm": "El enlace deja de funcionar de inmediato. Los acuses ya recogidos se conservan.",
+    "copy-once": "Copie el enlace ahora. Por seguridad solo se muestra una vez.",
+    "link-url": "Enlace para compartir",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado.",
+    "none": "Aún no hay enlaces para compartir.",
+    "disabled-no-email": "Compartir está desactivado porque el correo no está configurado en esta instalación.",
+    "not-published": "Publique el documento antes de compartirlo.",
+    "restricted": "Los documentos restringidos no se pueden compartir fuera del equipo.",
+    "roster-created": "La lista se ha creado. Añada destinatarios (o importe un CSV) más abajo y envíe las invitaciones. Cada persona recibe un enlace personal por correo.",
+    "roster-not-applicable": "Solo las políticas, procedimientos y procesos usan una lista, porque solo ellos se acusan de recibo."
+  },
+  "roster": {
+    "title": "Lista de destinatarios",
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "add": "Añadir destinatario",
+    "import": "Importar lista",
+    "import-description": "Suba un CSV, revise el resultado de la validación y envíe las invitaciones.",
+    "step-upload": "Subir",
+    "step-preview": "Vista previa",
+    "step-send": "Enviar",
+    "download-template": "Descargar plantilla CSV",
+    "csv-file": "Archivo CSV",
+    "csv-paste": "O pegue el texto CSV",
+    "csv-required": "Añada primero un archivo o texto CSV.",
+    "nothing-to-import": "No hay filas válidas que importar.",
+    "preview-summary": "{{valid}} filas válidas, {{invalid}} filas rechazadas.",
+    "line": "Línea {{line}}",
+    "error-INVALID_EMAIL": "Introduzca un correo electrónico válido.",
+    "error-DUPLICATE": "Correo duplicado en el archivo.",
+    "error-EXISTING": "Ya está en la lista.",
+    "error-MISSING_NAME": "Falta el nombre.",
+    "send": "Enviar invitaciones",
+    "send-help": "Los destinatarios están guardados. Envíe a cada persona su enlace personal por correo.",
+    "invited": "{{sent}} invitaciones enviadas, {{failed}} fallidas.",
+    "progress": "{{confirmed}} de {{total}} confirmados",
+    "progress-label": "Progreso de la lista: {{confirmed}} de {{total}} confirmados",
+    "col-name": "Nombre",
+    "col-email": "Correo electrónico",
+    "col-invited": "Invitado",
+    "col-status": "Estado"
+  },
+  "ack": {
+    "title": "Acuses de lectura",
+    "all": "Todos",
+    "pending": "Pendiente",
+    "confirmed": "Confirmado",
+    "expired": "Caducado",
+    "source-LINK_OPEN": "Enlace abierto",
+    "source-LINK_ROSTER": "Enlace de lista",
+    "source-IN_APP": "En la aplicación",
+    "export-csv": "Exportar CSV",
+    "none": "Ningún acuse coincide.",
+    "progress": "{{confirmed}} confirmados, {{pending}} pendientes",
+    "progress-label": "Progreso de acuses: {{confirmed}} de {{total}} confirmados",
+    "banner-label": "Acuse de lectura requerido",
+    "banner": "Acusar recibo de {{title}} versión {{version}}",
+    "consent": "He leído y acepto «{{title}}» versión {{version}}.",
+    "acknowledge": "Acusar recibo",
+    "thanks": "Gracias. Su acuse quedó registrado.",
+    "not-a-signature": "Esto es un acuse de recibo, no una firma electrónica cualificada.",
+    "dashboard-pending": "{{count}} documentos esperan su acuse de recibo",
+    "auditor-note": "Como auditor no acusa recibo de las políticas. Añada sus comentarios o sugerencias en la tarea vinculada."
+  },
+  "export": {
+    "title": "Exportar",
+    "format": "Formato de exportación",
+    "download": "Descargar",
+    "version": "Versión",
+    "format-pdf": "PDF",
+    "format-docx": "Word (.docx)",
+    "format-odt": "OpenDocument (.odt)",
+    "format-md": "Markdown (.md)",
+    "format-html": "HTML"
+  },
+  "confirm": {
+    "publish-title": "¿Publicar esta revisión?",
+    "publish-body": "Pasa a ser la versión actual y sustituye a la publicada. Las revisiones mayores piden a todos acusar recibo de nuevo.",
+    "publish-action": "Publicar",
+    "archive-title": "¿Archivar este documento?",
+    "archive-body": "Los documentos archivados no se pueden editar. Los enlaces para compartir se revocan y la visibilidad pública se desactiva.",
+    "archive-action": "Archivar",
+    "delete-title": "¿Eliminar este documento?",
+    "delete-body": "Solo se pueden eliminar los documentos que nunca se publicaron. No se puede deshacer.",
+    "delete-action": "Eliminar"
+  },
+  "settings": {
+    "title": "Ajustes de Policy Lifecycle Management",
+    "description": "Reglas del equipo para aprobaciones y conservación.",
+    "approval-rules": "Reglas de aprobación",
+    "require-minor-approval": "Exigir aprobación también para revisiones menores",
+    "segregation": "Un autor no puede aprobar su propia revisión (segregación de funciones)",
+    "retention": "Conservación tras archivar (años)",
+    "retention-help": "Pasado este plazo, los datos personales de los acuses se anonimizan. Se conservan los hashes, marcas de tiempo y recuentos.",
+    "saved": "Ajustes guardados."
+  },
+  "public": {
+    "unavailable-title": "Esta página no está disponible",
+    "unavailable-body": "El enlace no es válido, ha caducado o ha sido revocado.",
+    "version": "Versión {{version}}",
+    "acknowledge": "Acusar recibo de este documento",
+    "name": "Su nombre",
+    "email": "Su correo electrónico",
+    "name-required": "Introduzca su nombre.",
+    "consent-required": "Marque la casilla para confirmar.",
+    "hello": "Hola {{name}}",
+    "send-link": "Enviar enlace de confirmación",
+    "check-email": "Si la dirección es válida, se ha enviado un enlace de confirmación. Funciona una vez durante 48 horas.",
+    "confirm": "Confirmar",
+    "confirm-title": "Confirme su acuse de recibo",
+    "confirm-body": "{{name}}, pulse Confirmar para acusar recibo de «{{title}}» versión {{version}}.",
+    "confirmed": "Gracias. Su acuse está confirmado. Se envió un recibo por correo.",
+    "already-confirmed": "Su acuse ya está confirmado.",
+    "link-expired": "Este enlace de confirmación ha caducado. Abra de nuevo el enlace del documento para solicitar otro.",
+    "error": "Algo salió mal. Inténtelo de nuevo."
+  },
+  "errors": {
+    "GENERIC": "Algo salió mal.",
+    "VALIDATION": "Algunos campos no son válidos.",
+    "title-required": "El título es obligatorio.",
+    "FORBIDDEN": "No tiene permiso para hacer esto.",
+    "DOCUMENT_NOT_FOUND": "Documento no encontrado.",
+    "DOCUMENT_ARCHIVED": "Los documentos archivados no se pueden modificar.",
+    "REVISION_NOT_FOUND": "Revisión no encontrada.",
+    "REVISION_CONFLICT": "Alguien guardó una revisión más reciente. Recargue e inténtelo de nuevo.",
+    "REVISION_LOCKED": "Esta revisión está en revisión. Retire el envío para editar.",
+    "REVISION_FROZEN": "Las revisiones publicadas y revisadas no se pueden modificar.",
+    "NO_BASE_REVISION": "No hay una revisión publicada de la que partir.",
+    "CHANGELOG_REQUIRED": "Escriba un registro de cambios.",
+    "APPROVER_REQUIRED": "Asigne al menos un aprobador distinto del autor.",
+    "INVALID_TRANSITION": "Este cambio de estado no está permitido.",
+    "MAJOR_REQUIRES_APPROVAL": "Las revisiones mayores deben aprobarse antes de publicarse.",
+    "MINOR_REQUIRES_APPROVAL": "Este equipo exige aprobación también para revisiones menores.",
+    "APPROVALS_INCOMPLETE": "Aún no han aprobado todos los aprobadores.",
+    "NO_REJECTION": "Ningún aprobador solicitó cambios.",
+    "NOT_AN_ASSIGNED_APPROVER": "Solo los aprobadores asignados pueden decidir.",
+    "COMMENT_REQUIRED": "Se requiere un comentario al solicitar cambios.",
+    "REVISION_NOT_IN_REVIEW": "Esta revisión no está en revisión.",
+    "SEGREGATION_OF_DUTIES": "Los autores no pueden aprobar su propia revisión.",
+    "ALREADY_DECIDED": "Ya decidió sobre esta revisión.",
+    "AUDITOR_CANNOT_APPROVE": "Los usuarios con el rol Auditor no pueden ser aprobadores.",
+    "NOT_A_TEAM_MEMBER": "Todas las personas asignadas deben ser miembros del equipo.",
+    "OWNER_NOT_MEMBER": "El responsable debe ser miembro del equipo.",
+    "REVIEW_DATE_NOT_FUTURE": "La fecha de revisión debe ser futura.",
+    "PUBLIC_REQUIRES_PUBLISHED_PUBLIC": "Solo los documentos publicados con clasificación Pública pueden hacerse públicos.",
+    "DELETE_NOT_ALLOWED_ARCHIVE_INSTEAD": "Este documento tiene un historial que debe conservarse. Archívelo en su lugar.",
+    "NOT_PUBLISHED": "El documento no está publicado.",
+    "SLUG_CONFLICT": "No se pudo crear una dirección única. Pruebe con otro título.",
+    "TASK_NOT_FOUND": "Tarea no encontrada.",
+    "LINK_NOT_FOUND": "Vínculo no encontrado.",
+    "SYSTEM_LINK_LOCKED": "Los vínculos del sistema no se pueden eliminar manualmente.",
+    "TOO_MANY_LINKS": "Demasiados elementos a la vez.",
+    "INVALID_TASK_NUMBER": "Número de tarea no válido.",
+    "SHARING_DISABLED_NO_EMAIL": "Compartir está desactivado porque el correo no está configurado.",
+    "RESTRICTED_NOT_SHAREABLE": "Los documentos restringidos no se pueden compartir.",
+    "CONFIDENTIAL_NO_OPEN_LINK": "Los documentos confidenciales no pueden usar un enlace abierto.",
+    "EXPIRY_NOT_FUTURE": "La fecha de caducidad debe ser futura.",
+    "SHARE_LINK_NOT_FOUND": "Enlace para compartir no encontrado.",
+    "SHARE_LINK_REVOKED": "Este enlace para compartir fue revocado.",
+    "NOT_A_ROSTER_LINK": "Este no es un enlace de lista nominal.",
+    "DUPLICATE_RECIPIENT": "Este correo ya está en la lista.",
+    "RECIPIENT_HAS_EVIDENCE": "Esta persona tiene acuses y no se puede eliminar.",
+    "RECIPIENT_NOT_FOUND": "Destinatario no encontrado.",
+    "CONFIRMATION_REQUIRED": "Se requiere confirmación explícita.",
+    "ATTACHMENT_NOT_FOUND": "Archivo no encontrado.",
+    "FILE_REQUIRED": "Elija un archivo.",
+    "UNSUPPORTED_FILE_TYPE": "Este tipo de archivo no es compatible.",
+    "FILE_CONTENT_MISMATCH": "El contenido del archivo no coincide con su extensión.",
+    "FROM_AND_TO_REQUIRED": "Elija dos revisiones para comparar.",
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Los auditores no acusan recibo de las políticas.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Solo las políticas, procedimientos y procesos se acusan de recibo.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "Los documentos restringidos solo pueden implicar a propietarios y administradores, ni siquiera a auditores."
+  },
+  "notify": {
+    "push-title": "Policy Lifecycle Management",
+    "push-body": "Tiene una nueva notificación.",
+    "approval-requested": {
+      "title": "Aprobación solicitada",
+      "body": "«{{title}}» versión {{version}} necesita su aprobación."
+    },
+    "approval-digest": {
+      "title": "{{count}} aprobaciones solicitadas",
+      "body": "Tiene {{count}} documentos pendientes de su aprobación."
+    },
+    "approval-pending": {
+      "title": "Aprobación aún pendiente",
+      "body": "«{{title}}» versión {{version}} espera su decisión desde hace {{days}} días."
+    },
+    "approved": {
+      "title": "Revisión aprobada",
+      "body": "{{name}} aprobó «{{title}}» versión {{version}}."
+    },
+    "changes-requested": {
+      "title": "Cambios solicitados",
+      "body": "{{name}} solicitó cambios en «{{title}}» versión {{version}}."
+    },
+    "validated": {
+      "title": "Revisión validada",
+      "body": "Todos los aprobadores aprobaron «{{title}}» versión {{version}}. Está lista para publicar."
+    },
+    "major-published": {
+      "title": "Revisión mayor publicada",
+      "body": "Se publicó «{{title}}» versión {{version}}. Léala y acuse recibo."
+    },
+    "minor-published": {
+      "title": "Revisión publicada",
+      "body": "Se publicó «{{title}}» versión {{version}}."
+    },
+    "review-due": {
+      "title": "Revisión próxima",
+      "body": "«{{title}}» debe revisarse en {{days}} días."
+    },
+    "review-overdue": {
+      "title": "Revisión vencida",
+      "body": "La revisión de «{{title}}» está vencida."
+    },
+    "review-completed": {
+      "title": "Revisión completada",
+      "body": "Se registró la revisión de «{{title}}»."
+    },
+    "archived": {
+      "title": "Documento archivado",
+      "body": "«{{title}}» fue archivado."
+    },
+    "linked": {
+      "title": "Documento vinculado a su tarea",
+      "body": "«{{title}}» se vinculó a una de sus tareas."
+    },
+    "share-expiring": {
+      "title": "Enlace para compartir a punto de caducar",
+      "body": "Un enlace para compartir de «{{title}}» caduca en 7 días."
+    },
+    "roster-completed": {
+      "title": "Lista completada",
+      "body": "Los {{count}} destinatarios confirmaron."
+    },
+    "ack-pending": {
+      "title": "Acuse pendiente",
+      "body": "{{count}} documentos esperan su acuse de recibo."
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{sender}} le pide acusar recibo de «{{title}}»",
+      "body": "Hola {{name}}, {{sender}} le pide leer y acusar recibo de «{{title}}» versión {{version}}. Use el enlace personal de abajo. Es solo para usted."
+    },
+    "reinvite": {
+      "subject": "Nueva versión de «{{title}}» de {{sender}}",
+      "body": "Hola {{name}}, {{sender}} publicó una nueva versión ({{version}}) de «{{title}}». Léala y acuse recibo de nuevo."
+    },
+    "reminder": {
+      "subject": "Recordatorio de {{sender}}: acuse recibo de un documento",
+      "body": "Hola {{name}}, {{sender}} sigue esperando su acuse de recibo de «{{title}}»."
+    },
+    "reminder-group": {
+      "subject": "Recordatorio de {{sender}}: {{count}} documentos por acusar",
+      "body": "Hola {{name}}, {{sender}} espera su acuse de recibo de {{count}} documentos. {{items}}"
+    },
+    "confirm": {
+      "subject": "Confirme su acuse de recibo de «{{title}}»",
+      "body": "Hola {{name}}, pulse el botón de abajo para confirmar que leyó «{{title}}» versión {{version}} de {{sender}}. El enlace funciona una vez y caduca en {{hours}} horas. Si no lo solicitó, ignore este correo."
+    },
+    "receipt": {
+      "subject": "Recibo: acusó recibo de «{{title}}»",
+      "body": "Hola {{name}}, su acuse de recibo de «{{title}}» versión {{version}} para {{sender}} se registró el {{time}}. Hash del documento: {{hash}}."
+    }
+  },
+  "search-heading": "Documentos de Policy Lifecycle Management",
+  "control": {
+    "policies-covering": "Políticas que cubren este control"
+  },
+  "soa-column": "Políticas",
+  "dashboard": {
+    "coverage": "{{percent}} % con acuse",
+    "published": "{{count}} publicados",
+    "attention": "{{overdue}} revisiones vencidas · {{waiting}} pendientes de aprobación",
+    "on-track": "{{count}} políticas, revisiones al día",
+    "empty": "Aún no hay políticas",
+    "start": "Empiece a añadir políticas",
+    "open": "Abrir Policy Lifecycle Management",
+    "stats-title": "Policy Lifecycle Management",
+    "coverage-label": "Cobertura de acuses: {{acknowledged}} de {{expected}} ({{percent}} %)",
+    "acknowledged-of": "{{acknowledged}} de {{expected}} acuses",
+    "published-label": "Políticas publicadas",
+    "in-review": "Pendientes de aprobación",
+    "overdue": "Revisiones vencidas",
+    "due-soon": "Revisiones en 30 días"
+  },
+  "branding": {
+    "powered-by": "Con tecnología de",
+    "tagline": "GRC de código abierto para startups y pymes. Deja de perder acuerdos por la brecha de confianza.",
+    "learn-more": "Más información"
+  }
+}

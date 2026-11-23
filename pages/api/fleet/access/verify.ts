@@ -4,6 +4,7 @@ import {
   expireFleetAccessTokenCookies,
   getFleetAccessTokenFromCookieStore,
 } from '@/lib/fleet/cookies';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -53,7 +54,7 @@ export default async function handler(
     const data = await response.json();
     return res.status(200).json(data);
   } catch (err) {
-    console.error('[FleetAccessVerify] Unhandled error:', err);
+    logError('[FleetAccessVerify] Unhandled error:', err);
     return res.status(500).json({
       error: 'Internal server error',
       message: err instanceof Error ? err.message : String(err),

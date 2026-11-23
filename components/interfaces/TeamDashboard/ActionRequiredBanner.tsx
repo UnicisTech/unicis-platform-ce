@@ -7,6 +7,7 @@ import useCscStatuses from 'hooks/useCscStatuses';
 import frameworks from '@/lib/csc/frameworks';
 import type { ISO, Task, Team } from 'types';
 import { hasRmRisk } from '@/lib/properties';
+import { getOpenIncidentSummary } from '@/lib/incident/summary';
 
 // ── Shared weight table (mirrors KpiRow) ──────────────────────────────────────
 const STATUS_WEIGHT: Record<string, number> = {
@@ -52,7 +53,7 @@ function BannerShell({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 border text-sm ${
+      className={`inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 border text-sm ${
         isCritical
           ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800/50'
           : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50'
@@ -69,7 +70,7 @@ function BannerShell({
         aria-hidden
       />
       <span
-        className={`text-[12px] font-medium ${
+        className={`min-w-0 text-[12px] font-medium [overflow-wrap:anywhere] ${
           isCritical
             ? 'text-red-800 dark:text-red-300'
             : 'text-amber-800 dark:text-amber-300'
@@ -78,6 +79,7 @@ function BannerShell({
         {parts.join(' · ')}
       </span>
       <button
+        type="button"
         className={`text-[12px] font-medium underline-offset-2 hover:underline flex-shrink-0 ${
           isCritical
             ? 'text-red-700 dark:text-red-400'
@@ -104,37 +106,44 @@ function BannerWithCsc({
   const { t } = useTranslation('common');
   const { statuses } = useCscStatuses(slug, iso);
 
-  const { overdueCount, openRisksCount, complianceScore } = useMemo(() => {
-    const complianceFramework = frameworks[iso];
-    let score: number | null = null;
-    if (statuses && complianceFramework) {
-      const controls = complianceFramework.controls ?? [];
-      let totalWeight = 0;
-      let validCount = 0;
-      for (const ctrl of controls) {
-        const s: string = (statuses as Record<string, string>)[ctrl.id] ?? '';
-        const w = STATUS_WEIGHT[s] ?? -1;
-        if (w >= 0) {
-          totalWeight += w;
-          validCount++;
+  const { overdueCount, openRisksCount, complianceScore, incidents } =
+    useMemo(() => {
+      const complianceFramework = frameworks[iso];
+      let score: number | null = null;
+      if (statuses && complianceFramework) {
+        const controls = complianceFramework.controls ?? [];
+        let totalWeight = 0;
+        let validCount = 0;
+        for (const ctrl of controls) {
+          const s: string = (statuses as Record<string, string>)[ctrl.id] ?? '';
+          const w = STATUS_WEIGHT[s] ?? -1;
+          if (w >= 0) {
+            totalWeight += w;
+            validCount++;
+          }
         }
+        score = validCount > 0 ? Math.round(totalWeight / validCount) : null;
       }
-      score = validCount > 0 ? Math.round(totalWeight / validCount) : null;
-    }
-    return {
-      overdueCount: computeOverdue(tasks),
-      openRisksCount: computeOpenRisks(tasks),
-      complianceScore: score,
-    };
-  }, [tasks, statuses, iso]);
+      return {
+        overdueCount: computeOverdue(tasks),
+        openRisksCount: computeOpenRisks(tasks),
+        complianceScore: score,
+        incidents: getOpenIncidentSummary(tasks),
+      };
+    }, [tasks, statuses, iso]);
 
-  const isCritical = complianceScore !== null && complianceScore < 50;
+  const isComplianceCritical = complianceScore !== null && complianceScore < 50;
+  const isCritical = isComplianceCritical || incidents.hasCritical;
   const parts: string[] = [];
   if (overdueCount > 0)
     parts.push(`${overdueCount} ${t('dashboard.banner.overdue-tasks')}`);
   if (openRisksCount > 0)
     parts.push(`${openRisksCount} ${t('dashboard.banner.open-risks')}`);
-  if (isCritical && complianceScore !== null)
+  if (incidents.count > 0)
+    parts.push(
+      t('dashboard.banner.open-incidents', { count: incidents.count })
+    );
+  if (isComplianceCritical && complianceScore !== null)
     parts.push(`${t('dashboard.banner.compliance-at')} ${complianceScore}%`);
 
   return <BannerShell parts={parts} isCritical={isCritical} slug={slug} />;
@@ -144,10 +153,11 @@ function BannerWithCsc({
 function BannerNoCsc({ tasks, slug }: { tasks: Task[]; slug: string }) {
   const { t } = useTranslation('common');
 
-  const { overdueCount, openRisksCount } = useMemo(
+  const { overdueCount, openRisksCount, incidents } = useMemo(
     () => ({
       overdueCount: computeOverdue(tasks),
       openRisksCount: computeOpenRisks(tasks),
+      incidents: getOpenIncidentSummary(tasks),
     }),
     [tasks]
   );
@@ -158,7 +168,14 @@ function BannerNoCsc({ tasks, slug }: { tasks: Task[]; slug: string }) {
   if (openRisksCount > 0)
     parts.push(`${openRisksCount} ${t('dashboard.banner.open-risks')}`);
 
-  return <BannerShell parts={parts} isCritical={false} slug={slug} />;
+  if (incidents.count > 0)
+    parts.push(
+      t('dashboard.banner.open-incidents', { count: incidents.count })
+    );
+
+  return (
+    <BannerShell parts={parts} isCritical={incidents.hasCritical} slug={slug} />
+  );
 }
 
 // ── Public component — ISO decides which inner to render ─────────────────────

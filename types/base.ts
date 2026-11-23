@@ -6,6 +6,7 @@ import type { TaskRpaProperties } from './rpa';
 import type { TaskPiaProperties } from './pia';
 import { TeamIapProperties } from './iap';
 import type { TaskRmProperties } from './rm';
+import type { TaskIncidentProperties } from './incident';
 import type { Session } from 'next-auth';
 
 export const componentStatuses = [
@@ -115,7 +116,7 @@ export type TaskExtended = TaskDetail;
 export type Attachment = {
   filename: string;
   id: string;
-  taskId: number;
+  taskId?: number | null;
   url: string;
 };
 
@@ -156,7 +157,12 @@ export type AppEvent =
   | 'task.updated'
   | 'task.commented'
   | 'task.deleted'
-  | 'task.due';
+  | 'task.due'
+  | 'documentation.revision_published'
+  | 'documentation.approval_decided'
+  | 'documentation.acknowledgement_confirmed'
+  | 'documentation.task_linked'
+  | 'documentation.task_unlinked';
 
 export type AUTH_PROVIDER =
   | 'github'
@@ -171,6 +177,9 @@ export interface TeamFeature {
   auditLog?: boolean;
   webhook?: boolean;
   apiKey?: boolean;
+  compliancePortal?: boolean;
+  policyHub?: boolean;
+  incidentManagement?: boolean;
 }
 
 export type Option = {
@@ -207,6 +216,7 @@ export type TaskProperties = TaskTiaProperties &
   TaskRpaProperties &
   TaskPiaProperties &
   TaskRmProperties &
+  TaskIncidentProperties &
   TaskAuditLogProperties;
 
 /** @deprecated Use TaskComment instead. */

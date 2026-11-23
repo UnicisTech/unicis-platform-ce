@@ -123,7 +123,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   if (!member || !isAllowed(member.role, 'team_audit_log', 'read'))
     return { notFound: true as const };
   const baseProps = {
-    ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    ...(locale
+      ? await serverSideTranslations(locale, ['common', 'documentation'])
+      : {}),
     teamFeatures: env.teamFeatures,
     auditTeamId: member.teamId,
   };

@@ -1,0 +1,606 @@
+{
+  "module-name": "Policy Lifecycle Management",
+  "module-subtitle": "Policy Lifecycle Management",
+  "create-document": "Create document",
+  "create": "Create",
+  "edit": "Edit",
+  "publish": "Publish",
+  "published": "Revision published.",
+  "archive": "Archive",
+  "archived": "Document archived.",
+  "details": "Details",
+  "overdue": "overdue",
+  "overdue-reviews": "Overdue reviews",
+  "search-placeholder": "Search documents",
+  "no-results": "No documents match your filters.",
+  "no-visible-revision": "No revision is available to you yet.",
+  "opens-in-new-tab": "(opens in new tab)",
+  "pagination": "Pagination",
+  "page-of": "Page {{page}} of {{total}}",
+  "previous": "Previous",
+  "empty": {
+    "title": "No documents yet",
+    "description": "Create policies, procedures and plans, review them with approvers, publish versions and collect acknowledgements."
+  },
+  "wizard": {
+    "select-template": "Select template",
+    "enter-title": "Enter title",
+    "review": "Review",
+    "description": "Create a document from a template in three steps.",
+    "recommended": "Recommended",
+    "template": "Template"
+  },
+  "field": {
+    "title": "Title",
+    "type": "Type",
+    "classification": "Classification",
+    "status": "Status",
+    "owner": "Owner",
+    "language": "Language",
+    "content": "Content",
+    "changelog": "Changelog"
+  },
+  "column": {
+    "title": "Title",
+    "type": "Type",
+    "classification": "Classification",
+    "status": "Status",
+    "version": "Version",
+    "owner": "Owner",
+    "review-date": "Review date",
+    "linked-tasks": "Linked tasks",
+    "updated": "Updated",
+    "author": "Author",
+    "date": "Date",
+    "changelog": "Changelog",
+    "task": "Task",
+    "due-date": "Due date",
+    "link-type": "Link type",
+    "actions": "Actions",
+    "name": "Name",
+    "email": "Email",
+    "source": "Source",
+    "requested": "Requested",
+    "confirmed": "Confirmed",
+    "ip": "IP address"
+  },
+  "type": {
+    "POLICY": "Policy",
+    "PROCEDURE": "Procedure",
+    "PROCESS": "Process",
+    "PLAN": "Plan",
+    "REGISTER": "Register",
+    "RECORD": "Record",
+    "REPORT": "Report",
+    "TEMPLATE": "Template"
+  },
+  "classification": {
+    "PUBLIC": "Public",
+    "INTERNAL": "Internal",
+    "CONFIDENTIAL": "Confidential",
+    "RESTRICTED": "Restricted"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "PUBLISHED": "Published",
+    "ARCHIVED": "Archived"
+  },
+  "revision-status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "CHANGE_REQUESTED": "Changes requested",
+    "VALIDATED": "Validated",
+    "PUBLISHED": "Published",
+    "DEPRECATED": "Deprecated"
+  },
+  "kind": {
+    "MINOR": "Minor",
+    "MAJOR": "Major"
+  },
+  "tab": {
+    "content": "Content",
+    "history": "History",
+    "approvals": "Approvals",
+    "linked-tasks": "Linked tasks",
+    "sharing": "Sharing",
+    "acknowledgements": "Acknowledgements"
+  },
+  "templates": {
+    "empty": "Empty",
+    "information-security-policy": "Information Security Policy",
+    "incident-report": "Incident Report",
+    "vulnerability-report": "Vulnerability Report",
+    "acceptable-use-policy": "Acceptable Use Policy",
+    "access-control-policy": "Access Control Policy",
+    "backup-recovery-policy": "Backup and Recovery Policy",
+    "data-protection-policy": "Data Protection Policy",
+    "incident-response-procedure": "Incident Response Procedure",
+    "business-continuity-plan": "Business Continuity Plan",
+    "supplier-security-policy": "Supplier Security Policy",
+    "change-management-procedure": "Change Management Procedure",
+    "data-retention-policy": "Data Retention Policy",
+    "cryptography-policy": "Cryptography Policy"
+  },
+  "editor": {
+    "title": "Edit from version {{version}}",
+    "empty": "This document has no content yet.",
+    "revision-kind": "Revision type",
+    "kind-help": {
+      "MINOR": "Typo or small edit. Publishes without approval and existing acknowledgements stay valid.",
+      "MAJOR": "Substantive change. Must be approved before publishing and everyone acknowledges again."
+    },
+    "save-revision": "Save revision",
+    "saved": "Revision saved.",
+    "no-changes": "No changes to save.",
+    "show-diff": "Show changes",
+    "hide-diff": "Hide changes",
+    "restored": "Unsaved text from this browser was restored.",
+    "discard-local": "Discard it",
+    "files": "Files",
+    "add-file": "Add file",
+    "file-added": "File added to the draft.",
+    "remove-file": "Remove {{name}}",
+    "files-help": "Files belong to this draft revision and are frozen when it is published."
+  },
+  "diff": {
+    "added": "Added:",
+    "removed": "Removed:",
+    "no-changes": "No differences.",
+    "summary": "{{additions}} added, {{removals}} removed"
+  },
+  "history": {
+    "title": "Revision history",
+    "revision": "Revision",
+    "compare": "Compare revisions",
+    "from": "From",
+    "to": "To",
+    "need-two": "At least two revisions are needed to compare.",
+    "group": {
+      "published": "Published",
+      "in_review": "In review",
+      "drafts": "Drafts"
+    }
+  },
+  "approvals": {
+    "people": "Approvers and auditors",
+    "approvers": "Approvers",
+    "auditors": "Auditors",
+    "role-APPROVER": "Approver",
+    "role-AUDITOR": "Auditor",
+    "none-assigned": "No approvers or auditors assigned yet.",
+    "select-approvers": "Select approvers",
+    "select-auditors": "Select auditors",
+    "auditor-note": "Users with the Auditor role cannot approve, to keep reviews independent.",
+    "request": "Request approval",
+    "request-description": "Choose approvers, enter a changelog and submit the revision for approval.",
+    "step-approvers": "Approvers",
+    "step-changelog": "Changelog",
+    "step-confirm": "Confirm",
+    "submit": "Submit for approval",
+    "submitted": "Submitted for approval.",
+    "current-review": "Current review",
+    "no-open": "No revision is waiting for review.",
+    "comment": "Comment",
+    "approve": "Approve",
+    "request-changes": "Request changes",
+    "decision-APPROVED": "Approved",
+    "decision-REJECTED": "Changes requested",
+    "decision-saved": "Decision recorded.",
+    "withdraw": "Withdraw submission",
+    "withdrawn": "Submission withdrawn. A new draft was created.",
+    "edit-to-resubmit": "Edit the document to address the comments, then request approval again.",
+    "changes-requested-banner": "An approver requested changes. Edit this draft to address the comments."
+  },
+  "review": {
+    "title": "Periodic review",
+    "next": "Next review: {{date}}",
+    "not-scheduled": "No review is scheduled.",
+    "cycle": "Review cycle",
+    "cycle-none": "No cycle",
+    "cycle-quarterly": "Quarterly",
+    "cycle-biannual": "Every six months",
+    "cycle-annual": "Annual",
+    "date": "Next review date",
+    "cycle-saved": "Review schedule saved.",
+    "complete": "Complete review",
+    "complete-description": "Record the outcome of the periodic review.",
+    "outcome": "Outcome",
+    "outcome-NO_CHANGE": "No change needed",
+    "outcome-CHANGE_NEEDED": "Change needed (creates a draft)",
+    "note": "Note",
+    "completed": "Review recorded."
+  },
+  "audit": {
+    "title": "Audit trail",
+    "action": {
+      "document": {
+        "created": "Document created",
+        "updated": "Details updated",
+        "archived": "Document archived",
+        "deleted": "Document deleted",
+        "approvers_assigned": "Approvers assigned",
+        "task_linked": "Task linked",
+        "task_unlinked": "Task unlinked",
+        "controls_set": "Controls mapped",
+        "review_cycle_set": "Review cycle set",
+        "review_completed": "Review completed",
+        "exported": "Document exported"
+      },
+      "revision": {
+        "created": "Revision saved",
+        "submitted": "Submitted for approval",
+        "withdrawn": "Submission withdrawn",
+        "decision": "Approval decision",
+        "published": "Revision published"
+      },
+      "share": {
+        "created": "Share link created",
+        "revoked": "Share link revoked"
+      },
+      "roster": {
+        "recipient_added": "Recipient added",
+        "imported": "Roster imported",
+        "invited": "Invitations sent"
+      },
+      "acknowledgement": {
+        "confirmed": "Acknowledgement confirmed",
+        "in_app": "In-app acknowledgement"
+      },
+      "acknowledgements": {
+        "exported": "Acknowledgements exported",
+        "anonymized": "Acknowledgements anonymized"
+      },
+      "settings": {
+        "updated": "Settings updated"
+      }
+    }
+  },
+  "linking": {
+    "title": "Linked tasks",
+    "tasks": "Tasks",
+    "documents": "Documents",
+    "link-tasks": "Link tasks",
+    "link-tasks-description": "Select one or more tasks. Tasks that are already linked are skipped.",
+    "link-n-tasks": "Link {{count}} tasks",
+    "select-tasks": "Search and select tasks",
+    "create-task": "Create task",
+    "none": "No tasks are linked to this document.",
+    "unlink-task": "Unlink task {{task}}",
+    "unlinked": "Link removed.",
+    "result": "{{created}} linked, {{skipped}} already linked.",
+    "type-REFERENCE": "Reference",
+    "type-APPROVAL": "Approval",
+    "type-REVIEW": "Review",
+    "system-link": "System link. It ends when the approval or review completes.",
+    "linked-documents": "Linked documents",
+    "link-document": "Link document",
+    "link-document-description": "Select one or more documents to link to this task.",
+    "link-n-documents": "Link {{count}} documents",
+    "select-documents": "Search and select documents",
+    "create-and-link": "Create & Link",
+    "created-and-linked": "Document created and linked.",
+    "none-for-task": "No documents are linked to this task.",
+    "open": "(open document)",
+    "unlink-document": "Unlink document {{title}}",
+    "documents-count": "{{count}} linked documents"
+  },
+  "sharing": {
+    "public-page": "Public page",
+    "public-help": "A stable public page shows the current published revision of a Public document.",
+    "public-requires": "Only published documents classified as Public can be made public.",
+    "make-public": "Make public",
+    "make-private": "Make private",
+    "visibility-saved": "Visibility updated.",
+    "links": "Share links",
+    "create": "Create share link",
+    "create-description": "Share this document with people outside the platform and collect acknowledgements.",
+    "mode": "Access mode",
+    "mode-OPEN": "Open link",
+    "mode-OPEN-help": "Anyone with the link can read and acknowledge by confirming their email.",
+    "mode-ROSTER": "Named roster",
+    "mode-ROSTER-help": "Each named recipient receives a personal link by email.",
+    "open-not-allowed": "Confidential documents cannot use an open link.",
+    "revision": "Revision",
+    "latest": "Always the latest published",
+    "pinned": "Pinned revision",
+    "expiry": "Expires on (optional)",
+    "expires": "expires {{date}}",
+    "confirmed-count": "{{count}} confirmed",
+    "active": "Active",
+    "inactive": "Inactive",
+    "revoke": "Revoke",
+    "revoke-confirm": "The link stops working immediately. Acknowledgements already collected are kept.",
+    "copy-once": "Copy the link now. For security it is shown only once.",
+    "link-url": "Share link",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "none": "No share links yet.",
+    "disabled-no-email": "Sharing is disabled because email is not configured on this installation.",
+    "not-published": "Publish the document before sharing it.",
+    "restricted": "Restricted documents cannot be shared outside the team.",
+    "roster-created": "The roster was created. Add recipients (or import a CSV) below, then send the invitations. Each person receives a personal link by email.",
+    "roster-not-applicable": "Only policies, procedures and processes use a roster, because only they are acknowledged."
+  },
+  "roster": {
+    "title": "Roster",
+    "name": "Name",
+    "email": "Email",
+    "add": "Add recipient",
+    "import": "Import roster",
+    "import-description": "Upload a CSV, review the validation result, then send invitations.",
+    "step-upload": "Upload",
+    "step-preview": "Preview",
+    "step-send": "Send",
+    "download-template": "Download CSV template",
+    "csv-file": "CSV file",
+    "csv-paste": "Or paste CSV text",
+    "csv-required": "Add a CSV file or text first.",
+    "nothing-to-import": "There are no valid rows to import.",
+    "preview-summary": "{{valid}} valid rows, {{invalid}} rejected rows.",
+    "line": "Line {{line}}",
+    "error-INVALID_EMAIL": "Enter a valid email address.",
+    "error-DUPLICATE": "Duplicate email in the file.",
+    "error-EXISTING": "Already on the roster.",
+    "error-MISSING_NAME": "Name is missing.",
+    "send": "Send invitations",
+    "send-help": "Recipients are saved. Send each person their personal link by email.",
+    "invited": "{{sent}} invitations sent, {{failed}} failed.",
+    "progress": "{{confirmed}} of {{total}} confirmed",
+    "progress-label": "Roster progress: {{confirmed}} of {{total}} confirmed",
+    "col-name": "Name",
+    "col-email": "Email",
+    "col-invited": "Invited",
+    "col-status": "Status"
+  },
+  "ack": {
+    "title": "Acknowledgements",
+    "all": "All",
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "expired": "Expired",
+    "source-LINK_OPEN": "Open link",
+    "source-LINK_ROSTER": "Roster link",
+    "source-IN_APP": "In app",
+    "export-csv": "Export CSV",
+    "none": "No acknowledgements match.",
+    "progress": "{{confirmed}} confirmed, {{pending}} pending",
+    "progress-label": "Acknowledgement progress: {{confirmed}} of {{total}} confirmed",
+    "banner-label": "Acknowledgement required",
+    "banner": "Acknowledge {{title}} version {{version}}",
+    "consent": "I have read and agree to \"{{title}}\" version {{version}}.",
+    "acknowledge": "Acknowledge",
+    "thanks": "Thank you. Your acknowledgement was recorded.",
+    "not-a-signature": "This is an acknowledgement, not a qualified electronic signature.",
+    "dashboard-pending": "{{count}} documents waiting for your acknowledgement",
+    "auditor-note": "As an auditor you do not acknowledge policies. Add your comments or suggestions on the linked task."
+  },
+  "export": {
+    "title": "Export",
+    "format": "Export format",
+    "download": "Download",
+    "version": "Version",
+    "format-pdf": "PDF",
+    "format-docx": "Word (.docx)",
+    "format-odt": "OpenDocument (.odt)",
+    "format-md": "Markdown (.md)",
+    "format-html": "HTML"
+  },
+  "confirm": {
+    "publish-title": "Publish this revision?",
+    "publish-body": "It becomes the current version and replaces the published one. Major revisions ask everyone to acknowledge again.",
+    "publish-action": "Publish",
+    "archive-title": "Archive this document?",
+    "archive-body": "Archived documents cannot be edited. Share links are revoked and public visibility is switched off.",
+    "archive-action": "Archive",
+    "delete-title": "Delete this document?",
+    "delete-body": "Only documents that were never published can be deleted. This cannot be undone.",
+    "delete-action": "Delete"
+  },
+  "settings": {
+    "title": "Policy Lifecycle Management settings",
+    "description": "Team-wide rules for approvals and retention.",
+    "approval-rules": "Approval rules",
+    "require-minor-approval": "Require approval for minor revisions too",
+    "segregation": "An author cannot approve their own revision (segregation of duties)",
+    "retention": "Retention after archiving (years)",
+    "retention-help": "After this period personal data in acknowledgements is anonymized. Hashes, timestamps and counts are kept.",
+    "saved": "Settings saved."
+  },
+  "public": {
+    "unavailable-title": "This page is not available",
+    "unavailable-body": "The link is invalid, expired or has been revoked.",
+    "version": "Version {{version}}",
+    "acknowledge": "Acknowledge this document",
+    "name": "Your name",
+    "email": "Your email address",
+    "name-required": "Enter your name.",
+    "consent-required": "Tick the box to confirm.",
+    "hello": "Hello {{name}}",
+    "send-link": "Send confirmation link",
+    "check-email": "If the address is valid, a confirmation link has been sent. It works once for 48 hours.",
+    "confirm": "Confirm",
+    "confirm-title": "Confirm your acknowledgement",
+    "confirm-body": "{{name}}, press Confirm to acknowledge \"{{title}}\" version {{version}}.",
+    "confirmed": "Thank you. Your acknowledgement is confirmed. A receipt was sent by email.",
+    "already-confirmed": "Your acknowledgement is already confirmed.",
+    "link-expired": "This confirmation link has expired. Open the document link again to request a new one.",
+    "error": "Something went wrong. Please try again."
+  },
+  "errors": {
+    "GENERIC": "Something went wrong.",
+    "VALIDATION": "Some fields are invalid.",
+    "title-required": "Title is required.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "DOCUMENT_NOT_FOUND": "Document not found.",
+    "DOCUMENT_ARCHIVED": "Archived documents cannot be changed.",
+    "REVISION_NOT_FOUND": "Revision not found.",
+    "REVISION_CONFLICT": "Someone saved a newer revision. Reload and try again.",
+    "REVISION_LOCKED": "This revision is in review. Withdraw the submission to edit.",
+    "REVISION_FROZEN": "Published and reviewed revisions cannot be changed.",
+    "NO_BASE_REVISION": "There is no published revision to start from.",
+    "CHANGELOG_REQUIRED": "Enter a changelog.",
+    "APPROVER_REQUIRED": "Assign at least one approver other than the author.",
+    "INVALID_TRANSITION": "This status change is not allowed.",
+    "MAJOR_REQUIRES_APPROVAL": "Major revisions must be approved before publishing.",
+    "MINOR_REQUIRES_APPROVAL": "This team requires approval for minor revisions too.",
+    "APPROVALS_INCOMPLETE": "Not every approver has approved yet.",
+    "NO_REJECTION": "No approver requested changes.",
+    "NOT_AN_ASSIGNED_APPROVER": "Only assigned approvers can decide.",
+    "COMMENT_REQUIRED": "A comment is required when requesting changes.",
+    "REVISION_NOT_IN_REVIEW": "This revision is not in review.",
+    "SEGREGATION_OF_DUTIES": "Authors cannot approve their own revision.",
+    "ALREADY_DECIDED": "You already decided on this revision.",
+    "AUDITOR_CANNOT_APPROVE": "Users with the Auditor role cannot be approvers.",
+    "NOT_A_TEAM_MEMBER": "Everyone assigned must be a team member.",
+    "OWNER_NOT_MEMBER": "The owner must be a team member.",
+    "REVIEW_DATE_NOT_FUTURE": "The review date must be in the future.",
+    "PUBLIC_REQUIRES_PUBLISHED_PUBLIC": "Only published documents classified as Public can be made public.",
+    "DELETE_NOT_ALLOWED_ARCHIVE_INSTEAD": "This document has history that must be kept. Archive it instead.",
+    "NOT_PUBLISHED": "The document is not published.",
+    "SLUG_CONFLICT": "Could not create a unique address. Try another title.",
+    "TASK_NOT_FOUND": "Task not found.",
+    "LINK_NOT_FOUND": "Link not found.",
+    "SYSTEM_LINK_LOCKED": "System links cannot be removed manually.",
+    "TOO_MANY_LINKS": "Too many items at once.",
+    "INVALID_TASK_NUMBER": "Invalid task number.",
+    "SHARING_DISABLED_NO_EMAIL": "Sharing is disabled because email is not configured.",
+    "RESTRICTED_NOT_SHAREABLE": "Restricted documents cannot be shared.",
+    "CONFIDENTIAL_NO_OPEN_LINK": "Confidential documents cannot use an open link.",
+    "EXPIRY_NOT_FUTURE": "The expiry date must be in the future.",
+    "SHARE_LINK_NOT_FOUND": "Share link not found.",
+    "SHARE_LINK_REVOKED": "This share link was revoked.",
+    "NOT_A_ROSTER_LINK": "This is not a roster link.",
+    "DUPLICATE_RECIPIENT": "This email is already on the roster.",
+    "RECIPIENT_HAS_EVIDENCE": "This person has acknowledgements and cannot be removed.",
+    "RECIPIENT_NOT_FOUND": "Recipient not found.",
+    "CONFIRMATION_REQUIRED": "Explicit confirmation is required.",
+    "ATTACHMENT_NOT_FOUND": "File not found.",
+    "FILE_REQUIRED": "Choose a file.",
+    "UNSUPPORTED_FILE_TYPE": "This file type is not supported.",
+    "FILE_CONTENT_MISMATCH": "The file content does not match its extension.",
+    "FROM_AND_TO_REQUIRED": "Choose two revisions to compare.",
+    "AUDITOR_CANNOT_ACKNOWLEDGE": "Auditors do not acknowledge policies.",
+    "ACKNOWLEDGEMENT_NOT_APPLICABLE": "Only policies, procedures and processes are acknowledged.",
+    "RESTRICTED_APPROVERS_ADMIN_ONLY": "Restricted documents can only involve Owners and Admins, not even Auditors."
+  },
+  "notify": {
+    "push-title": "Policy Lifecycle Management",
+    "push-body": "You have a new notification.",
+    "approval-requested": {
+      "title": "Approval requested",
+      "body": "\"{{title}}\" version {{version}} needs your approval."
+    },
+    "approval-digest": {
+      "title": "{{count}} approvals requested",
+      "body": "You have {{count}} documents waiting for your approval."
+    },
+    "approval-pending": {
+      "title": "Approval still pending",
+      "body": "\"{{title}}\" version {{version}} has waited {{days}} days for your decision."
+    },
+    "approved": {
+      "title": "Revision approved",
+      "body": "{{name}} approved \"{{title}}\" version {{version}}."
+    },
+    "changes-requested": {
+      "title": "Changes requested",
+      "body": "{{name}} requested changes to \"{{title}}\" version {{version}}."
+    },
+    "validated": {
+      "title": "Revision validated",
+      "body": "All approvers approved \"{{title}}\" version {{version}}. It is ready to publish."
+    },
+    "major-published": {
+      "title": "Major revision published",
+      "body": "\"{{title}}\" version {{version}} was published. Please read and acknowledge it."
+    },
+    "minor-published": {
+      "title": "Revision published",
+      "body": "\"{{title}}\" version {{version}} was published."
+    },
+    "review-due": {
+      "title": "Review due soon",
+      "body": "\"{{title}}\" is due for review in {{days}} days."
+    },
+    "review-overdue": {
+      "title": "Review overdue",
+      "body": "The review of \"{{title}}\" is overdue."
+    },
+    "review-completed": {
+      "title": "Review completed",
+      "body": "The review of \"{{title}}\" was recorded."
+    },
+    "archived": {
+      "title": "Document archived",
+      "body": "\"{{title}}\" was archived."
+    },
+    "linked": {
+      "title": "Document linked to your task",
+      "body": "\"{{title}}\" was linked to one of your tasks."
+    },
+    "share-expiring": {
+      "title": "Share link expiring",
+      "body": "A share link for \"{{title}}\" expires within 7 days."
+    },
+    "roster-completed": {
+      "title": "Roster completed",
+      "body": "All {{count}} recipients confirmed."
+    },
+    "ack-pending": {
+      "title": "Acknowledgement pending",
+      "body": "{{count}} documents are waiting for your acknowledgement."
+    }
+  },
+  "email": {
+    "invite": {
+      "subject": "{{sender}} asks you to acknowledge \"{{title}}\"",
+      "body": "Hello {{name}}, {{sender}} asks you to read and acknowledge \"{{title}}\" version {{version}}. Use the personal link below. It is meant only for you."
+    },
+    "reinvite": {
+      "subject": "New version of \"{{title}}\" from {{sender}}",
+      "body": "Hello {{name}}, a new version ({{version}}) of \"{{title}}\" was published by {{sender}}. Please read and acknowledge it again."
+    },
+    "reminder": {
+      "subject": "Reminder from {{sender}}: please acknowledge a document",
+      "body": "Hello {{name}}, {{sender}} is still waiting for your acknowledgement of \"{{title}}\"."
+    },
+    "reminder-group": {
+      "subject": "Reminder from {{sender}}: {{count}} documents to acknowledge",
+      "body": "Hello {{name}}, {{sender}} is waiting for your acknowledgement of {{count}} documents. {{items}}"
+    },
+    "confirm": {
+      "subject": "Confirm your acknowledgement of \"{{title}}\"",
+      "body": "Hello {{name}}, press the button below to confirm that you read \"{{title}}\" version {{version}} from {{sender}}. The link works once and expires in {{hours}} hours. If you did not request this, ignore this email."
+    },
+    "receipt": {
+      "subject": "Receipt: you acknowledged \"{{title}}\"",
+      "body": "Hello {{name}}, your acknowledgement of \"{{title}}\" version {{version}} for {{sender}} was recorded on {{time}}. Document hash: {{hash}}."
+    }
+  },
+  "search-heading": "Policy Lifecycle Management documents",
+  "control": {
+    "policies-covering": "Policies covering this control"
+  },
+  "soa-column": "Policies",
+  "dashboard": {
+    "coverage": "{{percent}}% acknowledged",
+    "published": "{{count}} published",
+    "attention": "{{overdue}} reviews overdue · {{waiting}} awaiting approval",
+    "on-track": "{{count}} policies, reviews on track",
+    "empty": "No policies yet",
+    "start": "Start adding policies",
+    "open": "Open Policy Lifecycle Management",
+    "stats-title": "Policy Lifecycle Management",
+    "coverage-label": "Acknowledgement coverage: {{acknowledged}} of {{expected}} ({{percent}}%)",
+    "acknowledged-of": "{{acknowledged}} of {{expected}} acknowledgements",
+    "published-label": "Published policies",
+    "in-review": "Awaiting approval",
+    "overdue": "Reviews overdue",
+    "due-soon": "Reviews due in 30 days"
+  },
+  "branding": {
+    "powered-by": "Powered by",
+    "tagline": "Open-Source GRC for Startups & SMEs. Stop losing deals to the trust gap.",
+    "learn-more": "Learn more"
+  }
+}

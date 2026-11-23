@@ -4,11 +4,18 @@ import type { NextApiRequest } from 'next';
 export const createRandomString = (length = 6) => {
   const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   const charactersLength = characters.length;
+  // Largest multiple of the alphabet size that fits in a byte: bytes above it
+  // are discarded so every letter is equally likely.
+  const limit = 256 - (256 % charactersLength);
 
   let string = '';
-
-  for (let i = 0; i < length; i++) {
-    string += characters.charAt(Math.floor(Math.random() * charactersLength));
+  while (string.length < length) {
+    const bytes = crypto.getRandomValues(new Uint8Array(length * 2));
+    for (const byte of bytes) {
+      if (byte < limit && string.length < length) {
+        string += characters.charAt(byte % charactersLength);
+      }
+    }
   }
 
   return string;

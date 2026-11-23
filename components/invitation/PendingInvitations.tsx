@@ -24,6 +24,7 @@ import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import type { ApiResponse } from 'types';
+import { logError } from '@/lib/logger';
 
 const PendingInvitations = ({ team }: { team: Team }) => {
   const [selectedInvitation, setSelectedInvitation] =
@@ -72,7 +73,7 @@ const PendingInvitations = ({ team }: { team: Team }) => {
       await navigator.clipboard.writeText(invitationLink);
       toast.success(t('copied-to-clipboard'));
     } catch (err) {
-      console.error('Failed to copy: ', err);
+      logError('Failed to copy: ', err);
       toast.error(t('errors.failedToCopyLink'));
     }
   };

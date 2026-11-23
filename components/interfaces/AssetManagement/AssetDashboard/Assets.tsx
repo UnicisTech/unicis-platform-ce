@@ -128,6 +128,8 @@ const Assets = ({ team, user }: AssetsProps) => {
 
   const router = useRouter();
   const enrollmentToken =
+    // A type check on a query value, not a secret comparison.
+    // bearer:disable javascript_lang_observable_timing
     typeof router.query.fleetEnrollToken === 'string'
       ? router.query.fleetEnrollToken
       : undefined;

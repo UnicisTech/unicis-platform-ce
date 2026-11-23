@@ -49,6 +49,9 @@ const plans = [
       'billing.plans.premium.applications.1',
       'billing.plans.premium.applications.2',
       'billing.plans.premium.applications.3',
+      'billing.plans.premium.applications.4',
+      'billing.plans.premium.applications.5',
+      'billing.plans.premium.applications.6',
     ],
     featuresLabelKey: 'billing.plans.premium.featuresLabel',
     featuresKeys: [
@@ -186,7 +189,9 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   const { teamMember, teamFeatures } = access;
   const baseProps = {
-    ...(locale ? await serverSideTranslations(locale, ['common']) : {}),
+    ...(locale
+      ? await serverSideTranslations(locale, ['documentation', 'common'])
+      : {}),
     teamFeatures,
   };
 

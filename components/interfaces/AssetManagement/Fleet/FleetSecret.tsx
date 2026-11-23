@@ -33,6 +33,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useVerifyFleetAsses } from '@/hooks/fleets/useVerifyFleetAsses';
 import { useCurrentAssetAccess } from '@/hooks/useAssetAccess';
+import { logError, logInfo } from '@/lib/logger';
 
 const passwordSchema = Yup.object({
   password: Yup.string()
@@ -66,17 +67,17 @@ const FleetSecret = ({ team, user }: { user: Partial<User>; team: Team }) => {
     onSubmit: async ({ password }) => {
       if (!canWrite) return;
       try {
-        console.log('[FleetSecret] Bootstrapping Fleet...');
+        logInfo('[FleetSecret] Bootstrapping Fleet...');
         await bootstrapFleet(teamId, password);
 
-        console.log('[FleetSecret] Bootstrap successful');
+        logInfo('[FleetSecret] Bootstrap successful');
 
         await Promise.all([mutateFleetSecret(), mutateFleetAccess()]);
         setPasswordDialogVisible(false);
         formik.resetForm();
         toast.success(t('fleet:fleet-enrollment-secret-ordered'));
       } catch (error: any) {
-        console.error('[FleetSecret] Error:', error);
+        logError('[FleetSecret] Error:', error);
         toast.error(error?.message || t('fleet:error-ordering-fleet-secret'));
       }
     },

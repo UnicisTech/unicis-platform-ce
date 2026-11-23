@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getSession } from '@/lib/session';
 import { prisma } from '@/lib/prisma';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { logError, logInfo } from '@/lib/logger';
 
 /**
  * Revoke Fleet access for a user
@@ -60,7 +62,7 @@ export default async function handler(
     const fleetServiceToken = process.env.FLEET_SERVICE_TOKEN;
 
     if (!fleetBase || !fleetServiceToken) {
-      console.error('[RevokeFleet] Fleet configuration missing');
+      logError('[RevokeFleet] Fleet configuration missing');
       return res.status(503).json({ error: 'FLEET_NOT_CONFIGURED' });
     }
 
@@ -72,13 +74,15 @@ export default async function handler(
       },
     });
 
-    console.log(`[RevokeFleet] Deleted enrollment for user ${userId}`);
+    logInfo('[RevokeFleet] Deleted enrollment for user', String(userId));
 
     // 2. Remove user from Fleet team
     try {
       // First, get the team_member_id from Fleet
+      // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
+      // bearer:disable javascript_lang_http_url_using_user_input
       const membersRes = await fetch(
-        `${fleetBase}/api/v1/team/${teamId}/member`,
+        `${fleetBase}/api/v1/team/${fleetPathSegment(teamId)}/member`,
         {
           method: 'GET',
           headers: {
@@ -101,11 +105,11 @@ export default async function handler(
               Authorization: `Bearer ${fleetServiceToken}`,
             },
           });
-          console.log(`[RevokeFleet] Removed user from Fleet team`);
+          logInfo(`[RevokeFleet] Removed user from Fleet team`);
         }
       }
     } catch (error) {
-      console.error('[RevokeFleet] Failed to remove from Fleet team:', error);
+      logError('[RevokeFleet] Failed to remove from Fleet team:', error);
       // Continue even if this fails
     }
 
@@ -117,7 +121,7 @@ export default async function handler(
       message: 'Fleet access revoked',
     });
   } catch (err) {
-    console.error('[RevokeFleet] Unhandled error:', err);
+    logError('[RevokeFleet] Unhandled error:', err);
     return res.status(500).json({
       error: 'Internal server error',
       message: err instanceof Error ? err.message : String(err),

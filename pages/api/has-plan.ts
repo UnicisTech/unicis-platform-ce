@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { getTeamEntitlement } from '@/lib/licensing/access';
 import { isAllowed } from '@/lib/permissions';
+import { logError } from '@/lib/logger';
 
 /** Legacy response contract, now using verified local license state only. */
 export default async function handler(
@@ -42,6 +43,7 @@ export default async function handler(
       currentPlan: entitlement.tier,
     });
   } catch {
+    logError('Failed to resolve team plan');
     return res.status(500).json({ error: 'Internal Server Error.' });
   }
 }

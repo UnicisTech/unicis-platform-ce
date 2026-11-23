@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { ApiError } from 'next/dist/server/api-utils';
 import { recordMetric } from '@/lib/metrics';
 import { passwordPolicies } from '@/lib/common';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -93,9 +94,9 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     );
 
     if (!response.ok) {
-      console.error(
-        '[FleetPasswordReset] Failed to reset Fleet password:',
-        await response.text()
+      logError(
+        '[FleetPasswordReset] Failed to reset Fleet password, status:',
+        response.status
       );
       throw new ApiError(500, 'Failed to reset Fleet password');
     }

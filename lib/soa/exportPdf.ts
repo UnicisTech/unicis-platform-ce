@@ -102,6 +102,9 @@ export function downloadSoaPdf(payload: SoaPayload): void {
         str.colControl,
         str.colRequirements,
         str.colStatus,
+        ...(rows.some((r) => r.policies)
+          ? [str.colPolicies ?? 'Policies']
+          : []),
       ],
     ],
     body: rows.map((r) => [
@@ -110,6 +113,7 @@ export function downloadSoaPdf(payload: SoaPayload): void {
       r.control,
       r.requirements,
       r.status,
+      ...(rows.some((r2) => r2.policies) ? [r.policies ?? ''] : []),
     ]),
     styles: {
       fontSize: 7,
@@ -129,6 +133,7 @@ export function downloadSoaPdf(payload: SoaPayload): void {
       2: { cellWidth: 130 },
       3: { cellWidth: 'auto' },
       4: { cellWidth: 95, halign: 'center' },
+      5: { cellWidth: 110 },
     },
     alternateRowStyles: { fillColor: [245, 248, 250] },
     // Colour the Status cell per maturity level

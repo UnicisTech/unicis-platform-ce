@@ -5,6 +5,7 @@ import {
   requireAssetAccess,
   sendAssetAccessError,
 } from '@/lib/asset-management';
+import { logError } from '@/lib/logger';
 
 export default async function handler(
   req: NextApiRequest,
@@ -130,7 +131,7 @@ export default async function handler(
       }),
     });
   } catch (error) {
-    console.error('[EnrollComplete] Fleet login failed:', error);
+    logError('[EnrollComplete] Fleet login failed:', error);
     return res.status(502).json({ error: 'FLEET_UNAVAILABLE' });
   }
 
@@ -173,13 +174,10 @@ export default async function handler(
     );
 
     if (!secretRes.ok) {
-      console.error(
-        '[EnrollComplete] Fleet secret order failed:',
-        secretRes.status
-      );
+      logError('[EnrollComplete] Fleet secret order failed:', secretRes.status);
     }
   } catch (error) {
-    console.error('[EnrollComplete] Failed to order Fleet secret:', error);
+    logError('[EnrollComplete] Failed to order Fleet secret:', error);
   }
 
   return res.status(200).json({ success: true });

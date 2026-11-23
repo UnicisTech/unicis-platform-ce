@@ -22,6 +22,8 @@ export function trackServerEvent(
     rec: '1',
     e_c: event.category,
     e_a: event.action,
+    // Matomo cache-buster parameter, not a secret.
+    // bearer:disable javascript_lang_insufficiently_random_values
     rand: String(Math.random()),
   });
   if (name !== undefined) params.set('e_n', name);

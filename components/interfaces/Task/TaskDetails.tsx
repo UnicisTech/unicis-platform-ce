@@ -56,6 +56,8 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
   const { slug, taskNumber } = router.query;
   const { t } = useTranslation('common');
   const { canAccess } = useCanAccess(team.slug);
+  // Read-only roles (e.g. Auditor) can comment but not change task fields
+  const canUpdate = canAccess('task', ['update']);
   const { mutateTask } = useTask(slug as string, taskNumber as string);
 
   const [isFormChanged, setIsFormChanged] = useState(false);
@@ -128,6 +130,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                     <FormControl>
                       <Input
                         {...field}
+                        readOnly={!canUpdate}
                         onInput={checkFormChanges}
                         className="text-[15px] font-medium border-slate-200 dark:border-slate-700 focus:border-blue-400 focus:ring-0"
                       />
@@ -148,6 +151,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                     <FormControl>
                       <QuillEditor
                         theme="snow"
+                        readOnly={!canUpdate}
                         value={field.value}
                         onChange={(val) => {
                           checkFormChanges();
@@ -160,7 +164,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                 )}
               />
 
-              {canAccess('task', ['update']) && (
+              {canUpdate && (
                 <div className="pt-2">
                   <Button
                     type="submit"
@@ -188,6 +192,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                     </FormLabel>
                     <FormControl>
                       <Select
+                        disabled={!canUpdate}
                         value={field.value}
                         onValueChange={(val) => {
                           checkFormChanges();
@@ -221,6 +226,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                     </FormLabel>
                     <FormControl>
                       <Select
+                        disabled={!canUpdate}
                         value={field.value}
                         onValueChange={(val) => {
                           checkFormChanges();
@@ -257,6 +263,7 @@ const TaskDetails = ({ task, team }: { task: Task; team: Team }) => {
                         <FormControl>
                           <Button
                             variant="outline"
+                            disabled={!canUpdate}
                             className="w-full justify-start text-left font-normal border-slate-200 dark:border-slate-700 text-[13px]"
                           >
                             {field.value

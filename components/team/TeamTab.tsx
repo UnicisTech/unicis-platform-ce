@@ -6,6 +6,7 @@ import {
   ShieldExclamationIcon,
   UserPlusIcon,
   TagIcon,
+  GlobeAltIcon,
 } from '@heroicons/react/24/outline';
 import type { Team } from 'types';
 import classNames from 'classnames';
@@ -22,7 +23,7 @@ interface TeamTabProps {
 
 const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
   const { canAccess } = useCanAccess(team.slug);
-  const { t } = useTranslation(['common', 'fleet']);
+  const { t } = useTranslation(['common', 'fleet', 'compliance-portal']);
 
   const navigations = [
     {
@@ -111,6 +112,15 @@ const TeamTab = ({ activeTab, team, teamFeatures }: TeamTabProps) => {
       href: `/teams/${team.slug}/api-keys`,
       active: activeTab === 'api-keys',
       icon: KeyIcon,
+    });
+  }
+
+  if (canAccess('compliance_portal', ['read'])) {
+    navigations.push({
+      name: t('compliance-portal:tab', { defaultValue: 'Compliance Portal' }),
+      href: `/teams/${team.slug}/compliance-portal`,
+      active: activeTab === 'compliance-portal',
+      icon: GlobeAltIcon,
     });
   }
 

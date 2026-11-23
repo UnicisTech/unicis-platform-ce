@@ -141,8 +141,11 @@
         "applications": {
           "0": "Programma interattivo di sensibilizzazione",
           "1": "Valutazione dell'impatto sulla privacy",
-          "2": "Controlli di cybersecurity: ISO 27001 + EU NIS2 + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
-          "3": "Gestione del rischio informatico"
+          "2": "Controlli di cybersecurity: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "Gestione del rischio informatico",
+          "4": "Gestione del ciclo di vita delle policy",
+          "5": "Portale di conformità (Trust Center)",
+          "6": "Gestione degli incidenti"
         },
         "featuresLabel": "Da Community",
         "features": {
@@ -158,7 +161,7 @@
         "subprice": "per tenant e > 6 amministratori",
         "applications": {
           "0": "Checklist questionario fornitore",
-          "1": "Controlli di cybersecurity: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "Controlli di cybersecurity: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "Gestione inventario asset",
           "3": "Report di benchmark",
           "4": "Checklist valutazione fornitori",
@@ -1492,7 +1495,21 @@
       "task-commented": "Commento sull'attività",
       "task-deleted": "Attività eliminata",
       "file-uploaded": "File caricato",
-      "comment-reacted": "Reazione al commento"
+      "comment-reacted": "Reazione al commento",
+      "doc-approval-requested": "Approvazione documento richiesta",
+      "doc-approval-pending": "Promemoria approvazione documento",
+      "doc-approval-decided": "Approvazione decisa",
+      "doc-validated": "Documento convalidato",
+      "doc-major-published": "Revisione maggiore pubblicata",
+      "doc-minor-published": "Revisione pubblicata",
+      "doc-review-due": "Revisione documento in scadenza",
+      "doc-review-completed": "Revisione documento completata",
+      "doc-deprecated": "Documento archiviato",
+      "doc-linked-to-task": "Documento collegato a un'attività",
+      "doc-share-expiring": "Link di condivisione in scadenza",
+      "doc-roster-completed": "Elenco destinatari completato",
+      "doc-ack-confirmed": "Presa visione confermata",
+      "doc-ack-pending": "Presa visione in sospeso"
     },
     "saved": "Preferenze notifiche salvate"
   },
@@ -1739,5 +1756,19 @@
   "team-quota-exceeded": "Questo team ha raggiunto un limite del piano. Contatta un amministratore del team.",
   "licensed-plan": "Piano con licenza",
   "billing-record-plan": "Piano di fatturazione",
-  "entitlement-unavailable": "Stato della licenza non disponibile"
+  "entitlement-unavailable": "Stato della licenza non disponibile",
+  "incident-management": "Gestione degli incidenti",
+  "incident": "Incidente",
+  "incident-report": "Rapporto di incidente",
+  "incident-created": "Rapporto di incidente creato",
+  "incident-updated": "Rapporto di incidente aggiornato",
+  "incident-deleted": "Rapporto di incidente eliminato",
+  "incident-has-not-been-created-for-this-task": "Non è stato creato alcun rapporto di incidente per questa attività",
+  "view-incident-management": "Visualizza rapporto di incidente",
+  "incident-audit-logs": "Cronologia dell’incidente",
+  "dashboard.banner.open-incidents_one": "{{count}} incidente aperto",
+  "dashboard.banner.open-incidents_other": "{{count}} incidenti aperti",
+  "pagination.label": "Paginazione",
+  "pagination.previous": "Vai alla pagina precedente",
+  "pagination.next": "Vai alla pagina successiva"
 }

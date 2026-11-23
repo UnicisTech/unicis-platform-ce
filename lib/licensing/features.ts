@@ -1,4 +1,8 @@
-import { subscriptions, type SubscriptionType } from '@/lib/subscriptions';
+import {
+  hasRequiredPlan,
+  subscriptions,
+  type SubscriptionType,
+} from '@/lib/subscriptions';
 import type { ISO } from 'types';
 
 export const FEATURE_TIER = Object.freeze({
@@ -6,6 +10,9 @@ export const FEATURE_TIER = Object.freeze({
   aiChat: 'PREMIUM',
   apiKeyManagement: 'PREMIUM',
   auditLog: 'ULTIMATE',
+  incidentManagement: 'PREMIUM',
+  policyHub: 'PREMIUM',
+  compliancePortal: 'PREMIUM',
   sso: 'COMMUNITY',
   directorySync: 'COMMUNITY',
   webhooks: 'COMMUNITY',
@@ -17,6 +24,9 @@ export const FEATURE_TIER = Object.freeze({
 } as const satisfies Record<string, SubscriptionType>);
 
 export type FeatureId = keyof typeof FEATURE_TIER;
+
+export const hasFeatureTier = (tier: SubscriptionType, feature: FeatureId) =>
+  hasRequiredPlan(tier, FEATURE_TIER[feature]);
 
 export type AccessTarget =
   | { kind: 'feature'; name: FeatureId }

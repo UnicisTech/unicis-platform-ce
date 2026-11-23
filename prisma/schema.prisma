@@ -15,6 +15,20 @@ enum NotificationType {
   TASK_DELETED
   FILE_UPLOADED
   COMMENT_REACTED
+  DOC_APPROVAL_REQUESTED
+  DOC_APPROVAL_PENDING
+  DOC_APPROVAL_DECIDED
+  DOC_VALIDATED
+  DOC_MAJOR_PUBLISHED
+  DOC_MINOR_PUBLISHED
+  DOC_REVIEW_DUE
+  DOC_REVIEW_COMPLETED
+  DOC_DEPRECATED
+  DOC_LINKED_TO_TASK
+  DOC_SHARE_EXPIRING
+  DOC_ROSTER_COMPLETED
+  DOC_ACK_CONFIRMED
+  DOC_ACK_PENDING
 }
 
 model Account {
@@ -52,53 +66,56 @@ model VerificationToken {
 }
 
 model User {
-  id             String           @id @default(uuid())
-  name           String
-  email          String           @unique
-  emailVerified  DateTime?
-  password       String?
-  image          String?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @default(now())
-  firstName      String           @default("")
-  lastName       String           @default("")
-  accounts       Account[]
-  Comment        Comment[]
-  invitations    Invitation[]
-  sessions       Session[]
-  Subscription   Subscription[]
-  Task           Task[]
-  notifications  Notification[]
+  id                     String                  @id @default(uuid())
+  name                   String
+  email                  String                  @unique
+  emailVerified          DateTime?
+  password               String?
+  image                  String?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @default(now())
+  firstName              String                  @default("")
+  lastName               String                  @default("")
+  accounts               Account[]
+  Comment                Comment[]
+  invitations            Invitation[]
+  sessions               Session[]
+  Subscription           Subscription[]
+  Task                   Task[]
+  notifications          Notification[]
   notificationPreference NotificationPreference?
-  pushSubscriptions PushSubscription[]
-  teamMembers    TeamMember[]
-  fleetEnrollments FleetEnrollment[]
-  taskRecurrences TaskRecurrence[]
-  commentReactions CommentReaction[]
+  pushSubscriptions      PushSubscription[]
+  teamMembers            TeamMember[]
+  fleetEnrollments       FleetEnrollment[]
+  taskRecurrences        TaskRecurrence[]
+  commentReactions       CommentReaction[]
 }
 
 model Team {
-  id           String        @id @default(uuid())
-  taskIndex    Int           @default(1)
-  name         String
-  slug         String        @unique
-  domain       String?       @unique
-  defaultRole  Role          @default(MEMBER)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now())
-  properties   Json          @default("{}")
-  apiKeys      ApiKey[]
-  invitations  Invitation[]
-  subscription Subscription?
-  license      TeamLicense?
-  tasks        Task[]
-  members      TeamMember[]
-  notifications Notification[]
-  TeamCourse   TeamCourse[]
-  Category     Category[]
-  fleetEnrollments FleetEnrollment[]
-  fleetConnection FleetConnection?
-  taskRecurrences TaskRecurrence[]
+  id                    String                 @id @default(uuid())
+  taskIndex             Int                    @default(1)
+  name                  String
+  slug                  String                 @unique
+  domain                String?                @unique
+  defaultRole           Role                   @default(MEMBER)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @default(now())
+  properties            Json                   @default("{}")
+  apiKeys               ApiKey[]
+  invitations           Invitation[]
+  subscription          Subscription?
+  license               TeamLicense?
+  tasks                 Task[]
+  members               TeamMember[]
+  notifications         Notification[]
+  TeamCourse            TeamCourse[]
+  Category              Category[]
+  fleetEnrollments      FleetEnrollment[]
+  fleetConnection       FleetConnection?
+  taskRecurrences       TaskRecurrence[]
+  documentation         Documentation[]
+  documentationSettings DocumentationSettings?
+  compliancePortal      CompliancePortal?
 }
 
 enum LicenseSource {
@@ -155,24 +172,25 @@ model Payment {
 }
 
 model Task {
-  id                       Int             @id @default(autoincrement())
+  id                       Int                 @id @default(autoincrement())
   taskNumber               Int
   teamId                   String
   authorId                 String
   title                    String
   status                   String
-  priority                 TaskPriority    @default(medium)
-  kanbanOrder              Int             @default(0)
-  duedate                  DateTime?       @db.Timestamptz
+  priority                 TaskPriority        @default(medium)
+  kanbanOrder              Int                 @default(0)
+  duedate                  DateTime?           @db.Timestamptz
   description              String
   properties               Json
   recurrenceScheduleId     String?
-  recurrenceOccurrenceDate DateTime?       @db.Timestamptz
+  recurrenceOccurrenceDate DateTime?           @db.Timestamptz
   attachments              Attachment[]
+  documentationLinks       DocumentationTask[]
   comments                 Comment[]
-  author                   User            @relation(fields: [authorId], references: [id])
-  team                     Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  recurrenceSchedule       TaskRecurrence? @relation(fields: [recurrenceScheduleId], references: [id], onDelete: SetNull)
+  author                   User                @relation(fields: [authorId], references: [id])
+  team                     Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  recurrenceSchedule       TaskRecurrence?     @relation(fields: [recurrenceScheduleId], references: [id], onDelete: SetNull)
 
   @@unique([recurrenceScheduleId, recurrenceOccurrenceDate])
   @@index([duedate])
@@ -206,14 +224,14 @@ model TaskRecurrence {
 }
 
 model Comment {
-  id          Int                @id @default(autoincrement())
+  id          Int               @id @default(autoincrement())
   text        String
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
   taskId      Int
   createdById String
-  createdBy   User               @relation(fields: [createdById], references: [id])
-  task        Task               @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdBy   User              @relation(fields: [createdById], references: [id])
+  task        Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
   reactions   CommentReaction[]
 }
 
@@ -230,32 +248,37 @@ model CommentReaction {
 }
 
 model Attachment {
-  id       String @id @default(uuid())
-  taskId   Int
-  filename String
-  fileData Bytes
-  url      String
-  task     Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  id                      String                 @id @default(uuid())
+  taskId                  Int?
+  documentationRevisionId String?
+  filename                String
+  fileData                Bytes
+  url                     String
+  sha256                  String?
+  task                    Task?                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  documentationRevision   DocumentationRevision? @relation(fields: [documentationRevisionId], references: [id], onDelete: Cascade)
+
+  @@index([documentationRevisionId])
 }
 
 model Notification {
-  id          String           @id @default(uuid())
-  type        NotificationType
-  title       String
-  body        String
-  link        String?
-  isRead      Boolean          @default(false)
-  readAt      DateTime?
-  metadata    Json?
-  dedupeKey   String?          @unique
+  id        String           @id @default(uuid())
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  metadata  Json?
+  dedupeKey String?          @unique
 
   recipientId String
-  recipient   User             @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  recipient   User    @relation(fields: [recipientId], references: [id], onDelete: Cascade)
   teamId      String?
-  team        Team?            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  team        Team?   @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([recipientId, isRead])
   @@index([recipientId, createdAt])
@@ -333,11 +356,11 @@ model Course {
 }
 
 model TeamCourse {
-  id        String   @id @default(uuid())
+  id        String           @id @default(uuid())
   teamId    String
   courseId  String
   progress  CourseProgress[]
-  createdAt DateTime @default(now())
+  createdAt DateTime         @default(now())
 
   team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -346,12 +369,12 @@ model TeamCourse {
 }
 
 model CourseProgress {
-  id           String      @id @default(uuid())
+  id           String   @id @default(uuid())
   teamCourseId String
   teamMemberId String
   progress     Int
   answers      Json
-  updatedAt    DateTime    @updatedAt
+  updatedAt    DateTime @updatedAt
 
   teamCourse TeamCourse @relation(fields: [teamCourseId], references: [id], onDelete: Cascade)
   teamMember TeamMember @relation(fields: [teamMemberId], references: [id], onDelete: Cascade)
@@ -401,12 +424,12 @@ model ApiKey {
 }
 
 model FleetEnrollment {
-  id        String   @id @default(uuid())
-  teamId    String
-  userId    String
+  id     String @id @default(uuid())
+  teamId String
+  userId String
 
-  token     String   @unique
-  sentAt    DateTime @default(now())
+  token     String                @unique
+  sentAt    DateTime              @default(now())
   expiresAt DateTime
   status    FleetEnrollmentStatus @default(PENDING)
 
@@ -423,13 +446,13 @@ model FleetConnection {
   teamId               String                @unique
   status               FleetConnectionStatus @default(CONNECTED)
   disconnectedAt       DateTime?
-  deleteAfter           DateTime?
-  deletedAt             DateTime?
-  disconnectedById      String?
+  deleteAfter          DateTime?
+  deletedAt            DateTime?
+  disconnectedById     String?
   lastCleanupAttemptAt DateTime?
-  cleanupError          String?
-  createdAt             DateTime              @default(now())
-  updatedAt             DateTime              @updatedAt
+  cleanupError         String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
@@ -496,4 +519,386 @@ enum TaskRecurrenceStatus {
   ACTIVE
   PAUSED
   ARCHIVED
+}
+
+// ─── Policy Hub (Policy Lifecycle Management), module key "documentation" ───
+
+enum DocumentationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DocumentationVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum DocumentationType {
+  POLICY
+  PROCEDURE
+  PROCESS
+  PLAN
+  REGISTER
+  RECORD
+  REPORT
+  TEMPLATE
+}
+
+enum DocumentationClassification {
+  PUBLIC
+  INTERNAL
+  CONFIDENTIAL
+  RESTRICTED
+}
+
+enum RevisionStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGE_REQUESTED
+  VALIDATED
+  PUBLISHED
+  DEPRECATED
+}
+
+enum RevisionKind {
+  MINOR
+  MAJOR
+}
+
+enum DocumentationLinkType {
+  REFERENCE
+  APPROVAL
+  REVIEW
+}
+
+enum DocumentationRole {
+  APPROVER
+  AUDITOR
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+enum ReviewOutcome {
+  NO_CHANGE
+  CHANGE_NEEDED
+}
+
+enum ShareMode {
+  OPEN
+  ROSTER
+}
+
+enum AcknowledgementSource {
+  LINK_OPEN
+  LINK_ROSTER
+  IN_APP
+}
+
+model Documentation {
+  id             String                      @id @default(uuid())
+  slug           String
+  title          String
+  content        String                      @default("")
+  type           DocumentationType           @default(POLICY)
+  classification DocumentationClassification @default(INTERNAL)
+  language       String                      @default("en")
+  visibility     DocumentationVisibility     @default(PRIVATE)
+  status         DocumentationStatus         @default(DRAFT)
+  version        Int                         @default(1)
+  reviewDate     DateTime?                   @db.Timestamptz
+  reviewCycle    String?
+  ownerId        String?
+  notifyOnMinor  Boolean                     @default(false)
+  noticeAudience String                      @default("ALL")
+  archivedAt     DateTime?                   @db.Timestamptz
+  teamId         String
+  team           Team                        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  revisions      DocumentationRevision[]
+  linkedTasks    DocumentationTask[]
+  approvers      DocumentationApprover[]
+  shareLinks     DocumentationShareLink[]
+  reviews        DocumentationReview[]
+  controls       DocumentationControl[]
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  createdBy      String
+  updatedBy      String
+
+  @@unique([teamId, slug])
+  @@index([teamId])
+  @@index([teamId, status])
+  @@index([teamId, reviewDate])
+}
+
+model DocumentationRevision {
+  id               String                         @id @default(uuid())
+  documentationId  String
+  documentation    Documentation                  @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  versionNumber    Int
+  kind             RevisionKind                   @default(MINOR)
+  status           RevisionStatus                 @default(DRAFT)
+  title            String
+  content          String
+  contentHash      String
+  changelog        String                         @default("")
+  createdById      String
+  createdAt        DateTime                       @default(now())
+  submittedById    String?
+  publishedAt      DateTime?                      @db.Timestamptz
+  approvals        DocumentationApproval[]
+  attachments      Attachment[]
+  acknowledgements DocumentationAcknowledgement[]
+  reviews          DocumentationReview[]
+
+  @@unique([documentationId, versionNumber])
+  @@index([documentationId, status])
+}
+
+model DocumentationTask {
+  id              String                @id @default(uuid())
+  documentationId String
+  documentation   Documentation         @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  taskId          Int
+  task            Task                  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  linkType        DocumentationLinkType @default(REFERENCE)
+  createdById     String?
+  createdAt       DateTime              @default(now())
+
+  @@unique([documentationId, taskId, linkType])
+  @@index([documentationId])
+  @@index([taskId])
+}
+
+model DocumentationApprover {
+  id              String            @id @default(uuid())
+  documentationId String
+  documentation   Documentation     @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  userId          String
+  role            DocumentationRole @default(APPROVER)
+  createdAt       DateTime          @default(now())
+
+  @@unique([documentationId, userId, role])
+}
+
+model DocumentationApproval {
+  id         String                @id @default(uuid())
+  revisionId String
+  revision   DocumentationRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  userId     String
+  decision   ApprovalDecision
+  comment    String                @default("")
+  decidedAt  DateTime              @default(now())
+
+  @@unique([revisionId, userId])
+}
+
+model DocumentationReview {
+  id              String                @id @default(uuid())
+  documentationId String
+  documentation   Documentation         @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  revisionId      String
+  revision        DocumentationRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  reviewedById    String
+  outcome         ReviewOutcome
+  note            String                @default("")
+  taskId          Int?
+  reviewedAt      DateTime              @default(now())
+
+  @@index([documentationId])
+}
+
+model DocumentationShareLink {
+  id              String                   @id @default(uuid())
+  teamId          String
+  documentationId String
+  documentation   Documentation            @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  mode            ShareMode
+  revisionId      String?
+  tokenHash       String                   @unique
+  expiresAt       DateTime?                @db.Timestamptz
+  revokedAt       DateTime?                @db.Timestamptz
+  createdById     String
+  createdAt       DateTime                 @default(now())
+  recipients      DocumentationRecipient[]
+
+  @@index([teamId, documentationId])
+}
+
+model DocumentationRecipient {
+  id             String                 @id @default(uuid())
+  shareLinkId    String
+  shareLink      DocumentationShareLink @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+  name           String
+  email          String
+  tokenHash      String                 @unique
+  invitedAt      DateTime?
+  reminderCount  Int                    @default(0)
+  lastReminderAt DateTime?
+  anonymizedAt   DateTime?
+
+  @@unique([shareLinkId, email])
+}
+
+model DocumentationAcknowledgement {
+  id               String                @id @default(uuid())
+  teamId           String
+  revisionId       String
+  revision         DocumentationRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  shareLinkId      String?
+  recipientId      String?
+  userId           String?
+  source           AcknowledgementSource
+  name             String
+  email            String
+  consentText      String
+  consentLocale    String
+  contentHash      String
+  requestedAt      DateTime              @default(now())
+  confirmedAt      DateTime?             @db.Timestamptz
+  confirmExpiresAt DateTime?             @db.Timestamptz
+  ip               String?
+  userAgent        String?
+  confirmTokenHash String?               @unique
+  anonymizedAt     DateTime?             @db.Timestamptz
+
+  @@index([teamId, revisionId])
+  @@index([email])
+  @@index([userId])
+}
+
+model DocumentationControl {
+  id              String        @id @default(uuid())
+  documentationId String
+  documentation   Documentation @relation(fields: [documentationId], references: [id], onDelete: Cascade)
+  framework       String
+  controlId       String
+
+  @@unique([documentationId, framework, controlId])
+  @@index([framework, controlId])
+}
+
+model DocumentationSettings {
+  teamId               String   @id
+  team                 Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  requireMinorApproval Boolean  @default(false)
+  segregationOfDuties  Boolean  @default(true)
+  retentionYears       Int      @default(3)
+  updatedAt            DateTime @updatedAt
+}
+
+// Append-only audit trail; no foreign keys so events survive document deletion.
+model DocumentationAuditEvent {
+  id              String   @id @default(uuid())
+  teamId          String
+  documentationId String?
+  revisionId      String?
+  actorId         String?
+  actorName       String?
+  action          String
+  metadata        Json     @default("{}")
+  createdAt       DateTime @default(now())
+
+  @@index([teamId, documentationId])
+  @@index([teamId, createdAt])
+}
+
+// Compliance Portal (public posture page). Phase 2 tables (access requests,
+// NDAs, questionnaires) are intentionally not part of the MVP schema.
+enum PortalExclusionKind {
+  SUBPROCESSOR
+  POLICY
+}
+
+model CompliancePortal {
+  id                String                        @id @default(cuid())
+  teamId            String                        @unique
+  team              Team                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  enabled           Boolean                       @default(false)
+  portalSlug        String                        @unique
+  enabledAt         DateTime?                     @db.Timestamptz
+  enabledById       String?
+  showSubprocessors Boolean                       @default(true)
+  showControlStatus Boolean                       @default(true)
+  showPolicies      Boolean                       @default(true)
+  showPrivacy       Boolean                       @default(false)
+  contactEmail      String?
+  introText         String?                       @db.VarChar(500)
+  frameworkKeys     String[]
+  exclusions        CompliancePortalExclusion[]
+  frameworks        CompliancePortalFramework[]
+  slugHistory       CompliancePortalSlugHistory[]
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+}
+
+model CompliancePortalExclusion {
+  id          String              @id @default(cuid())
+  portalId    String
+  portal      CompliancePortal    @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  kind        PortalExclusionKind
+  sourceId    String
+  createdAt   DateTime            @default(now())
+  createdById String?
+
+  @@unique([portalId, kind, sourceId])
+}
+
+enum PortalAssuranceStatus {
+  CERTIFIED
+  AUDITED
+  SELF_ASSESSED
+  IN_PROGRESS
+}
+
+model CompliancePortalFramework {
+  id           String                       @id @default(cuid())
+  portalId     String
+  portal       CompliancePortal             @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  frameworkKey String
+  status       PortalAssuranceStatus        @default(SELF_ASSESSED)
+  body         String?                      @db.VarChar(120)
+  scope        String?                      @db.VarChar(300)
+  validUntil   DateTime?                    @db.Timestamptz
+  updatedAt    DateTime                     @updatedAt
+  certificate  CompliancePortalCertificate?
+
+  @@unique([portalId, frameworkKey])
+}
+
+/// PDF certificate offered for download on the public portal. Kept apart from
+/// the framework row so listing frameworks never loads the file bytes.
+model CompliancePortalCertificate {
+  id          String                    @id @default(cuid())
+  frameworkId String                    @unique
+  framework   CompliancePortalFramework @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  filename    String                    @db.VarChar(200)
+  size        Int
+  sha256      String                    @db.VarChar(64)
+  data        Bytes
+  uploadedAt  DateTime                  @default(now()) @db.Timestamptz
+  uploadedBy  String?
+}
+
+model CompliancePortalSlugHistory {
+  id        String           @id @default(cuid())
+  portalId  String
+  portal    CompliancePortal @relation(fields: [portalId], references: [id], onDelete: Cascade)
+  slug      String           @unique
+  retiredAt DateTime         @default(now())
+}
+
+model CompliancePortalAuditEvent {
+  id        String   @id @default(cuid())
+  teamId    String
+  actorId   String?
+  actorName String?
+  action    String
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([teamId, createdAt])
 }

@@ -141,8 +141,11 @@
         "applications": {
           "0": "インタラクティブ啓発プログラム",
           "1": "プライバシー影響評価",
-          "2": "サイバーセキュリティ管理: ISO 27001 + EU NIS2 + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
-          "3": "サイバーセキュリティリスク管理"
+          "2": "サイバーセキュリティ管理: ISO 27001 + EU NIS2 + CyFun + CIS v8.1 + C5 + OWASP ASVS v5 + ISO 42001",
+          "3": "サイバーセキュリティリスク管理",
+          "4": "ポリシーライフサイクル管理",
+          "5": "コンプライアンスポータル（トラストセンター）",
+          "6": "インシデント管理"
         },
         "featuresLabel": "Communityから",
         "features": {
@@ -158,7 +161,7 @@
         "subprice": "テナントあたり、管理者6名以上",
         "applications": {
           "0": "プロセッサー質問票チェックリスト",
-          "1": "サイバーセキュリティ管理: NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
+          "1": "サイバーセキュリティ管理: EU NIS2 IR + NIST CSF v2 + PCI DSS v4.0.1 + SOC2",
           "2": "資産インベントリ管理",
           "3": "ベンチマークレポート",
           "4": "ベンダー評価チェックリスト",
@@ -1492,7 +1495,21 @@
       "task-commented": "タスクへのコメント",
       "task-deleted": "タスク削除",
       "file-uploaded": "ファイルアップロード",
-      "comment-reacted": "コメントへのリアクション"
+      "comment-reacted": "コメントへのリアクション",
+      "doc-approval-requested": "文書の承認依頼",
+      "doc-approval-pending": "文書承認のリマインダー",
+      "doc-approval-decided": "承認の決定",
+      "doc-validated": "文書を承認済み",
+      "doc-major-published": "重要なリビジョンを公開",
+      "doc-minor-published": "リビジョンを公開",
+      "doc-review-due": "文書レビューの期限",
+      "doc-review-completed": "文書レビュー完了",
+      "doc-deprecated": "文書をアーカイブ",
+      "doc-linked-to-task": "文書をタスクに関連付け",
+      "doc-share-expiring": "共有リンクの期限",
+      "doc-roster-completed": "名簿が完了",
+      "doc-ack-confirmed": "確認を完了",
+      "doc-ack-pending": "確認が未完了"
     },
     "saved": "通知の設定を保存しました"
   },
@@ -1739,5 +1756,19 @@
   "team-quota-exceeded": "このチームはプランの上限に達しました。チーム管理者にお問い合わせください。",
   "licensed-plan": "ライセンス適用プラン",
   "billing-record-plan": "請求プラン",
-  "entitlement-unavailable": "ライセンスの状態を取得できません"
+  "entitlement-unavailable": "ライセンスの状態を取得できません",
+  "incident-management": "インシデント管理",
+  "incident": "インシデント",
+  "incident-report": "インシデント報告",
+  "incident-created": "インシデント報告を作成しました",
+  "incident-updated": "インシデント報告を更新しました",
+  "incident-deleted": "インシデント報告を削除しました",
+  "incident-has-not-been-created-for-this-task": "このタスクのインシデント報告はまだ作成されていません",
+  "view-incident-management": "インシデント報告を表示",
+  "incident-audit-logs": "インシデント履歴",
+  "dashboard.banner.open-incidents_one": "未解決のインシデント{{count}}件",
+  "dashboard.banner.open-incidents_other": "未解決のインシデント{{count}}件",
+  "pagination.label": "ページ切り替え",
+  "pagination.previous": "前のページへ",
+  "pagination.next": "次のページへ"
 }

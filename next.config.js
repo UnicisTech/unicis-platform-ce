@@ -13,9 +13,31 @@ const redirects = [
   },
 ];
 
+// matomo.js is loaded from the Matomo instance, so its origin must be allowed
+// in script-src or the CSP silently blocks all tracking.
+const matomoOrigin = (() => {
+  try {
+    return process.env.NEXT_PUBLIC_MATOMO_URL
+      ? new URL(process.env.NEXT_PUBLIC_MATOMO_URL).origin
+      : '';
+  } catch {
+    return '';
+  }
+})();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // One variable (GLITCHTIP_ENABLE_LOGS) drives logs on server, edge and browser
+  env: {
+    NEXT_PUBLIC_GLITCHTIP_ENABLE_LOGS: process.env.GLITCHTIP_ENABLE_LOGS ?? '',
+  },
+  ...(process.env.INCIDENT_E2E === 'true'
+    ? {
+        distDir: '.next-incident-e2e',
+        typescript: { tsconfigPath: 'tsconfig.incident-e2e.json' },
+      }
+    : {}),
   outputFileTracingIncludes: {
     '/api/**': ['./node_modules/openid-client/**', './node_modules/jose/**'],
   },
@@ -70,7 +92,7 @@ const nextConfig = {
               "default-src 'self'",
               // Next.js hydration and reCAPTCHA require inline scripts;
               // dev mode also requires unsafe-eval for HMR
-              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com`,
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com${matomoOrigin ? ` ${matomoOrigin}` : ''}`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               // Matomo (self-hosted), GlitchTip (EU-hosted), AI endpoint (OVH EU), push endpoints
@@ -83,6 +105,43 @@ const nextConfig = {
               "form-action 'self'",
             ].join('; '),
           },
+        ],
+      },
+      {
+        // Token pages: no referrer, no caching, no indexing (spec 7.5)
+        source: '/d/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        // Compliance Portal: always noindex, no referrer, re-validated per request
+        // (the kill switch and slug regeneration must take effect immediately)
+        source: '/compliance/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+      {
+        source: '/api/compliance/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ],
+      },
+      {
+        source: '/api/public/documentation/:path*',
+        headers: [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },
     ];
