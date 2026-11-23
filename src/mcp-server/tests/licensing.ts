@@ -343,10 +343,13 @@ describe('Actual MCP protocol, Bearer APIs, signed storage and worker boundaries
     await prisma.$disconnect();
   });
 
-  it('registers all 27 existing tools without a blanket paid MCP gate', async () => {
+  it('registers both tool sets and keeps base task listing available', async () => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 27);
-    assert.ok(tools.some((tool) => tool.name === 'unicis_create_api_key'));
+    const names = new Set(tools.map((tool) => tool.name));
+    assert.equal(names.size, 51);
+    assert.ok(names.has('unicis_create_api_key'));
+    assert.ok(names.has('unicis_create_incident'));
+    assert.ok(names.has('unicis_list_documents'));
     assert.equal((await call('unicis_list_tasks')).isError, undefined);
   });
   it('denies every paid MCP mutation despite active Ultimate billing and an existing valid key', async () => {

@@ -13,8 +13,8 @@ const SERVER_INSTRUCTIONS = `Unicis is a GRC platform. Every tool takes the team
 
 Modules and plan availability:
 - Tasks, RoPA, TIA, PIA, Risk Management and Cybersecurity Controls: all plans.
-- Incident Management (unicis_get_incident, unicis_create_incident, unicis_update_incident, unicis_delete_incident): Premium and Ultimate only. A Community team gets a 403 "not included in your plan"; tell the user to upgrade, do not retry.
-- Policy Lifecycle Management (unicis_*_document, unicis_*_revision, approvals, share links, acknowledgements): Premium and Ultimate only, same 403 behaviour.
+- Incident Management: team members with task read access can read existing reports with unicis_get_incident. Creating, updating and deleting reports require a verified Premium or Ultimate entitlement.
+- Policy Lifecycle Management (unicis_*_document, unicis_*_revision, approvals, share links, acknowledgements): verified Premium or Ultimate required. If paid access is denied, direct the user to team licensing.
 - Compliance Portal (public trust page built from RoPA, TIA, CSC and published public policies): Premium and Ultimate only. It has no MCP tools yet. Direct users to Team settings > Compliance Portal.
 
 Incident Management rules:
