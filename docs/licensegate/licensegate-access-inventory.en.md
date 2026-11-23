@@ -114,6 +114,20 @@ The self-hosted settings card sends original bytes, clears the file and displays
 
 See iterations 12–13 for issuer provenance, 27 offline integration scenarios (including six actual issuer file imports), the 130-pass local native regression and remaining release/browser/provider boundaries. The JSON index remains the historical iteration-1 snapshot.
 
+## November pre-release integration — 2026-11-23
+
+The following behavior applies to the integrated dev candidate at `d3271165`. The verified team tier drives the three new Premium/Ultimate features. Billing records remain commercial data. Team RBAC still applies to authenticated routes. The [feature map](../../lib/licensing/features.ts), [shared SSR access](../../lib/teams.ts) and [permissions endpoint](../../pages/api/teams/[slug]/permissions.ts) provide the tier and permissions used by the UI.
+
+| Area                | Paid access and current downgrade behavior                                                                                                                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Incident Management | The module page and create/update/delete actions require Premium or Ultimate. Authorized Task and MCP task-backed reads can still return an existing incident report. Reports stay in `Task.properties`.                                                              |
+| Policy Hub          | Team documentation routes require Premium or Ultimate for both reads and writes. Existing public policy and signing routes retain their own visibility, token and consent rules. Team read and export behavior after license loss remains a cutover check.            |
+| Compliance Portal   | Settings reads, preview and disabling the portal remain available with the applicable role. Paid changes and enabling require Premium or Ultimate. Public views, linked policies and certificate downloads check the current entitlement before using cached content. |
+
+The [MCP server](../../src/mcp-server/src/server.ts) registers 51 tools after adding the Incident Management and Policy Hub groups. The [worker registry](../../workers/tasks/index.ts) adds `documentation-approval-digest`, `documentation-reminders`, and `documentation-anonymize`. Their current callbacks do not resolve the verified tier. Verify the desired downgrade behavior for digests and reminders before production cutover. Retention anonymization remains maintenance. [Documentation worker callbacks](../../workers/tasks/documentation.ts)
+
+EU NIS2 IR (`eunis2_2024_2690`) requires Ultimate under OP#574. The base EU NIS2 framework (`eunis2`) remains available on Premium. [Framework tier allocation](../../lib/subscriptions.ts)
+
 ## Canonical plan baseline
 
 Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing allocations; server RBAC remains an independent requirement.
@@ -127,8 +141,8 @@ Source: [lib/subscriptions.ts](../../lib/subscriptions.ts). Keep existing alloca
 Framework availability, using repository identifiers:
 
 - Community: `mvsp`, `gdpr`.
-- Premium: Community + `iso-2013`, `iso-2022`, `eunis2`, `eunis2_2024_2690`, `ccb_cff_2023`, `ccb_cff_2025`, `cisv81`, `c5_2020`, `owasp_asvs_v5`, `iso42001`.
-- Ultimate: Premium + `nistcsfv2`, `soc2v2`, `pcidss_v401`.
+- Premium: Community + `iso-2013`, `iso-2022`, `eunis2`, `ccb_cff_2023`, `ccb_cff_2025`, `cisv81`, `c5_2020`, `owasp_asvs_v5`, `iso42001`.
+- Ultimate: Premium + `nistcsfv2`, `eunis2_2024_2690`, `soc2v2`, `pcidss_v401`.
 
 The framework count is a selection quota, distinct from the list of available frameworks. AI chat is Premium+ according to its existing server handler. Asset Management defaults to Ultimate through `ASSET_REQUIRED_PLAN`; the example environment also says Ultimate. No production environment values were inspected. The typed map will preserve this repository default; any intentional deployment-specific override must be identified before cutover.
 
@@ -161,6 +175,8 @@ External Fleet may still honor previously issued credentials or run existing rem
 
 ## MCP and worker coverage
 
+This section records the November 20 validation baseline. See the [November pre-release integration](#november-pre-release-integration--2026-11-23) for the additional tools and jobs.
+
 **Iteration 11 update — 2026-11-20.** All 27 MCP tools call platform APIs with the existing configured team-scoped Bearer credential. Bearer authentication supplies the existing ADMIN context but never grants a tier; current deployment availability/admin context and endpoint permissions still apply. No client license cache or blanket Premium restriction is introduced.
 
 | Tools                                                                                                    | Platform entry points                  | Licensing treatment                                                                                                                                                                               |
@@ -184,7 +200,7 @@ The 13-case native suite uses the actual MCP SDK client/server over in-memory tr
 | `fleet-retention-cleanup`                     | Deletes external Fleet data after explicit connection disconnect/retention | Existing maintenance path, not a license transition. Expiry/revocation must never set `DISCONNECTED` or `deleteAfter` and thereby schedule customer-data deletion                   |
 | `license-refresh-schedule`, `license-refresh` | Schedules and refreshes online license state                               | Control plane; must continue after rejection to detect renewal. Disabled outbound licensing stops only these tasks, not the worker. Existing bounded scheduling/retry rules remain. |
 
-There is no queued paid business executor in the current five-task registry. Recurrence creates empty base properties and ignores queued tier/properties; real database tests verify single-occurrence creation and notification deduplication after signed revocation. Connected Fleet state is unchanged after loss; cleanup runs only for an already explicit `DISCONNECTED`/due-retention record. No general queue pause flag or invented paid task is added. Any future paid executor must resolve entitlement at execution, rather than trust enqueue-time metadata. Existing best-effort audit delivery already uses the verified shared service; independent Fleet schedules and previously issued external credentials remain outside this worker's authority.
+The November 20 five-task registry contained control-plane, base and maintenance jobs. Recurrence creates empty base properties and ignores queued tier/properties; real database tests verify single-occurrence creation and notification deduplication after signed revocation. Connected Fleet state is unchanged after loss; cleanup runs only for an already explicit `DISCONNECTED`/due-retention record. Paid executors must resolve current entitlement when a job runs. Existing best-effort audit delivery already uses the verified shared service; independent Fleet schedules and previously issued external credentials remain outside this worker's authority.
 
 ## Concrete discrepancies to address later
 

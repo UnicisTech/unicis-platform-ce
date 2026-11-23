@@ -1,8 +1,8 @@
 # LicenseGate: implementation plan
 
-Created: 2026-11-08; updated: 2026-11-20.
+Created on 2026-11-08. Updated on 2026-11-23.
 
-**Status: iterations 1–4 and local iteration 7 are complete. Iteration 8's covered Fleet operations, AI, API keys, audit and framework batches are implemented. Local iterations 9–13 now cover quotas, shared UI/billing, MCP/workers, issuer offline export and platform offline import/clock enforcement. Iteration 14 release acceptance is next; independent Fleet work/acceptance remains pending.** Iteration 5 still needs production baseline evidence. The user reports the modified issuer is deployed with signing disabled; final live trust/signing acceptance remains pending. The [online issuer report](licensegate-implementation-report.en.md) and [offline issuer report](licensegate-offline-implementation-report.en.md) distinguish local validation from deployment. Platform migrations have been applied only to disposable databases; no application migration or production deployment was performed here.
+**Iterations 1–4 and local iteration 7 are complete.** Iteration 8 covers the implemented Fleet operations, AI, API keys, audit and frameworks. Local iterations 9–13 cover quotas, shared UI/billing, MCP/workers, issuer offline export and platform offline import/clock enforcement. The [November dev integration](#november-dev-integration--2026-11-23) is locally validated. Iteration 14 release acceptance and independent Fleet acceptance remain open. Iteration 5 still needs production baseline evidence. The team reports that dev already runs the LicenseGate baseline and that the modified issuer is deployed with signing disabled. Final live trust/signing acceptance remains pending. The [online issuer report](licensegate-implementation-report.en.md) and [offline issuer report](licensegate-offline-implementation-report.en.md) distinguish local validation from deployment.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -282,7 +282,9 @@ MCP/background coverage is completed in iteration 11 below. No additional busine
 
 ### Implemented — 2026-11-20
 
-- All 27 MCP tools continue to call the platform APIs using the existing configured team-scoped Bearer credential. The three paid tool operations (framework status, task controls and API-key creation) use the guards implemented in iteration 8; they resolve current verified state on every invocation, including after renewal/revocation/expiry without restarting MCP. Authentication/current administrator context and resource permission remain independent requirements. Existing credentials still authenticate authorized base/history operations after license loss; creating a new credential requires Premium/Ultimate. MCP adds no local plan cache, tier override, issuer connection or blanket Premium gate.
+This describes the November 20 baseline. The [November dev integration](#november-dev-integration--2026-11-23) records the expanded tool and worker registries.
+
+- All 27 MCP tools in this baseline call the platform APIs using the existing configured team-scoped Bearer credential. The three paid tool operations (framework status, task controls and API-key creation) use the guards implemented in iteration 8; they resolve current verified state on every invocation, including after renewal/revocation/expiry without restarting MCP. Authentication/current administrator context and resource permission remain independent requirements. Existing credentials still authenticate authorized base/history operations after license loss; creating a new credential requires Premium/Ultimate. MCP adds no local plan cache, tier override, issuer connection or blanket Premium gate.
 - The [API adapter](../../src/mcp-server/src/services/api.ts) preserves `LICENSE_REQUIRED` and the validated required tier as an actionable error, distinct from ordinary permission/authentication failures. MCP's SDK returns this as a failed tool result. Retry after renewal issues a fresh guarded API request; failed mutations are not automatically retried. Redirects are disabled, and network/5xx errors exclude upstream exception/configuration details.
 - The [compliance adapter](../../src/mcp-server/src/tools/compliance.ts) unwraps status responses once and returns the real one-time `apiKey` creation field. Base task creation now returns the serialized created task in the existing `{ data, error }` envelope; OpenAPI YAML/JSON agree. The old MCP `controls` creation argument was silently ignored by the platform: nonempty values now fail before any task is created, with instructions to use the separate guarded control-assignment tool. This avoids reporting unperformed paid work or introducing a partial composite operation. Base creation remains available without a license.
 - [Server registration](../../src/mcp-server/src/server.ts) is separate from transport startup so tests exercise the actual SDK/server/client, not a mocked tool callback. The HTTP/stdio entry point retains its existing configuration. The configured Bearer key still represents a shared team ADMIN context, not the individual MCP caller; external HTTP ingress authentication/deployment acceptance is outside this licensing test boundary.
@@ -329,11 +331,31 @@ The [offline issuer specification](licensegate-offline-issuer-handoff.en.md) was
 ## 14. Verify all deployments and prepare controlled cutover
 
 - [ ] Run the acceptance matrix below with isolated test licenses and databases. Exercise SaaS, online self-hosted, and genuinely disconnected self-hosted; testing only a hidden inbound URL is insufficient.
+- [ ] Record the deployed dev commit, migration status, and smoke results for the November integration. Check Policy Hub team reads/basic exports and verify how scheduled digests and reminders behave after license loss. Keep acknowledgment retention available.
 - [ ] Before production cutover, select configurable check/grace/offline durations and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and prepare/verify their activation as part of release preparation.
 - [ ] Perform one release cutover for all teams. All guarded entry points must use the license resolver in that release; remove obsolete subscription-based access checks and plan flags as their consumers migrate during development. Keep billing/payment records and UI. There is no per-team authority selector or fallback to billing after license loss.
 - [ ] Document image/configuration versions, database migration/backup compatibility, operational logs, public-key rotation, refresh-worker operation, and rollback. Deployments and customer migration are future execution steps, not actions authorized by this planning document.
 
 **Complete when:** all scenarios pass, every inventory entry is covered, billing still works, and the production cutover can be performed without deleting customer data or losing existing license records.
+
+### November dev integration — 2026-11-23
+
+The candidate `dev/pre-release-11-2026` at `d3271165` has merge commit `13424c37` with parents `licensegate` (`07ca3f00`) and `pre-release-11-2026` (`73bee768`). The LicenseGate parent already contains `fleet-server-side-api` (`de58173c`, merged in `b90ad723`). The pre-release parent already contains `incident-management` (`99f1f678`, merged in `698ff318`).
+
+Incident Management, Policy Hub and Compliance Portal now use the verified team tier for paid access. The merge preserves EU NIS2 IR (`eunis2_2024_2690`) as Ultimate-only under OP#574 and keeps Fleet's server-side cookies and license checks. The [access inventory](licensegate-access-inventory.en.md#november-pre-release-integration--2026-11-23) records the route, MCP, and worker behavior.
+
+The candidate retains all 23 migrations with the original names and SQL. The reported dev baseline has 19 migrations, including `20261109130000_add_team_licensing` and `20261120183000_add_offline_license_clock`. The following four migrations are pending on that baseline.
+
+- `20261028120057_add_policy_hub`
+- `20261028140000_add_compliance_portal`
+- `20261029100000_compliance_portal_assurance_privacy`
+- `20261031100000_compliance_portal_certificate`
+
+Local validation used Prisma 7.10.1 and disposable PostgreSQL. The upgrade applied exactly those four migrations, preserved an existing offline license record and its clock floor, and converged to the same SQL schema as a clean 23-migration installation. A repeated deploy found no pending migrations. TypeScript, the MCP build, 1,586 Jest tests and 124 licensing integration tests passed. Two optional issuer checks were skipped. Incident E2E fixture setup imported a synthetic license successfully. The browser E2E suite and full CapRover Docker build remain unverified.
+
+For the existing CapRover dev app `platform`, snapshot the database and check `prisma migrate status` on the running LicenseGate image. The expected baseline is 19 applied migrations with an up-to-date schema. In the Deployment tab, set the repository branch to `dev/pre-release-11-2026`, save it, and run Force Build. The build uses the configured remote branch. The Dockerfile runs `prisma migrate deploy` during the build and at container startup. Confirm the deployed commit, 23 applied migrations and application health. Update any separately deployed worker to the same commit and use a dev team with a valid Premium or Ultimate license for paid scenarios. SBOM regeneration remains a release step. [CapRover Git deployment](https://caprover.com/docs/deployments/git) · [Application Dockerfile](../../Dockerfile)
+
+For rollback, the snapshot is the recovery point for the database. The previous LicenseGate build lacks Policy Hub's `DOC_*` notification values and job registrations. Verify database and worker compatibility before returning to that build after QA has created those records or jobs.
 
 ## Acceptance matrix and validation
 

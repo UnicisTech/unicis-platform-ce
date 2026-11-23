@@ -1,8 +1,8 @@
 # LicenseGate: shared contract v1
 
-Updated: 2026-11-20.
+Updated on 2026-11-23.
 
-**Status: online management/enforcement and offline import/clock enforcement are implemented locally. Modified issuer online verification and offline export pass interoperability checks; no platform production cutover has occurred. The deployed issuer is reported with signing disabled; final live trust/signing acceptance remains pending.** Migrations have been tested only on disposable databases. Actual SOC source/image/database parity and final HTTPS/trust still need confirmation. Stock endpoints cannot implement this contract. See the [agreements](licensegate-questions-and-answers.en.md), [inventory](licensegate-access-inventory.en.md), [offline issuer report](licensegate-offline-implementation-report.en.md) and [plan](licensegate-implementation-plan.en.md).
+**Online management/enforcement and offline import/clock enforcement are implemented.** The modified issuer's online verification and offline export pass local interoperability checks. The deployed issuer is reported with signing disabled. SOC source/image/database parity, final HTTPS/trust acceptance and the platform production cutover remain pending. Stock endpoints cannot implement this contract. See the [agreements](licensegate-questions-and-answers.en.md), [inventory](licensegate-access-inventory.en.md), [offline issuer report](licensegate-offline-implementation-report.en.md) and [plan](licensegate-implementation-plan.en.md).
 
 Iteration 8's current Asset batch guards existing platform-owned provisioning/credential operations and preserves authorized reads/UI. `GET /api/teams/[slug]/asset-access` returns feature metadata only (`teamId`, effective tier/status, read/settings/write flags, feature eligibility, signed expiry/grace deadline), never a key or proof. Membership/RBAC precede license checks. Asset's Ultimate threshold is fixed by the typed map, not billing or environment flags. The approved 2026-11-19 Fleet integration now mediates covered browser manager requests and guards paid writes/execution, secret order/renew, and Fleet-team creation. Explicit revocation and authorized reads remain available. Independently issued external credentials and remote schedules remain an operational boundary, with live acceptance pending. See the [current inventory delta](licensegate-access-inventory.en.md#asset-management-update--2026-11-13); no wire/signature changes are introduced by this batch.
 
@@ -176,7 +176,7 @@ Use 401 for no authentication, 403 for insufficient role/team permission, 400 fo
 
 ## 7. Persistence and configuration
 
-Platform storage is implemented by iteration 3's additive migration and iteration 13's offline clock migration. The LicenseGate extensions are implemented in the separate repository; see the online and offline implementation reports. No migration has been applied to the application database.
+Platform storage is implemented by iteration 3's additive migration and iteration 13's offline clock migration. Both migrations are reported as applied in dev. The [November dev integration](licensegate-implementation-plan.en.md#november-dev-integration--2026-11-23) preserves those migrations and adds Policy Hub and Compliance Portal migrations. The integration leaves the signed claims and storage contract unchanged.
 
 The platform has one paid-access authority: verified licenses. As agreed on 2026-11-10, all teams switch together before release; there is no authority-selector column, enum, or subscription fallback in the new resolver. Existing API/UI consumers are integrated in their planned iterations before that release.
 
