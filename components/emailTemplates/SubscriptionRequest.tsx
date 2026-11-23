@@ -2,7 +2,8 @@
 
 import { Head, Html, Preview, Text } from '@react-email/components';
 import EmailLayout from './EmailLayout';
-import { Team } from '@/generated/browser';
+import type { Team } from '@/generated/browser';
+import type { HostingType } from '@/lib/licensing/policy';
 
 interface SubscriptionRequestProps {
   companyName: string;
@@ -11,7 +12,8 @@ interface SubscriptionRequestProps {
   country: string;
   vatId: string;
   email: string;
-  team: Team;
+  team: Pick<Team, 'id' | 'name'>;
+  hostingType: HostingType | undefined;
   subscription: string;
 }
 
@@ -23,6 +25,7 @@ const SubscriptionRequest = ({
   vatId,
   email,
   team,
+  hostingType,
   subscription,
 }: SubscriptionRequestProps) => {
   return (
@@ -37,6 +40,10 @@ const SubscriptionRequest = ({
         <Text>VAT ID: {vatId}</Text>
         <Text>Email: {email}</Text>
         <Text>Team name: {team.name}</Text>
+        <Text>Team ID: {team.id}</Text>
+        <Text>
+          Hosting type: {hostingType ?? 'Unconfigured (check DEPLOYMENT_MODE)'}
+        </Text>
         <Text>Subscription plan: {subscription}</Text>
       </EmailLayout>
     </Html>

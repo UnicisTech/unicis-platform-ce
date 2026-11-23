@@ -1,6 +1,6 @@
 # LicenseGate: implementation plan
 
-Created on 2026-11-08. Updated on 2026-11-23.
+Created on 2026-11-08. Updated on 2026-11-24.
 
 **Iterations 1–4 and local iteration 7 are complete.** Iteration 8 covers the implemented Fleet operations, AI, API keys, audit and frameworks. Local iterations 9–13 cover quotas, shared UI/billing, MCP/workers, issuer offline export and platform offline import/clock enforcement. The [November dev integration](#november-dev-integration--2026-11-23) is locally validated. Iteration 14 release acceptance and independent Fleet acceptance remain open. Iteration 5 still needs production baseline evidence. The team reports that dev already runs the LicenseGate baseline and that the modified issuer is deployed with signing disabled. Final live trust/signing acceptance remains pending. The [online issuer report](licensegate-implementation-report.en.md) and [offline issuer report](licensegate-offline-implementation-report.en.md) distinguish local validation from deployment.
 
@@ -271,6 +271,12 @@ The shared plan/UI migration is completed in iteration 10 below. Offline issuanc
 - **Validation:** 78 Jest suites / 955 tests pass, including 62 new cases for shared APIs, UI/deadlines, billing, activation cache refresh and SSO disablement. Eight additional native HTTP/PostgreSQL integration tests use actual NextAuth session tokens, current memberships and signed/encrypted disposable license state. They cover manual annual `PENDING` requests/payment amounts without unlocking access, same-key updates, expiry, tampering and team isolation. The email transport returns an in-memory response; no live email, payment, issuer or model call occurs. Type checking, scoped lint, formatting and diff checks pass; seven locales retain the same 300 preexisting i18n issues as HEAD. No application database migration or deployment is performed. Live issuer signing/browser acceptance remains release work.
 
 MCP/background coverage is completed in iteration 11 below. No additional business rule is introduced by iteration 10; deferred offline issuance/clock and release settings remain in iterations 12–14.
+
+### Billing request handoff — 2026-11-24
+
+The subscription request email includes the **Team ID** of the team resolved by the authorized Billing API and the **Hosting type** from the server's `DEPLOYMENT_MODE`. The mode uses the same `saas` or `selfhosted` values as LicenseGate verification. If the mode is missing or invalid, the email shows `Unconfigured (check DEPLOYMENT_MODE)` and the billing request can still be submitted. Resolve the deployment's hosting type before issuing a key. [Billing API](../../pages/api/teams/[slug]/billing.ts) · [Email template](../../components/emailTemplates/SubscriptionRequest.tsx)
+
+Once payment is confirmed, the operator uses the email's team ID, hosting type and requested tier to issue the license manually in LicenseGate. The team's ADMIN activates the key or imports the signed offline file on self-hosted deployments. Paid access comes from the verified license. [Team license settings](../../components/team/TeamLicenseSettings.tsx)
 
 ## 11. Cover MCP and background operations
 

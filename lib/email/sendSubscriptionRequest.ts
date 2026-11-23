@@ -1,4 +1,5 @@
-import { Team } from '@/generated/browser';
+import type { Team } from '@/generated/browser';
+import { readLicenseHostingType } from '@/lib/licensing/config';
 import { sendEmail } from './sendEmail';
 import { SubscriptionRequest } from '@/components/emailTemplates';
 import { render } from '@react-email/render';
@@ -20,7 +21,7 @@ export const sendSubscriptionRequest = async ({
   country: string;
   vatId: string;
   email: string;
-  team: Team;
+  team: Pick<Team, 'id' | 'name'>;
   subscription: string;
 }) => {
   //TODO: throw error if env.billingEmail is not set
@@ -37,6 +38,7 @@ export const sendSubscriptionRequest = async ({
       vatId,
       email,
       team,
+      hostingType: readLicenseHostingType(),
       subscription,
     })
   );

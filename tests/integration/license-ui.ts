@@ -1,3 +1,4 @@
+import { toPlainText } from '@react-email/render';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -110,7 +111,7 @@ for (const key of [
   delete process.env[key];
 const realFetch = global.fetch;
 let origin: string, outsiderId: string, cookie: string;
-let deliveredFixtures = 0;
+const deliveredFixtures: string[] = [];
 let handlers: {
   hasPlan: typeof import('@/pages/api/has-plan').default;
   metadata: typeof import('@/pages/api/teams/[slug]/entitlement').default;
@@ -213,7 +214,7 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
       if (target.hostname === 'api.resend.com') {
         const body = JSON.parse(String(options?.body));
         assert.deepEqual([body.to].flat(), ['billing@example.invalid']);
-        deliveredFixtures++;
+        deliveredFixtures.push(toPlainText(body.html));
         return new Response(
           JSON.stringify({ id: 'TEST_ONLY_EMAIL_RESPONSE' }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -246,7 +247,7 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
     teamId = randomUUID();
     userId = randomUUID();
     outsiderId = randomUUID();
-    deliveredFixtures = 0;
+    deliveredFixtures.length = 0;
     await prisma.user.createMany({
       data: [
         {
@@ -279,6 +280,7 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
     cookie = await issueCookie(userId);
   });
   afterEach(async () => {
+    process.env.DEPLOYMENT_MODE = 'saas';
     await prisma.team.deleteMany({ where: { id: teamId } });
     await prisma.user.deleteMany({
       where: { id: { in: [userId, outsiderId] } },
@@ -308,36 +310,57 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
     assert.equal(list.data.data[0].entitlement.tier, 'COMMUNITY');
     assert.equal(list.data.data[0].subscription.plan, 'ULTIMATE');
   });
-  it('retains manual annual billing and proves that sending a payment request does not grant access', async () => {
-    const response = await call(`/api/teams/${teamId}/billing`, {
-      companyName: 'Test company',
-      address: 'Test address',
-      zipCode: '00000',
-      country: 'Test country',
-      vatId: 'TEST',
-      email: 'customer@example.invalid',
-      subscription: 'PREMIUM',
-      billingPeriod: 'annual',
+  for (const [mode, expectedHostingType] of [
+    ['saas', 'saas'],
+    ['selfhosted', 'selfhosted'],
+    [undefined, 'Unconfigured (check DEPLOYMENT_MODE)'],
+    ['invalid-mode', 'Unconfigured (check DEPLOYMENT_MODE)'],
+  ] as const) {
+    it(`emails the authorized team and hosting type for ${mode ?? 'unset'} without granting paid access`, async () => {
+      if (mode === undefined) delete process.env.DEPLOYMENT_MODE;
+      else process.env.DEPLOYMENT_MODE = mode;
+      const slug = `billing-${teamId}`;
+      await prisma.team.update({ where: { id: teamId }, data: { slug } });
+      const response = await call(`/api/teams/${slug}/billing`, {
+        companyName: 'Test company',
+        address: 'Test address',
+        zipCode: '00000',
+        country: 'Test country',
+        vatId: 'TEST',
+        email: 'customer@example.invalid',
+        subscription: 'PREMIUM',
+        billingPeriod: 'annual',
+        teamId: 'team-from-request',
+        hostingType: 'mode-from-request',
+      });
+      assert.equal(response.status, 200, JSON.stringify(response.data));
+      assert.equal(deliveredFixtures.length, 1);
+      const email = deliveredFixtures[0];
+      assert.ok(email.includes(`Team ID: ${teamId}`));
+      assert.ok(email.includes(`Hosting type: ${expectedHostingType}`));
+      assert.doesNotMatch(
+        email,
+        /team-from-request|mode-from-request|invalid-mode/
+      );
+
+      const subscription = await prisma.subscription.findUniqueOrThrow({
+        where: { teamId },
+      });
+      assert.equal(subscription.plan, 'PREMIUM');
+      assert.equal(subscription.status, 'PENDING');
+      assert.equal(subscription.isAnnual, true);
+      const payment = await prisma.payment.findFirstOrThrow({
+        where: { subscriptionId: subscription.id },
+      });
+      assert.equal(payment.amount, 1);
+      assert.equal(await prisma.teamLicense.count({ where: { teamId } }), 0);
+      assert.equal((await getTeamEntitlementView(teamId)).tier, 'COMMUNITY');
+      assert.equal(
+        (await call('/api/has-plan', { teamId, plan: 'PREMIUM' })).data.hasPlan,
+        false
+      );
     });
-    assert.equal(response.status, 200, JSON.stringify(response.data));
-    assert.equal(deliveredFixtures, 1);
-    const subscription = await prisma.subscription.findUniqueOrThrow({
-      where: { teamId },
-    });
-    assert.equal(subscription.plan, 'PREMIUM');
-    assert.equal(subscription.status, 'PENDING');
-    assert.equal(subscription.isAnnual, true);
-    const payment = await prisma.payment.findFirstOrThrow({
-      where: { subscriptionId: subscription.id },
-    });
-    assert.equal(payment.amount, 1);
-    assert.equal(await prisma.teamLicense.count({ where: { teamId } }), 0);
-    assert.equal((await getTeamEntitlementView(teamId)).tier, 'COMMUNITY');
-    assert.equal(
-      (await call('/api/has-plan', { teamId, plan: 'PREMIUM' })).data.hasPlan,
-      false
-    );
-  });
+  }
   it('uses verified Premium while an Ultimate payment request remains pending', async () => {
     await signed('PREMIUM');
     await prisma.subscription.update({
@@ -447,7 +470,7 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
       billingPeriod: 'annual',
     });
     assert.equal(response.status, 400);
-    assert.equal(deliveredFixtures, 0);
+    assert.equal(deliveredFixtures.length, 0);
     assert.equal(
       await prisma.payment.count({ where: { subscription: { teamId } } }),
       0

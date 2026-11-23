@@ -5,6 +5,14 @@ import type { HostingType, OnlinePolicy } from './policy';
 import { licenseApiOrigin } from './transport';
 
 type Environment = Readonly<Record<string, string | undefined>>;
+
+export const readLicenseHostingType = (
+  env: Environment = process.env
+): HostingType | undefined => {
+  const mode = env.DEPLOYMENT_MODE;
+  return mode === 'saas' || mode === 'selfhosted' ? mode : undefined;
+};
+
 export const licenseNetworkAllowed = (
   env: Environment = process.env
 ): boolean => {
@@ -41,9 +49,8 @@ export const readLicenseRuntimeConfig = (
     } catch {
       if (outboundEnabled) throw new Error();
     }
-    const hostingType = z
-      .enum(['saas', 'selfhosted'])
-      .parse(env.DEPLOYMENT_MODE);
+    const hostingType = readLicenseHostingType(env);
+    if (!hostingType) throw new Error();
     const clockRollbackToleranceMs =
       integer(env.LICENSE_CLOCK_TOLERANCE_SECONDS ?? '60', 0, 300) * 1000;
     // Offline trust/storage does not depend on online transport/timing settings.

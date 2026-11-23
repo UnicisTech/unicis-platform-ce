@@ -1,6 +1,6 @@
 # LicenseGate documentation
 
-Updated on 2026-11-23. Start here when continuing the licensing work.
+Updated on 2026-11-24. Start here when continuing the licensing work.
 
 ## Reading order
 
@@ -46,6 +46,8 @@ The [framework batch](../../lib/csc/access.ts) preserves the canonical Community
 The [quota batch](../../lib/licensing/quotas.ts) enforces existing per-team user/admin limits through shared [membership mutations](../../models/membership.ts), invitation issuance/acceptance and role changes. Unexpired invitations reserve capacity; acceptance replaces a reservation atomically and rechecks actual membership against the current signed-tier cap. ADMIN/OWNER share the admin quota. SSO/SCIM admission uses these same mutations; existing SSO members keep their current roles/base sign-in. Framework selection rechecks current properties and verified entitlement within the write transaction. Serializable retries include PostgreSQL adapter commit conflicts; exhaustion returns 409. No new schema/issuer fields or prepaid seat pool are introduced. See [iteration 9](licensegate-implementation-plan.en.md#9-enforce-user-administrator-and-framework-limits-per-team) for validation and external-provider boundaries.
 
 The [shared entitlement view](../../lib/licensing/view.ts) and [client hook](../../hooks/useTeamEntitlement.ts) now supply team badges, billing and shell analytics from verified local state. Shared SSR and compatibility plan endpoints use the same authority. Navigation retains deployment-available history/base integrations; backend permission and license guards still decide operations. Billing clearly separates the licensed tier from a pending/billed plan; Wise prices, actual per-team member counting and manual requests remain. Payment records cannot grant access. The unused duplicate client plan hook is removed. See [iteration 10](licensegate-implementation-plan.en.md#10-unify-client-entitlement-ui-and-preserve-manual-billing) for API, cache, deadline and isolated HTTP/database validation.
+
+Billing request emails include the authorized team's **Team ID** and the server's **Hosting type**. After confirming payment, the operator uses those values and the requested tier to issue the license in LicenseGate. The team's ADMIN then activates it in Team Settings. [Billing request handoff](licensegate-implementation-plan.en.md#billing-request-handoff--2026-11-24)
 
 The merged candidate registers 51 [MCP tools](../../src/mcp-server/src/server.ts) and adds Policy Hub digest, reminder, and retention jobs to the [worker registry](../../workers/tasks/index.ts). Incident mutations, Policy Hub team routes, and Compliance Portal paid operations use the verified team entitlement. Public routes and post-downgrade behavior are recorded in the [November access inventory](licensegate-access-inventory.en.md#november-pre-release-integration--2026-11-23).
 
