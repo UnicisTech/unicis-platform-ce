@@ -1,4 +1,4 @@
-import formidable from 'formidable';
+import formidable, { errors as formidableErrors } from 'formidable';
 import fs from 'fs';
 import {
   deleteAttachment,
@@ -17,6 +17,11 @@ import { getTeamRecipientsBySlug } from '@/lib/notifications/recipients';
 import { NotificationType } from '@/generated/enums';
 import { prisma } from '@/lib/prisma';
 import { logError } from '@/lib/logger';
+
+// Formidable 3 exports this code, but @types/formidable omits it.
+const uploadErrors = formidableErrors as typeof formidableErrors & {
+  biggerThanTotalMaxFileSize: number;
+};
 
 export const config = {
   api: {
@@ -169,10 +174,21 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     } else {
       res.status(200).json({ error: { key: 'unsupportedFileType' } });
     }
-  } catch {
-    res.status(200).json({
-      error: { key: 'fileTooLarge' },
-    });
+  } catch (error) {
+    const code = (error as { code?: number })?.code;
+    if (
+      code === uploadErrors.noEmptyFiles ||
+      code === uploadErrors.smallerThanMinFileSize
+    ) {
+      return res.status(400).json({ error: { key: 'fileEmpty' } });
+    }
+    if (
+      code === uploadErrors.biggerThanMaxFileSize ||
+      code === uploadErrors.biggerThanTotalMaxFileSize
+    ) {
+      return res.status(413).json({ error: { key: 'fileTooLarge' } });
+    }
+    res.status(400).json({ error: { key: 'requestFailed' } });
   }
 };
 

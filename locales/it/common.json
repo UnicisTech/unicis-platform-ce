@@ -44,6 +44,7 @@
     "somethingWentWrong": "Qualcosa è andato storto",
     "unsupportedFileType": "Tipo di file non supportato",
     "fileContentMismatch": "Il contenuto del file non corrisponde alla sua estensione",
+    "fileEmpty": "Il file è vuoto. Scegli un file con contenuto.",
     "fileTooLarge": "Il file è troppo grande. La dimensione massima è 10 MB",
     "failedToDownloadFile": "Download del file non riuscito",
     "failedToCopyLink": "Copia del link negli appunti non riuscita!",

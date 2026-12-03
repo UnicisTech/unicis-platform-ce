@@ -44,6 +44,7 @@
     "somethingWentWrong": "Une erreur s’est produite",
     "unsupportedFileType": "Type de fichier non pris en charge",
     "fileContentMismatch": "Le contenu du fichier ne correspond pas à son extension",
+    "fileEmpty": "Le fichier est vide. Choisissez un fichier avec du contenu.",
     "fileTooLarge": "Le fichier est trop volumineux. La taille maximale est de 10 Mo",
     "failedToDownloadFile": "Échec du téléchargement du fichier",
     "failedToCopyLink": "Échec de la copie du lien dans le presse-papiers",

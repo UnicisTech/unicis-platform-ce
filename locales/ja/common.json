@@ -44,6 +44,7 @@
     "somethingWentWrong": "問題が発生しました",
     "unsupportedFileType": "サポートされていないファイル形式",
     "fileContentMismatch": "ファイルの内容が拡張子と一致しません",
+    "fileEmpty": "ファイルが空です。内容のあるファイルを選択してください。",
     "fileTooLarge": "ファイルが大きすぎます。最大ファイルサイズは10MBです",
     "failedToDownloadFile": "ファイルのダウンロードに失敗しました",
     "failedToCopyLink": "クリップボードへのリンクのコピーに失敗しました！",

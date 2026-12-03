@@ -44,6 +44,7 @@
     "somethingWentWrong": "Something went wrong",
     "unsupportedFileType": "Not supported type of file",
     "fileContentMismatch": "File content does not match its extension",
+    "fileEmpty": "File is empty. Choose a file with content.",
     "fileTooLarge": "File is too large. Maximum size of file is 10mb",
     "failedToDownloadFile": "Failed to download file",
     "failedToCopyLink": "Failed to copy link to clipboard!",

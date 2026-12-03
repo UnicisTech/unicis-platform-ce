@@ -44,6 +44,7 @@
     "somethingWentWrong": "Etwas ist schiefgelaufen",
     "unsupportedFileType": "Nicht unterstützter Dateityp",
     "fileContentMismatch": "Der Dateiinhalt stimmt nicht mit der Dateiendung überein",
+    "fileEmpty": "Die Datei ist leer. Wählen Sie eine Datei mit Inhalt.",
     "fileTooLarge": "Die Datei ist zu groß. Die maximale Dateigröße beträgt 10 MB",
     "failedToDownloadFile": "Datei konnte nicht heruntergeladen werden",
     "failedToCopyLink": "Link konnte nicht in die Zwischenablage kopiert werden!",

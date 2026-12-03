@@ -72,6 +72,11 @@ export function IncidentTextField({
                 placeholder={placeholder}
                 min={min}
                 max={max}
+                onClick={
+                  type === 'date'
+                    ? (event) => event.currentTarget.showPicker?.()
+                    : undefined
+                }
                 aria-required={required}
               />
             )}
