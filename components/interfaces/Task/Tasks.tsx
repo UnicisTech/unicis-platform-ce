@@ -18,11 +18,9 @@ import { Button } from '@/components/shadcn/ui/button';
 import { TeamTaskAnalysis } from '../TeamDashboard';
 import ConfirmationDialog from '@/components/shared/ConfirmationDialog';
 import toast from 'react-hot-toast';
-import {
-  DEFAULT_TASK_PRIORITY,
-  hasTaskModule,
-  isTaskModuleKey,
-} from '@/lib/tasks';
+import { DEFAULT_TASK_PRIORITY } from '@/lib/tasks';
+import { matchesModuleFilter } from '@/lib/tasks/moduleFilter';
+import { useDocumentationCounts } from 'hooks/useDocumentation';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -67,6 +65,11 @@ const Tasks = ({ team }: { team: Team }) => {
   const canCreateTask = canAccess('task', ['create']);
   const canUpdateTask = canAccess('task', ['update']);
   const canDeleteTask = canAccess('task', ['delete']);
+  const canReadDocumentation = canAccess('documentation', ['read']);
+  const { byTask: documentCounts } = useDocumentationCounts(
+    slug,
+    canReadDocumentation
+  );
   const hasActiveFilters =
     selectedStatuses.length > 0 ||
     selectedPriorities.length > 0 ||
@@ -79,11 +82,11 @@ const Tasks = ({ team }: { team: Team }) => {
     const priorityMatch =
       !selectedPriorities.length ||
       selectedPriorities.includes(task.priority ?? DEFAULT_TASK_PRIORITY);
-    const moduleMatch =
-      !selectedModules.length ||
-      selectedModules.some(
-        (mod) => isTaskModuleKey(mod) && hasTaskModule(task.properties, mod)
-      );
+    const moduleMatch = matchesModuleFilter(
+      task,
+      selectedModules,
+      documentCounts
+    );
     return statusMatch && priorityMatch && moduleMatch;
   });
 
@@ -126,11 +129,16 @@ const Tasks = ({ team }: { team: Team }) => {
     if (!tasks || tasks.length === 0) return;
     const teamName = team.name;
     try {
-      if (format === 'xlsx') await exportTasksXlsx(tasks, teamName);
-      else if (format === 'csv') exportTasksCsv(tasks, teamName, membersById);
-      else if (format === 'html') exportTasksHtml(tasks, teamName);
-      else if (format === 'pdf') exportTasksPdf(tasks, teamName);
-      else if (format === 'ods') exportTasksOds(tasks, teamName);
+      if (format === 'xlsx')
+        await exportTasksXlsx(tasks, teamName, documentCounts);
+      else if (format === 'csv')
+        exportTasksCsv(tasks, teamName, membersById, documentCounts);
+      else if (format === 'html')
+        exportTasksHtml(tasks, teamName, documentCounts);
+      else if (format === 'pdf')
+        exportTasksPdf(tasks, teamName, documentCounts);
+      else if (format === 'ods')
+        exportTasksOds(tasks, teamName, documentCounts);
     } catch {
       toast.error(t('errors.requestFailed'));
     }
@@ -206,6 +214,7 @@ const Tasks = ({ team }: { team: Team }) => {
             setSelectedPriorities={setSelectedPriorities}
             selectedModules={selectedModules}
             setSelectedModules={setSelectedModules}
+            showDocumentationModule={canReadDocumentation}
           />
           <div className="flex items-center gap-2 flex-wrap">
             {activeView === 'list' && tasks && tasks.length > 0 && (

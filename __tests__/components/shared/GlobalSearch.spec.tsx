@@ -36,6 +36,11 @@ describe('getVisibleSearchModules', () => {
 });
 
 describe('getTaskModuleKeys', () => {
+  it('adds PLM for tasks with a linked document', () => {
+    expect(getTaskModuleKeys({}, true)).toEqual(['plm']);
+    expect(getTaskModuleKeys({}, false)).toEqual([]);
+  });
+
   it('recognizes dynamic and legacy CSC controls', () => {
     expect(getTaskModuleKeys({ csc_controls_mvsp: ['mvsp-1'] })).toEqual([
       'csc',

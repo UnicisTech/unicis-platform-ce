@@ -1,6 +1,7 @@
 import { MultiSelect } from '@/components/shadcn/ui/multi-select';
 import { useTranslation } from 'next-i18next';
 import { taskModuleKeys, taskPriorities } from '@/lib/tasks';
+import { documentationModuleKey } from '@/lib/tasks/moduleFilter';
 
 const moduleLabels: Record<(typeof taskModuleKeys)[number], string> = {
   rpa_procedure: 'RPA',
@@ -22,6 +23,7 @@ type Props = {
   setSelectedPriorities: (val: string[]) => void;
   selectedModules: string[];
   setSelectedModules: (val: string[]) => void;
+  showDocumentationModule?: boolean;
 };
 
 const TaskFilters = ({
@@ -31,12 +33,15 @@ const TaskFilters = ({
   setSelectedPriorities,
   selectedModules,
   setSelectedModules,
+  showDocumentationModule = false,
 }: Props) => {
   const { t } = useTranslation('common');
-  const moduleOptions = taskModuleKeys.map((value) => ({
-    label: moduleLabels[value],
-    value,
-  }));
+  const moduleOptions: { label: string; value: string }[] = taskModuleKeys.map(
+    (value) => ({ label: moduleLabels[value], value })
+  );
+  if (showDocumentationModule) {
+    moduleOptions.push({ label: 'PLM', value: documentationModuleKey });
+  }
   const statusOptions = [
     { label: t('task-statuses.todo'), value: 'todo' },
     { label: t('task-statuses.inprogress'), value: 'inprogress' },

@@ -121,3 +121,14 @@ it.each([
   // Stored incident text is trimmed by the shared parser; task/name text is not.
   expect(text).toContain(`"'${value.trim().replace(/"/g, '""')}"`);
 });
+
+it('lists PLM in the Modules column for tasks with a linked document', async () => {
+  exportTasksCsv([task], 'Test team', new Map(), { [task.id]: 1 });
+  const text = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsText(download);
+  });
+  expect(text).toContain('PLM');
+});

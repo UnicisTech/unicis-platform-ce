@@ -35,6 +35,11 @@ import {
   getTiaProcedure,
   type TaskModuleKey,
 } from '@/lib/properties';
+import { useDocumentationCounts } from 'hooks/useDocumentation';
+import {
+  documentationModuleKey,
+  hasLinkedDocument,
+} from '@/lib/tasks/moduleFilter';
 
 // ── Module logo helper ─────────────────────────────────────────────────────────
 function LogoIcon({ src }: { src: string }) {
@@ -161,6 +166,7 @@ const MODULE_BADGE: Record<string, string> = {
   rm: 'bg-amber-50 text-amber-700',
   incident:
     'bg-orange-100 dark:bg-orange-950/40 text-orange-800 dark:text-orange-400',
+  plm: 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300',
 };
 
 // ── Status colour dot ──────────────────────────────────────────────────────────
@@ -183,8 +189,12 @@ const TASK_MODULE_LABELS: Record<TaskModuleKey, string> = {
   incident_report: 'incident',
 };
 
-export function getTaskModuleKeys(properties: unknown): string[] {
-  return getTaskModules(properties).map((key) => TASK_MODULE_LABELS[key]);
+export function getTaskModuleKeys(
+  properties: unknown,
+  hasDocument = false
+): string[] {
+  const keys = getTaskModules(properties).map((key) => TASK_MODULE_LABELS[key]);
+  return hasDocument ? [...keys, documentationModuleKey] : keys;
 }
 
 // ── Build a flat string of ALL searchable text for a task ─────────────────────
@@ -318,8 +328,8 @@ function ShortcutHint() {
 }
 
 // ── Task row inside the dialog ─────────────────────────────────────────────────
-function TaskRow({ task }: { task: Task }) {
-  const moduleKeys = getTaskModuleKeys(task.properties);
+function TaskRow({ task, hasDocument }: { task: Task; hasDocument: boolean }) {
+  const moduleKeys = getTaskModuleKeys(task.properties, hasDocument);
   const incident = getIncidentReport(task.properties);
   const description = incident
     ? [incident.Description, incident.Scope, incident.AssetName]
@@ -349,6 +359,10 @@ function TaskRow({ task }: { task: Task }) {
         {moduleKeys.length === 1 && moduleKeys[0] === 'incident' && (
           <LogoIcon src="/unicis-incident-logo.svg" />
         )}
+        {moduleKeys.length === 1 &&
+          moduleKeys[0] === documentationModuleKey && (
+            <PolicyHubIcon className="inline-block h-4 w-4 flex-shrink-0" />
+          )}
         {(moduleKeys.length === 0 || moduleKeys.length > 1) && (
           <QueueListIcon className="w-4 h-4 fill-blue-600" />
         )}
@@ -417,6 +431,10 @@ export default function GlobalSearch() {
       ? `/api/teams/${slug}/documentation/search?q=${encodeURIComponent(docQuery)}`
       : null,
     fetcher
+  );
+  const { byTask: documentCounts } = useDocumentationCounts(
+    slug || undefined,
+    open && canAccess('documentation', ['read'])
   );
   const searchTrackTimer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -533,7 +551,10 @@ export default function GlobalSearch() {
                     }
                     className="py-2"
                   >
-                    <TaskRow task={task} />
+                    <TaskRow
+                      task={task}
+                      hasDocument={hasLinkedDocument(task.id, documentCounts)}
+                    />
                   </CommandItem>
                 ))}
               </CommandGroup>

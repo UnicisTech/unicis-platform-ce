@@ -12,6 +12,7 @@ import {
   taskPriorities,
   type TaskPriority,
 } from '@/lib/tasks';
+import { hasLinkedDocument } from './moduleFilter';
 
 // Module label map (matches ModuleBadge labelMap)
 const MODULE_LABELS: Record<string, string> = {
@@ -104,10 +105,15 @@ function triggerDownload(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-function getModulesLabel(properties: unknown): string {
-  return getTaskModules(properties)
-    .map((k) => MODULE_LABELS[k] || k.toUpperCase())
-    .join(', ');
+function getModulesLabel(
+  task: Task,
+  documentCounts: Record<string, number>
+): string {
+  const labels = getTaskModules(task.properties).map(
+    (k) => MODULE_LABELS[k] || k.toUpperCase()
+  );
+  if (hasLinkedDocument(task.id, documentCounts)) labels.push('PLM');
+  return labels.join(', ');
 }
 
 function getPriorityValue(priority: string | null | undefined): TaskPriority {
@@ -139,7 +145,8 @@ function formatDueDate(duedate: string | Date | null | undefined): string {
 
 export async function exportTasksXlsx(
   tasks: Task[],
-  teamName: string
+  teamName: string,
+  documentCounts: Record<string, number> = {}
 ): Promise<void> {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Unicis Platform';
@@ -200,7 +207,7 @@ export async function exportTasksXlsx(
     const alt = idx % 2 === 1;
     const status = task.status.toLowerCase();
     const priority = getPriorityValue(task.priority);
-    const modules = getModulesLabel(task.properties);
+    const modules = getModulesLabel(task, documentCounts);
     const dueDate = formatDueDate(task.duedate);
 
     [
@@ -265,7 +272,8 @@ export async function exportTasksXlsx(
 export function exportTasksCsv(
   tasks: Task[],
   teamName: string,
-  membersById: ReadonlyMap<string, string> = new Map()
+  membersById: ReadonlyMap<string, string> = new Map(),
+  documentCounts: Record<string, number> = {}
 ): void {
   const csvEsc = (value: string) => {
     // Quoting handles delimiters; the prefix also prevents spreadsheet formulas.
@@ -305,7 +313,7 @@ export function exportTasksCsv(
     return [
       task.taskNumber,
       csvEsc(task.title),
-      csvEsc(getModulesLabel(task.properties)),
+      csvEsc(getModulesLabel(task, documentCounts)),
       task.status,
       getPriorityValue(task.priority),
       csvEsc(formatDueDate(task.duedate)),
@@ -323,7 +331,11 @@ export function exportTasksCsv(
 
 // ── HTML Export ────────────────────────────────────────────────────────────────
 
-export function exportTasksHtml(tasks: Task[], teamName: string): void {
+export function exportTasksHtml(
+  tasks: Task[],
+  teamName: string,
+  documentCounts: Record<string, number> = {}
+): void {
   /** Escape a string for safe embedding in HTML using the browser's native encoder. */
   function esc(s: string): string {
     const el = document.createElement('span');
@@ -337,7 +349,7 @@ export function exportTasksHtml(tasks: Task[], teamName: string): void {
       const priority = getPriorityValue(task.priority);
       const bgHex = `#${getBgHex(status)}`;
       const fgHex = `#${getFgHex(status)}`;
-      const modules = getModulesLabel(task.properties);
+      const modules = getModulesLabel(task, documentCounts);
       const dueDate = formatDueDate(task.duedate) || '—';
       return `<tr class="${i % 2 ? 'alt' : ''}">
       <td class="mono">${esc(String(task.taskNumber))}</td>
@@ -417,7 +429,11 @@ export function exportTasksHtml(tasks: Task[], teamName: string): void {
 
 // ── PDF Export ─────────────────────────────────────────────────────────────────
 
-export function exportTasksPdf(tasks: Task[], teamName: string): void {
+export function exportTasksPdf(
+  tasks: Task[],
+  teamName: string,
+  documentCounts: Record<string, number> = {}
+): void {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 30;
@@ -453,7 +469,7 @@ export function exportTasksPdf(tasks: Task[], teamName: string): void {
     body: tasks.map((task) => [
       String(task.taskNumber),
       task.title,
-      getModulesLabel(task.properties),
+      getModulesLabel(task, documentCounts),
       task.status,
       getPriorityValue(task.priority),
       formatDueDate(task.duedate) || '—',
@@ -516,12 +532,16 @@ export function exportTasksPdf(tasks: Task[], teamName: string): void {
 
 // ── ODS Export ───────────────────────────────────────────────────────────────
 
-export function exportTasksOds(tasks: Task[], teamName: string): void {
+export function exportTasksOds(
+  tasks: Task[],
+  teamName: string,
+  documentCounts: Record<string, number> = {}
+): void {
   const headers = ['Task ID', 'Title', 'Modules', 'Status', 'Due Date'];
   const rows = tasks.map((task) => [
     task.taskNumber,
     task.title,
-    getModulesLabel(task.properties),
+    getModulesLabel(task, documentCounts),
     task.status,
     formatDueDate(task.duedate) || '',
   ]);

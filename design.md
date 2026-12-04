@@ -629,6 +629,40 @@ Files: `sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config
 
 ---
 
+## Module Integration (filters, tabs, lists) — MANDATORY for every new module
+
+A module is not done until it appears everywhere the other modules appear. PLM shipped with task badges but was missing from the "Filter by module" option, task exports and global search badges. Go through every row below and either add the module or note in the module doc under `docs/` why it does not apply.
+
+Two kinds of module membership exist, and both must be handled:
+
+- **Property modules** store data on the task (`taskModuleKeys` in `lib/properties/module-keys.ts`).
+- **Relation modules** store it elsewhere. PLM (`plm`) means "at least one document is linked to the task"; it is **not** in `taskModuleKeys`, so anything that only iterates that list skips it. Use `lib/tasks/moduleFilter.ts` and `useDocumentationCounts()`.
+
+| Surface                               | Where                                                                                                                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Module key and selectors              | `lib/properties/module-keys.ts`, `lib/properties/selectors.ts`                                                                                               |
+| RBAC resource and plan gating         | `lib/permissions.ts`                                                                                                                                         |
+| Sidebar entry                         | `components/shared/shell/TeamNavigation.tsx`                                                                                                                 |
+| Header title and record count         | `useModuleTitle()` in `components/shared/shell/Header.tsx`                                                                                                   |
+| Tasks "Filter by module"              | `components/interfaces/Task/TaskFilters.tsx`, `lib/tasks/moduleFilter.ts`                                                                                    |
+| Task list and Kanban badges           | `components/shared/ModuleBadge.tsx`, `TaskListView.tsx`, `TaskKanbanBoard.tsx`                                                                               |
+| Task exports ("Modules" column)       | `lib/tasks/exportTasks.ts` (`MODULE_LABELS`, `getModulesLabel`)                                                                                              |
+| Task detail tabs, panel and audit log | `taskNavigations` in `lib/tasks.ts`, `TaskTab.tsx`, `pages/teams/[slug]/tasks/[taskNumber]/index.tsx`. PLM instead uses "Linked Documents" under Attachments |
+| Global search                         | `components/shared/shell/GlobalSearch.tsx`: module entry, access rule, task badge, colour, icon, search index                                                |
+| Dashboard                             | `MODULE_ROWS` in `pages/teams/[slug]/dashboard.tsx`, `DomainHealthRow.tsx`, `KpiRow.tsx` where it has a headline figure                                      |
+| Translations                          | All 7 locales, and the namespace in `serverSideTranslations` of every page that shows the module                                                             |
+| REST API and MCP                      | `openapi/openapi.yaml`, `src/mcp-server/src/tools/`                                                                                                          |
+| Analytics and monitoring              | See "Analytics & Monitoring" above                                                                                                                           |
+| Docs                                  | Module doc under `docs/`, the Module Badge table and "Module-by-Module Design Notes" below                                                                   |
+
+Rules:
+
+- Hide the module's filter option, badge, tab and search entry from users without `canAccess(<resource>, ['read'])`.
+- A new filter, tab, export or list that is grouped by module must include **every** module in the table of "Module Badge", including relation modules.
+- Add a test case for the new module to each helper it extends (for example `__tests__/lib/tasks/module-filter.spec.ts`, `__tests__/components/shared/GlobalSearch.spec.tsx`).
+
+---
+
 ## Core Design Tokens
 
 ### Card / Panel Container
