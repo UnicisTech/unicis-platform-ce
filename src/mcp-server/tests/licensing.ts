@@ -32,13 +32,10 @@ Object.assign(process.env, {
   LICENSEGATE_ALLOW_NETWORK: 'false',
   LICENSEGATE_BASE_URL: fixture.config.issuer,
   LICENSEGATE_ISSUER: fixture.config.issuer,
-  LICENSEGATE_USER_ID: fixture.config.accountId,
   LICENSEGATE_PUBLIC_KEYS: JSON.stringify(fixture.config.publicKeys),
   LICENSE_ENCRYPTION_KEY: encryptionKey,
   LICENSE_ENCRYPTION_KEY_ID: 'mcp-test',
   LICENSE_ENCRYPTION_PREVIOUS_KEYS: '{}',
-  LICENSE_CHECK_INTERVAL_MIN: '60',
-  LICENSE_GRACE_HOURS: '72',
 });
 env.teamFeatures.apiKey = true;
 env.matomo.enabled = false;

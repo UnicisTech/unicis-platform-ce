@@ -26,7 +26,6 @@ export type OnlineCheck = (
 ) => Promise<OnlineCheckResult>;
 
 export const createOnlineLicenseClient = ({
-  accountId,
   verifier,
   post,
   maxAttempts = 2,
@@ -34,19 +33,13 @@ export const createOnlineLicenseClient = ({
   wait = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms)),
 }: {
-  accountId: string;
   verifier: LicenseVerifier;
   post: LicensePost;
   maxAttempts?: number;
   now?: () => number;
   wait?: (ms: number) => Promise<void>;
 }): OnlineCheck => {
-  if (
-    !/^[0-9]{1,64}$/.test(accountId) ||
-    !Number.isSafeInteger(maxAttempts) ||
-    maxAttempts < 1 ||
-    maxAttempts > 3
-  )
+  if (!Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3)
     throw new Error('Invalid license API configuration');
   return async (input) => {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -56,7 +49,6 @@ export const createOnlineLicenseClient = ({
         const token = await post(
           JSON.stringify({
             schemaVersion: 1,
-            accountId,
             licenseKey: input.licenseKey,
             teamId: input.teamId,
             hostingType: input.hostingType,

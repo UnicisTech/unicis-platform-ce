@@ -21,8 +21,9 @@ const fetchStatus = async (url: string): Promise<LicenseManagementResponse> => {
     cache: 'no-store',
     credentials: 'same-origin',
   });
-  if (!response.ok) throw new Error('License status unavailable');
-  return response.json();
+  const json = (await response.json()) as LicenseManagementResponse;
+  if (!response.ok) throw new Error(json.error?.code);
+  return json;
 };
 
 /** Rendered only for a session ADMIN by the settings page. The API repeats
@@ -81,6 +82,7 @@ const TeamLicenseSettings = ({
     LICENSE_INVALID: t('errors.invalid'),
     LICENSE_VERIFICATION_UNAVAILABLE: t('errors.verification'),
     LICENSE_MANAGEMENT_UNAVAILABLE: t('errors.unavailable'),
+    LICENSE_KEY_STORAGE_UNAVAILABLE: t('errors.key-storage'),
     LICENSE_ONLINE_DISABLED: t('online-disabled'),
     LICENSE_NOT_ONLINE: t('errors.not-online'),
     LICENSE_OFFLINE_UNSUPPORTED: t('errors.offline-unsupported'),
@@ -220,7 +222,11 @@ const TeamLicenseSettings = ({
         {isLoading && <p role="status">{t('loading')}</p>}
         {error && (
           <div role="alert" className="space-y-2">
-            <p>{t('errors.unavailable')}</p>
+            <p>
+              {error.message === 'LICENSE_KEY_STORAGE_UNAVAILABLE'
+                ? errors.LICENSE_KEY_STORAGE_UNAVAILABLE
+                : t('errors.unavailable')}
+            </p>
             <Button
               type="button"
               variant="outline"

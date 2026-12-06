@@ -36,10 +36,6 @@ const common = z
     schemaVersion: z.literal(1),
     iss: id,
     aud: z.literal('unicis-platform'),
-    accountId: z
-      .string()
-      .regex(/^[0-9]+$/)
-      .max(64),
     iat: time,
     exp: time,
     jti: id,
@@ -102,7 +98,6 @@ export const getVerifiedGrantMaterial = (grant: VerifiedGrant) => {
 
 export type VerificationConfig = {
   issuer: string;
-  accountId: string;
   publicKeys: Readonly<Record<string, string>>;
   clockToleranceSeconds?: number;
   maxResponseAgeSeconds?: number;
@@ -142,13 +137,11 @@ export const hashLicenseKey = (value: string) =>
 
 export const createLicenseVerifier = (config: VerificationConfig) => {
   const issuer = config.issuer;
-  const accountId = config.accountId;
   const tolerance = config.clockToleranceSeconds ?? 60;
   const maxAge = config.maxResponseAgeSeconds ?? 60;
   const keys = new Map<string, KeyObject>();
   try {
     id.parse(config.issuer);
-    common.shape.accountId.parse(config.accountId);
     if (
       !Number.isSafeInteger(tolerance) ||
       tolerance < 0 ||
@@ -208,11 +201,7 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
         source === 'ONLINE'
           ? onlineSchema.parse(value)
           : offlineSchema.parse(value);
-      if (
-        claims.iss !== issuer ||
-        claims.accountId !== accountId ||
-        claims.exp <= claims.iat
-      )
+      if (claims.iss !== issuer || claims.exp <= claims.iat)
         throw new LicenseDataError();
       return claims;
     } catch {

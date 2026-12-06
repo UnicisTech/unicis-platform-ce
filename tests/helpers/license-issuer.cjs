@@ -116,7 +116,6 @@ process.once('disconnect', () => {
   await new Promise((resolve) => server.once('listening', resolve));
   process.send({
     port: server.address().port,
-    accountId: String(owner),
     issuer: process.env.UNICIS_ISSUER,
     publicKeys: {
       'stage7-test-only': keys.publicKey

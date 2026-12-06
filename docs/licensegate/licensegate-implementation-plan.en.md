@@ -1,8 +1,8 @@
 # LicenseGate: implementation plan
 
-Created on 2026-11-08. Updated on 2026-11-24.
+Created on 2026-11-08. Updated on 2026-12-06.
 
-**Iterations 1–4 and local iteration 7 are complete.** Iteration 8 covers the implemented Fleet operations, AI, API keys, audit and frameworks. Local iterations 9–13 cover quotas, shared UI/billing, MCP/workers, issuer offline export and platform offline import/clock enforcement. The [November dev integration](#november-dev-integration--2026-11-23) is locally validated. Iteration 14 release acceptance and independent Fleet acceptance remain open. Iteration 5 still needs production baseline evidence. The team reports that dev already runs the LicenseGate baseline and that the modified issuer is deployed with signing disabled. Final live trust/signing acceptance remains pending. The [online issuer report](licensegate-implementation-report.en.md) and [offline issuer report](licensegate-offline-implementation-report.en.md) distinguish local validation from deployment.
+The [November dev integration](#november-dev-integration--2026-11-23) and the [December v1 update](#december-licensing-configuration-and-rollout--2026-12-06) passed local validation. The owner confirmed online issuance, expiry, and verification from a local platform against the earlier SOC implementation. Iteration 14 still covers coordinated deployment of the updated format and acceptance on deployed environments. Iteration 5 needs current SOC image/database evidence, and iteration 8 still has an independent Fleet acceptance boundary.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -104,7 +104,7 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 - [Store](../../models/license.ts) retains all eight fields unchanged. A per-team PostgreSQL transaction advisory lock prevents simultaneous refreshes across processes. HTTPS runs inside a transaction with a bounded timeout; it holds a connection, not a row lock, during that interval. Activation captures the record version before I/O; positive/negative/unavailable results cannot overwrite a later activation or committed refresh. Verified denial capabilities bind team, hosting type, and the checked credential before status persistence.
 - [Runtime](../../lib/licensing/runtime.ts) provides internal activation/manual refresh and local entitlement reads. Bad replacement candidates leave the active credential untouched. Every entitlement read loads committed state and enforces current expiry/grace; no process-local grant cache or synchronous network call is used. Public ADMIN APIs/UI remain iteration 7.
 - [Worker tasks](../../workers/tasks/license-refresh.ts), startup catch-up, and the dispatcher cron schedule online teams in pages of 100. Per-team queues/job keys serialize work. Dispatcher `preserve_run_at` retains pending retry/cooldown times; completion schedules the next check even after rejection/outage, so an old `verifiedAt` does not cause requests every minute. Offline/deleted teams stop refreshing. Existing non-license worker tasks remain independent.
-- Network access defaults to disabled and creates no entitlement. The new issuer endpoint is not live; no production fixture provider is installed. Timing is explicit configuration; `.env.example` gives provisional examples for later release selection. No Prisma schema/migration or Fleet operation changes were required.
+- The November iteration-4 baseline used an outbound opt-in and environment timing. The [December release](#december-licensing-configuration-and-rollout--2026-12-06) supplies bundled issuer trust and release timing. The outbound override can still prohibit online use.
 
 **Validation:** 40 Jest suites / 379 tests passed; 29 native integration tests passed across storage, online lifecycle, PostgreSQL locks/version races, durable Graphile job timing, and local HTTPS. Type checks, scoped ESLint, and formatting passed. Real issuer interoperability remains iteration 6. No application database, customer license, or deployed LicenseGate was used. Next work: iteration 5 after the external repository/deployment inputs arrive.
 
@@ -150,7 +150,7 @@ Iteration 12 may run alongside platform iterations 8–11 once its dependencies 
 
 **Validation:** 44 Jest suites / 436 tests; 29 independent platform PostgreSQL/queue/HTTPS tests plus 10 actual-issuer integration tests (including the parent test); type checking, scoped ESLint, formatting, and real Next.js/NextAuth/Chrome smoke checks. The full i18n checker still fails on exactly the same 300 preexisting issue entries as HEAD; the new namespace adds none. Temporary databases and test services are stopped after validation. The original customer draft is unchanged.
 
-**Release conditions remain:** deploy/configure the reviewed issuer, apply the platform migration through the normal controlled process, verify final-origin HTTPS/public-key provisioning and a production browser session, and select production durations before setting `LICENSEGATE_ALLOW_NETWORK=true`. Existing feature enforcement remains iterations 8–11, and offline support remains 12–13. No customer key or production database/service was changed.
+**Release checks:** see [iteration 14](#14-verify-all-deployments-and-prepare-controlled-cutover) for the coordinated issuer/platform deployment, final HTTPS and signer checks, and browser acceptance.
 
 ## 8. Apply server enforcement in small feature batches
 
@@ -274,7 +274,7 @@ MCP/background coverage is completed in iteration 11 below. No additional busine
 
 ### Billing request handoff — 2026-11-24
 
-The subscription request email includes the **Team ID** of the team resolved by the authorized Billing API and the **Hosting type** from the server's `DEPLOYMENT_MODE`. The mode uses the same `saas` or `selfhosted` values as LicenseGate verification. If the mode is missing or invalid, the email shows `Unconfigured (check DEPLOYMENT_MODE)` and the billing request can still be submitted. Resolve the deployment's hosting type before issuing a key. [Billing API](../../pages/api/teams/[slug]/billing.ts) · [Email template](../../components/emailTemplates/SubscriptionRequest.tsx)
+The subscription request email includes the **Team ID** of the team resolved by the authorized Billing API and the **Hosting type** used for LicenseGate verification. The mode defaults to `selfhosted`. Managed SaaS explicitly sets `DEPLOYMENT_MODE=saas`. If the mode is invalid, the email shows `Unconfigured (check DEPLOYMENT_MODE)`; resolve the deployment's hosting type before issuing a key. [Billing API](../../pages/api/teams/[slug]/billing.ts) · [Email template](../../components/emailTemplates/SubscriptionRequest.tsx)
 
 Once payment is confirmed, the operator uses the email's team ID, hosting type and requested tier to issue the license manually in LicenseGate. The team's ADMIN activates the key or imports the signed offline file on self-hosted deployments. Paid access comes from the verified license. [Team license settings](../../components/team/TeamLicenseSettings.tsx)
 
@@ -297,7 +297,7 @@ This describes the November 20 baseline. The [November dev integration](#novembe
 - The current [five registered worker tasks](../../workers/tasks/index.ts) are control-plane refresh/dispatch, ordinary task recurrence, due notifications/webhooks, and explicit disconnected-Fleet retention cleanup. There is **no separate queued paid business executor** in this checkout to pause or license-gate. Recurrences create base tasks with empty properties; queued tier/properties cannot inject paid controls. Base notifications retain their dedupe key and recurrence occurrence uniqueness. License loss does not change a connected Fleet instance's status or retention timer; explicit retention maintenance remains available. Audit delivery already checks verified state through its own shared service; independent Fleet schedules/credentials remain iteration 8/release work. No speculative paid queue or new job/schema is added.
 - **Validation:** all 78 Jest suites / 955 tests pass. Thirteen new native integration cases exercise actual MCP protocol messages over in-memory transport, real loopback HTTP handlers/Bearer verification, PostgreSQL and ephemeral signed/encrypted license state. Coverage includes paid denial despite active billing, Premium/Ultimate changes, authenticated revocation, expiry, same-key renewal, tampering, cross-team scope/current admin, retained reads, accurate adapter results, safe errors, due/recurrence idempotency and the Fleet retention boundary. Together with 28 existing API-key/framework/refresh regressions, all 41 selected integration tests pass, including the existing real Graphile queue cooldown check. Base/retention worker callbacks run against real state; live worker deployment and external Fleet/issuer/HTTP-ingress acceptance are not implied. Platform type checking, standalone MCP build, integration-test type checking, scoped lint, formatting and diff checks pass. No application migration, live provider call, production deployment or new business rule is introduced.
 
-Offline issuer/platform work is completed locally in iterations 12–13 below. Release signing/trust, exact configurable durations, customer cutover and external-service acceptance remain iteration 14 inputs.
+Offline issuance and import are implemented in iterations 12–13. The production offline lifetime, customer cutover, and live service acceptance remain iteration 14 inputs.
 
 ## 12. Implement offline file issuance in LicenseGate
 
@@ -332,13 +332,17 @@ The [offline issuer specification](licensegate-offline-issuer-handoff.en.md) was
 - Offline initialization needs trust/encryption/hosting, but no online URL/check/grace settings or outbound requests. Missing online policy cannot grant ONLINE access. Prisma and clock connections use UTC: the installed adapter otherwise normalizes timestamptz offsets without conversion. Tests keep a Europe/Kiev DB default to exercise this fix. Review existing timestamps during release if any deployment used non-UTC adapter sessions; no automatic timestamp rewrite is performed.
 - **Validation:** 79 Jest suites / 991 tests pass (36 new cases). Full local licensing integration: 130 passed, one opt-in live issuer/MySQL test skipped, including 27 offline cases and six actual issuer-artifact imports. Real NextAuth, encrypted PostgreSQL state, restart/revision/time floors, aborted-transaction durability, concurrent refresh/import, expiry during database I/O without a worker, retained reads and actual membership quota enforcement are covered. The exact migration preserves synthetic old online/offline rows, backfills only offline clocks, enforces the constraint and matches the schema. Type/lint/format/i18n checks accompany this batch. No application migration, live provider/signing enablement or production deployment is performed.
 
-**Next:** iteration 14: deployment evidence, signing/trust, production durations, migration/cutover and live SaaS/online-self-hosted/disconnected acceptance. Release actions require separate concrete preparation and authorization.
+**Next:** confirm deployed revisions, verify signing and public trust, select the production offline lifetime, and validate all supported deployment types before cutover.
 
 ## 14. Verify all deployments and prepare controlled cutover
 
 - [ ] Run the acceptance matrix below with isolated test licenses and databases. Exercise SaaS, online self-hosted, and genuinely disconnected self-hosted; testing only a hidden inbound URL is insufficient.
 - [ ] Record the deployed dev commit, migration status, and smoke results for the November integration. Check Policy Hub team reads/basic exports and verify how scheduled digests and reminders behave after license loss. Keep acknowledgment retention available.
-- [ ] Before production cutover, select configurable check/grace/offline durations and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and prepare/verify their activation as part of release preparation.
+- [x] Set the online release policy to check every 60 minutes, with outage grace capped at 72 hours from the last successful check and bounded by signed expiry.
+- [x] Validate the updated v1 contract and self-hosted defaults in both repositories.
+- [ ] Coordinate SOC and dev deployment of the updated v1. Verify a fresh test key issued under `billing` with the deployed platform.
+- [ ] Package the worker alongside the app for this release. Give both processes the same database and persistent license key file.
+- [ ] Before production cutover, select the offline file lifetime and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and prepare/verify their activation as part of release preparation.
 - [ ] Perform one release cutover for all teams. All guarded entry points must use the license resolver in that release; remove obsolete subscription-based access checks and plan flags as their consumers migrate during development. Keep billing/payment records and UI. There is no per-team authority selector or fallback to billing after license loss.
 - [ ] Document image/configuration versions, database migration/backup compatibility, operational logs, public-key rotation, refresh-worker operation, and rollback. Deployments and customer migration are future execution steps, not actions authorized by this planning document.
 
@@ -363,6 +367,13 @@ For the existing CapRover dev app `platform`, snapshot the database and check `p
 
 For rollback, the snapshot is the recovery point for the database. The previous LicenseGate build lacks Policy Hub's `DOC_*` notification values and job registrations. Verify database and worker compatibility before returning to that build after QA has created those records or jobs.
 
+### December licensing configuration and rollout — 2026-12-06
+
+- The existing v1 route and schema version omit the issuer account from online requests and signed online/offline data. LicenseGate uses its configured `UNICIS_ACCOUNT_ID` to select the issuing account. The platform bundles the Unicis HTTPS origin, issuer identity, and public signing key. Deploy the compatible issuer and platform revisions together. Use a fresh test team and a test license issued by `billing` when checking the rollout. Proofs from the earlier internal format do not validate with this revision. The older integration was internal, so public forks have no legacy licensing settings to migrate.
+- Standard self-hosted installs use the bundled trust and create local encryption keys on the first successful activation or import. Docker updates recreate the app container from the updated image using a persistent key volume. See the [self-hosted update guide](README.md#self-hosted-installation). The optional `LICENSEGATE_ALLOW_NETWORK=false` prohibits online activation and refresh. Community access and offline import require no issuer requests.
+- Self-hosted Billing with `BILLING_EMAIL` unset opens a draft to `billing@unicis.tech`. It includes the team ID, hosting type, plan, and billing period. The existing Billing API handles configured email delivery and records a pending request after delivery is accepted.
+- Validation used disposable MySQL and PostgreSQL. The platform passed 1,600 Jest tests and 144 licensing integration tests, including real issuer responses, offline artifacts, and key-file creation, recovery, and concurrency. The issuer passed 21 backend tests. Platform and issuer backend type checks passed. SOC/dev acceptance of this revision and the production offline issuance policy remain open.
+
 ## Acceptance matrix and validation
 
 | Scenario                            | Required result                                                                                                      |
@@ -383,4 +394,4 @@ Verification accompanies each iteration; do not defer all tests until the end. E
 
 ## Explicitly deferred
 
-Community tracking, prepaid seat caps, payment automation, commercial proration rules, exact configurable durations, migration dates, and clone/machine binding are not silently added to the initial scope. Migration dates and operational durations must be selected before the relevant release/cutover; they do not block the early iterations or change the agreed architecture.
+Community tracking, prepaid seat caps, payment automation, commercial proration rules, the offline file lifetime, migration dates, and clone/machine binding remain deferred. Select the offline file lifetime and migration dates before the relevant release or cutover.

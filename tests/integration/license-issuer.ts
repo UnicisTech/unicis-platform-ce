@@ -58,7 +58,6 @@ it(
     try {
       const info = await new Promise<{
         port: number;
-        accountId: string;
         issuer: string;
         publicKeys: Record<string, string>;
         licenseId: number;
@@ -128,7 +127,6 @@ it(
         createLicenseRuntime({
           store,
           check: createOnlineLicenseClient({
-            accountId: info.accountId,
             verifier,
             maxAttempts: 1,
             post: createLicensePost(origin, 3000, (options, callback) =>

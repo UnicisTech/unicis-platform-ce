@@ -1,4 +1,6 @@
 {
+  "request-license": "Richiedi una licenza",
+  "open-email-draft": "Apri la bozza dell’email",
   "source": "Origine",
   "source-online": "Verifica online",
   "source-offline": "File offline",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Verifica scaduta; accesso a pagamento terminato"
   },
   "errors": {
+    "key-storage": "Il file locale delle chiavi di licenza non è disponibile. Controlla il volume persistente o ripristina il file da un backup.",
     "file": "Scegli un file JSON di licenza non vuoto di massimo 32 KiB.",
     "offline-unsupported": "I file offline possono essere importati solo nelle installazioni self-hosted.",
     "clock": "Correggi l’orologio del server prima di importare una licenza.",

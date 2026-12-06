@@ -48,7 +48,6 @@ async function provisionFixtureLicense(teamId: string) {
     DEPLOYMENT_MODE: 'selfhosted',
     LICENSEGATE_ALLOW_NETWORK: 'false',
     LICENSEGATE_ISSUER: config.issuer,
-    LICENSEGATE_USER_ID: config.accountId,
     LICENSEGATE_PUBLIC_KEYS: JSON.stringify(config.publicKeys),
     LICENSE_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
     LICENSE_ENCRYPTION_KEY_ID: 'incident-e2e',

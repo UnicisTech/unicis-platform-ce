@@ -1,4 +1,6 @@
 {
+  "request-license": "Solicitar una licencia",
+  "open-email-draft": "Abrir borrador de correo",
   "source": "Origen",
   "source-online": "Verificación en línea",
   "source-offline": "Archivo sin conexión",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Comprobación pendiente; acceso de pago finalizado"
   },
   "errors": {
+    "key-storage": "El archivo local de claves de licencia no está disponible. Comprueba el volumen persistente o restaura el archivo desde una copia de seguridad.",
     "file": "Elige un archivo JSON de licencia no vacío de hasta 32 KiB.",
     "offline-unsupported": "Los archivos sin conexión solo pueden importarse en instalaciones autoalojadas.",
     "clock": "Corrige el reloj del servidor antes de importar una licencia.",

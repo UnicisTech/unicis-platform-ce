@@ -108,7 +108,6 @@ describe('durable online license lifecycle', () => {
     const verifier = createLicenseVerifier(fixture.config);
     const store = createLicenseStore({ verifier, cipher });
     const check = createOnlineLicenseClient({
-      accountId: '5',
       verifier,
       post,
       now: () => clock,

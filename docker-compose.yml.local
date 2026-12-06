@@ -9,11 +9,13 @@ services:
       - '4002:4002'
     environment:
       - DATABASE_URL=postgresql://user:password@db:5432/unicis_platform
+      - LICENSE_ENCRYPTION_KEY_FILE=/var/lib/unicis/license-keys.json
     depends_on:
       - db
     volumes:
     #  - ./src/app:/app
       - ./prisma:/prisma
+      - license_state:/var/lib/unicis
 
   db:
     image: postgres:latest
@@ -38,3 +40,4 @@ services:
 
 volumes:
   db_data:
+  license_state:

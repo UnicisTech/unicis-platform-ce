@@ -1,4 +1,6 @@
 {
+  "request-license": "Solicitar uma licença",
+  "open-email-draft": "Abrir rascunho de e-mail",
   "source": "Origem",
   "source-online": "Verificação online",
   "source-offline": "Ficheiro offline",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Prazo de verificação excedido; acesso pago encerrado"
   },
   "errors": {
+    "key-storage": "O arquivo local de chaves de licença está indisponível. Verifique o volume persistente ou restaure o arquivo de um backup.",
     "file": "Escolha um ficheiro JSON de licença não vazio com até 32 KiB.",
     "offline-unsupported": "Os ficheiros offline só podem ser importados em instalações autoalojadas.",
     "clock": "Corrija o relógio do servidor antes de importar uma licença.",

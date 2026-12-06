@@ -2,6 +2,7 @@ import type { Prisma } from '@/generated/client';
 import { prisma } from '@/lib/prisma';
 import { LicenseDataError } from '@/lib/licensing/encoding';
 import type { LicenseCipher } from '@/lib/licensing/encryption';
+import { LicenseKeyStorageError } from '@/lib/licensing/key-file';
 import {
   resolveOfflineClock,
   type HostingType,
@@ -45,11 +46,13 @@ export class LicenseStoreError extends Error {
 export const createLicenseStore = ({
   verifier,
   cipher,
+  keyFile,
   db = prisma,
   observeClock = observeLicenseClock,
 }: {
   verifier: LicenseVerifier;
   cipher: LicenseCipher;
+  keyFile?: { exists: () => boolean; create: () => void };
   db?: Pick<typeof prisma, 'teamLicense' | '$transaction'>;
   observeClock?: LicenseClock;
 }) => {
@@ -148,6 +151,16 @@ export const createLicenseStore = ({
       (snapshot.source === 'OFFLINE' && licenseKey !== undefined)
     )
       throw new LicenseDataError();
+    if (keyFile && !keyFile.exists()) {
+      await tx.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtext('unicis-license-encryption-key'))::text;
+      `;
+      if (!keyFile.exists()) {
+        if (await tx.teamLicense.findFirst({ select: { teamId: true } }))
+          throw new LicenseKeyStorageError();
+        keyFile.create();
+      }
+    }
     const values = {
       source: snapshot.source,
       keyCiphertext:
@@ -240,7 +253,11 @@ export const createLicenseStore = ({
     );
   };
   const storageError = (error: unknown): never => {
-    if (error instanceof LicenseDataError || error instanceof LicenseStoreError)
+    if (
+      error instanceof LicenseDataError ||
+      error instanceof LicenseStoreError ||
+      error instanceof LicenseKeyStorageError
+    )
       throw error;
     const conflict =
       typeof error === 'object' &&
@@ -477,6 +494,8 @@ export const createLicenseStore = ({
         where: { teamId },
         select: storedSelect,
       });
+      if (row && keyFile && !keyFile.exists())
+        throw new LicenseKeyStorageError();
       if (row?.source === 'OFFLINE') {
         const observed = await observeClock(teamId, nowMs);
         if (observed === null) throw new LicenseStoreError('CONFLICT');

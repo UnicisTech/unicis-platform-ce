@@ -3,6 +3,7 @@ FROM node:22.23.4-bookworm
 
 # Set the working directory in the container
 WORKDIR /app
+ENV LICENSE_ENCRYPTION_KEY_FILE=/var/lib/unicis/license-keys.json
 
 # Copy package.json and package-lock.json to the working directory
 COPY package*.json ./

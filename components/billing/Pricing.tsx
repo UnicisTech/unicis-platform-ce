@@ -33,6 +33,7 @@ interface PricingProps {
   onPlanSelect: (planId: string, billingPeriod: BillingPeriod) => void;
   licensedPlan: SubscriptionType | null;
   canRequest: boolean;
+  requestLicenseByEmail?: boolean;
 }
 
 const formatMonthlyPrice = (base: number, period: BillingPeriod): string => {
@@ -53,6 +54,7 @@ const Pricing: React.FC<PricingProps> = ({
   onPlanSelect,
   licensedPlan,
   canRequest,
+  requestLicenseByEmail,
 }) => {
   const { t } = useTranslation('common');
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>('monthly');
@@ -193,7 +195,8 @@ const Pricing: React.FC<PricingProps> = ({
                   <Button variant="outline" className="w-full" disabled>
                     {t('licensed-plan')}
                   </Button>
-                ) : isRecommended ? (
+                ) : requestLicenseByEmail &&
+                  plan.basePrice === 0 ? null : isRecommended ? (
                   <Button
                     className="w-full bg-ub-blue hover:bg-ub-blue-hover text-white"
                     disabled={!canRequest}
@@ -207,7 +210,9 @@ const Pricing: React.FC<PricingProps> = ({
                       onPlanSelect(plan.id, billingPeriod);
                     }}
                   >
-                    {t('order')} {plan.name}
+                    {requestLicenseByEmail
+                      ? t('license:request-license')
+                      : `${t('order')} ${plan.name}`}
                   </Button>
                 ) : (
                   <Button
@@ -224,7 +229,11 @@ const Pricing: React.FC<PricingProps> = ({
                       onPlanSelect(plan.id, billingPeriod);
                     }}
                   >
-                    {t('order')}
+                    {t(
+                      requestLicenseByEmail
+                        ? 'license:request-license'
+                        : 'order'
+                    )}
                   </Button>
                 )}
               </div>

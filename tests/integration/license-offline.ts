@@ -32,7 +32,6 @@ if (
 type IssuerBundle = {
   verificationConfig: {
     issuer: string;
-    accountId: string;
     publicKeys: Record<string, string>;
   };
   fixtures: {
@@ -63,7 +62,6 @@ Object.assign(process.env, {
   DEPLOYMENT_MODE: 'selfhosted',
   LICENSEGATE_ALLOW_NETWORK: 'false',
   LICENSEGATE_ISSUER: trust.issuer,
-  LICENSEGATE_USER_ID: trust.accountId,
   LICENSEGATE_PUBLIC_KEYS: JSON.stringify(trust.publicKeys),
   LICENSE_ENCRYPTION_KEY: encryptionKey,
   LICENSE_ENCRYPTION_KEY_ID: 'offline-test',
@@ -74,8 +72,6 @@ Object.assign(process.env, {
 });
 for (const key of [
   'LICENSEGATE_BASE_URL',
-  'LICENSE_CHECK_INTERVAL_MIN',
-  'LICENSE_GRACE_HOURS',
   'OTEL_EXPORTER_OTLP_METRICS_ENDPOINT',
   'OTEL_EXPORTER_OTLP_METRICS_HEADERS',
   'OTEL_EXPORTER_OTLP_METRICS_PROTOCOL',
@@ -196,7 +192,6 @@ const artifact = (
     token: fixture.token(
       fixture.offline({
         iss: trust.issuer,
-        accountId: trust.accountId,
         iat: time,
         exp: time + (options.lifetime ?? 3600),
         jti: randomUUID(),
@@ -231,7 +226,6 @@ const onlineGrant = (revision = 1) => {
   const time = Math.floor(now() / 1000);
   const claims = fixture.online({
     iss: trust.issuer,
-    accountId: trust.accountId,
     iat: time,
     exp: time + 3600,
     jti: randomUUID(),

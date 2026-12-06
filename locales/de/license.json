@@ -1,4 +1,6 @@
 {
+  "request-license": "Lizenz anfragen",
+  "open-email-draft": "E-Mail-Entwurf öffnen",
   "source": "Quelle",
   "source-online": "Online-Prüfung",
   "source-offline": "Offline-Datei",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Prüfung überfällig; kostenpflichtiger Zugriff beendet"
   },
   "errors": {
+    "key-storage": "Die lokale Lizenzschlüsseldatei ist nicht verfügbar. Prüfen Sie das persistente Volume oder stellen Sie die Datei aus einer Sicherung wieder her.",
     "file": "Wählen Sie eine nicht leere Lizenz-JSON-Datei mit höchstens 32 KiB.",
     "offline-unsupported": "Offline-Dateien können nur in selbst gehosteten Installationen importiert werden.",
     "clock": "Korrigieren Sie vor dem Lizenzimport die Serverzeit.",

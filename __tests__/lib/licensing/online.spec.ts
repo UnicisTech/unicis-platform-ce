@@ -25,7 +25,6 @@ describe('online license client', () => {
   };
   const make = (post: (body: string) => Promise<string>, extra = {}) =>
     createOnlineLicenseClient({
-      accountId: '5',
       verifier: createLicenseVerifier(fixture.config),
       post,
       now: () => NOW,
@@ -46,12 +45,11 @@ describe('online license client', () => {
   it('sends only the versioned request and accepts a fresh signed response', async () => {
     const post = jest.fn(async (body: string) => response(body));
     expect((await make(post)(input)).kind).toBe('valid');
-    expect(JSON.parse(post.mock.calls[0][0])).toMatchObject({
+    expect(JSON.parse(post.mock.calls[0][0])).toEqual({
       schemaVersion: 1,
-      accountId: '5',
       ...input,
+      nonce: expect.stringMatching(/^[\w-]{43}$/),
     });
-    expect(JSON.parse(post.mock.calls[0][0]).nonce).toMatch(/^[\w-]{43}$/);
   });
   it('retries transient failures with a new nonce and bounded backoff', async () => {
     const seen: string[] = [];
@@ -119,18 +117,17 @@ describe('online runtime configuration', () => {
     DEPLOYMENT_MODE: 'saas',
     LICENSEGATE_ALLOW_NETWORK: 'true',
     LICENSEGATE_BASE_URL: 'https://issuer.example.test',
-    LICENSE_CHECK_INTERVAL_MIN: '60',
-    LICENSE_GRACE_HOURS: '72',
   };
-  it('requires explicit timing and rejects invalid or unsafe configuration', () => {
-    expect(readLicenseRuntimeConfig(env).policy).toEqual({
-      checkIntervalMs: 3600000,
-      gracePeriodMs: 259200000,
+  it('uses the release timing and operational defaults without extra variables', () => {
+    expect(readLicenseRuntimeConfig(env)).toMatchObject({
+      hostingType: 'saas',
+      policy: { checkIntervalMs: 3600000, gracePeriodMs: 259200000 },
+      timeoutMs: 5000,
+      maxAttempts: 2,
     });
+  });
+  it('rejects invalid or unsafe configuration', () => {
     for (const extra of [
-      { LICENSE_GRACE_HOURS: '' },
-      { LICENSE_CHECK_INTERVAL_MIN: undefined },
-      { LICENSE_CHECK_INTERVAL_MIN: '0' },
       { LICENSE_HTTP_MAX_ATTEMPTS: '4' },
       { DEPLOYMENT_MODE: 'unknown' },
     ])
@@ -138,8 +135,8 @@ describe('online runtime configuration', () => {
         'Invalid license runtime configuration'
       );
   });
-  it('defaults to no outbound requests and permits only an explicit boolean opt-in', () => {
-    expect(licenseNetworkAllowed({})).toBe(false);
+  it('allows explicit activation by default and supports an outbound opt-out', () => {
+    expect(licenseNetworkAllowed({})).toBe(true);
     expect(licenseNetworkAllowed({ LICENSEGATE_ALLOW_NETWORK: 'false' })).toBe(
       false
     );

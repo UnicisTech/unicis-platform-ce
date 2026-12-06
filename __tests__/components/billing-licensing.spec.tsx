@@ -360,7 +360,13 @@ it('keeps licensed and requested plans separate on the actual billing page', () 
     isLoading: false,
     error: undefined,
   });
-  render(<Billing teamFeatures={teamFeatures} error={null} />);
+  render(
+    <Billing
+      teamFeatures={teamFeatures}
+      error={null}
+      requestLicenseByEmail={false}
+    />
+  );
   expect(
     screen.getByText(`${label('licensed-plan')}:`, { selector: 'strong' })
       .parentElement?.textContent
@@ -379,7 +385,13 @@ it('keeps pricing and the Wise payment link available when license metadata is u
     isLoading: false,
     error: new Error('Unavailable'),
   });
-  render(<Billing teamFeatures={teamFeatures} error={null} />);
+  render(
+    <Billing
+      teamFeatures={teamFeatures}
+      error={null}
+      requestLicenseByEmail={false}
+    />
+  );
   expect(screen.getByText(catalog['entitlement-unavailable'])).toBeTruthy();
   expect(screen.getByRole('link')).toBeTruthy();
   expect(
@@ -388,7 +400,11 @@ it('keeps pricing and the Wise payment link available when license metadata is u
 });
 it('closes a pending payment-order dialog when switching teams', () => {
   const { rerender } = render(
-    <Billing teamFeatures={teamFeatures} error={null} />
+    <Billing
+      teamFeatures={teamFeatures}
+      error={null}
+      requestLicenseByEmail={false}
+    />
   );
   fireEvent.click(within(card('PREMIUM')).getByRole('button'));
   expect(screen.getByRole('dialog')).toBeTruthy();
@@ -397,6 +413,28 @@ it('closes a pending payment-order dialog when switching teams', () => {
     isLoading: false,
     isError: false,
   });
-  rerender(<Billing teamFeatures={teamFeatures} error={null} />);
+  rerender(
+    <Billing
+      teamFeatures={teamFeatures}
+      error={null}
+      requestLicenseByEmail={false}
+    />
+  );
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('opens a self-hosted license email addressed to Unicis with the authorized team and plan', () => {
+  render(
+    <Billing teamFeatures={teamFeatures} error={null} requestLicenseByEmail />
+  );
+  fireEvent.click(within(card('PREMIUM')).getByRole('button'));
+
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByText('billing@unicis.tech')).toBeTruthy();
+  const href = within(dialog).getByRole('link').getAttribute('href') ?? '';
+  const [recipient, query] = href.split('?');
+  expect(recipient).toBe('mailto:billing@unicis.tech');
+  expect(new URLSearchParams(query).get('body')).toBe(
+    `Team ID: ${team.id}\r\nHosting type: selfhosted\r\nRequested plan: PREMIUM\r\nBilling period: monthly`
+  );
 });

@@ -7,6 +7,7 @@ import type {
 } from '@/types/license';
 import { parseLicenseJson } from './encoding';
 import type { createLicenseRuntime } from './runtime';
+import { LicenseKeyStorageError } from './key-file';
 
 type Runtime = Pick<
   ReturnType<typeof createLicenseRuntime>,
@@ -35,6 +36,10 @@ const errors: Record<LicenseManagementErrorCode, [number, string]> = {
     'License verification is unavailable.',
   ],
   LICENSE_MANAGEMENT_UNAVAILABLE: [503, 'License management is unavailable.'],
+  LICENSE_KEY_STORAGE_UNAVAILABLE: [
+    503,
+    'The local license key file is unavailable. Check the persistent volume or restore it from backup.',
+  ],
   LICENSE_ONLINE_DISABLED: [503, 'Online license verification is disabled.'],
   LICENSE_NOT_ONLINE: [409, 'There is no online license to recheck.'],
   LICENSE_OFFLINE_UNSUPPORTED: [
@@ -318,7 +323,9 @@ export const createLicenseManagementHandlers = ({
         result =
           error instanceof ManagementError
             ? error.code
-            : 'LICENSE_MANAGEMENT_UNAVAILABLE';
+            : error instanceof LicenseKeyStorageError
+              ? 'LICENSE_KEY_STORAGE_UNAVAILABLE'
+              : 'LICENSE_MANAGEMENT_UNAVAILABLE';
         const [status, message] = errors[result];
         res
           .status(status)

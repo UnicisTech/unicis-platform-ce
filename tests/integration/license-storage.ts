@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, afterEach, beforeEach, describe, it, mock } from 'node:test';
 import {
   NOW,
@@ -10,6 +13,10 @@ import {
 import { prisma } from '@/lib/prisma';
 import { serializeForApi } from '@/lib/serialize';
 import { createLicenseCipher } from '@/lib/licensing/encryption';
+import {
+  createLicenseKeyFile,
+  LicenseKeyStorageError,
+} from '@/lib/licensing/key-file';
 import { LicenseDataError } from '@/lib/licensing/encoding';
 import {
   createLicenseVerifier,
@@ -50,14 +57,16 @@ describe('isolated license persistence', () => {
       revision?: number;
       tier?: 'PREMIUM' | 'ULTIMATE';
       nowMs?: number;
+      forTeamId?: string;
     } = {}
   ) => {
+    const targetTeamId = options.forTeamId ?? teamId;
     const claims = fixture.online({
       jti: randomUUID(),
-      request: { teamId, hostingType: 'saas' },
+      request: { teamId: targetTeamId, hostingType: 'saas' },
       license: {
         ...fixture.license,
-        teamId,
+        teamId: targetTeamId,
         revision: options.revision ?? 1,
         tier: options.tier ?? 'PREMIUM',
       },
@@ -65,7 +74,7 @@ describe('isolated license persistence', () => {
     const token = fixture.token(claims);
     const result = verifier.verifyOnline(token, {
       ...fixture.context(claims),
-      teamId,
+      teamId: targetTeamId,
       nowMs: options.nowMs ?? NOW,
     });
     if (result.kind !== 'valid') throw new Error('Test grant was not valid');
@@ -103,6 +112,58 @@ describe('isolated license persistence', () => {
   });
   after(async () => {
     await prisma.$disconnect();
+  });
+
+  it('creates one local key only for a verified license and refuses to replace a lost key', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'unicis-test-license-key-'));
+    const path = join(folder, 'license-keys.json');
+    const makeStore = () => {
+      const keyFile = createLicenseKeyFile(path);
+      return createLicenseStore({ verifier, cipher: keyFile.cipher, keyFile });
+    };
+    try {
+      const first = makeStore();
+      assert.deepEqual(await first.getState(teamId, 'saas'), {
+        status: 'unverified',
+      });
+      assert.equal(existsSync(path), false);
+      const { grant } = online();
+      const secondTeamId = randomUUID();
+      extraTeams.push(secondTeamId);
+      await prisma.team.create({
+        data: {
+          id: secondTeamId,
+          name: 'Second license team',
+          slug: secondTeamId,
+        },
+      });
+      await Promise.all([
+        first.save({ teamId, grant, licenseKey: TEST_KEY }),
+        makeStore().save({
+          teamId: secondTeamId,
+          grant: online({ forTeamId: secondTeamId }).grant,
+          licenseKey: TEST_KEY,
+        }),
+      ]);
+      assert.equal(statSync(path).mode & 0o777, 0o600);
+      assert.equal(await makeStore().getKey(teamId), TEST_KEY);
+      assert.equal(await makeStore().getKey(secondTeamId), TEST_KEY);
+
+      const backup = path + '.backup';
+      renameSync(path, backup);
+      await assert.rejects(
+        makeStore().save({ teamId, grant, licenseKey: TEST_KEY }),
+        LicenseKeyStorageError
+      );
+      assert.equal(existsSync(path), false);
+      renameSync(backup, path);
+      assert.equal(
+        (await makeStore().getState(teamId, 'saas')).status,
+        'verified'
+      );
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it('persists verified grants with encryption, preserving team and billing data', async () => {

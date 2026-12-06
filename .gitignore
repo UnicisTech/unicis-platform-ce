@@ -68,6 +68,7 @@ certificates
 
 # temp
 /.tmp*
+/.unicis-state/
 .security-hardening/
 certificates
 

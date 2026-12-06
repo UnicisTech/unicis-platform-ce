@@ -1,8 +1,8 @@
 # LicenseGate: shared contract v1
 
-Updated on 2026-11-23.
+Updated on 2026-12-06.
 
-**Online management/enforcement and offline import/clock enforcement are implemented.** The modified issuer's online verification and offline export pass local interoperability checks. The deployed issuer is reported with signing disabled. SOC source/image/database parity, final HTTPS/trust acceptance and the platform production cutover remain pending. Stock endpoints cannot implement this contract. See the [agreements](licensegate-questions-and-answers.en.md), [inventory](licensegate-access-inventory.en.md), [offline issuer report](licensegate-offline-implementation-report.en.md) and [plan](licensegate-implementation-plan.en.md).
+**Current pre-release contract.** Both repositories implement signed online verification and offline issuance/import. The existing v1 route and schema version now omit the issuer account ID from requests and signed data. The previous SOC implementation passed operator-reported online issuance and expiry checks. This revision passed isolated cross-repository verification. The coordinated SOC/dev rollout and production offline lifetime remain open. See the [implementation plan](licensegate-implementation-plan.en.md#december-licensing-configuration-and-rollout--2026-12-06).
 
 Iteration 8's current Asset batch guards existing platform-owned provisioning/credential operations and preserves authorized reads/UI. `GET /api/teams/[slug]/asset-access` returns feature metadata only (`teamId`, effective tier/status, read/settings/write flags, feature eligibility, signed expiry/grace deadline), never a key or proof. Membership/RBAC precede license checks. Asset's Ultimate threshold is fixed by the typed map, not billing or environment flags. The approved 2026-11-19 Fleet integration now mediates covered browser manager requests and guards paid writes/execution, secret order/renew, and Fleet-team creation. Explicit revocation and authorized reads remain available. Independently issued external credentials and remote schedules remain an operational boundary, with live acceptance pending. See the [current inventory delta](licensegate-access-inventory.en.md#asset-management-update--2026-11-13); no wire/signature changes are introduced by this batch.
 
@@ -31,9 +31,9 @@ The v1 protected header is:
 
 `alg` is exactly `Ed25519`, using the fully specified identifier registered by [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864.html#section-2.2). Offline uses `typ: unicis-license-offline+jwt`. Reject all other algorithms/types, including `none` and polymorphic `EdDSA`. Iteration 3 uses Node's native `crypto.verify(null, transmittedSegments, trustedEd25519Key, signature)` with strict header/claim validation. Prove interoperability with the issuer in iteration 6 before accepting real tokens.
 
-`kid` selects only from an operator-configured map of trusted Ed25519 public keys. Never fetch a URL from a token or trust its `jwk`, `jku`, or certificate fields. Reject unsupported critical/header extensions, unencoded/detached payloads, duplicate JSON keys, malformed base64url, and oversized input. A dedicated private key stays in LicenseGate; do not reuse its generic RSA challenge-signing key. These strict typing and validation rules follow [JWT best practices](https://www.rfc-editor.org/rfc/rfc8725.html#section-3).
+`kid` selects a trusted Ed25519 public key. The official keys ship with the platform release, and custom installations can supply their own trust map. Token-supplied keys and URLs are rejected. For signing rotation, distribute the new public key alongside the old one before switching the issuer to the new `kid`. Retain any old keys required by supported proofs.
 
-Require exact configured issuer, audience, account, purpose, and team/hosting binding. JWS authenticates data; it does not encrypt the payload. Do not put raw license keys, personal information, or admin credentials in claims.
+Require exact configured issuer, audience, purpose, and team/hosting binding. JWS authenticates data; it does not encrypt the payload. Do not put raw license keys, personal information, or admin credentials in claims.
 
 ## 3. Common claims
 
@@ -44,7 +44,6 @@ All timestamps are integer UTC Unix seconds from 0 through 253402300799 (year 99
 | `schemaVersion`       | Exactly `1`                                                                                                                  |
 | `iss`                 | Exact configured issuer; production value `https://licensegate-api.soc.unicis.tech`                                          |
 | `aud`                 | Exactly `unicis-platform`                                                                                                    |
-| `accountId`           | Exact configured LicenseGate issuing account, represented as a decimal string; public configuration, not an admin credential |
 | `purpose`             | `online-verification` or `offline-license`, matching the expected `typ` and flow                                             |
 | `iat`                 | Issuance time; cannot be unreasonably in the future                                                                          |
 | `exp`                 | Finite expiry of the signed proof; exclusive upper bound                                                                     |
@@ -67,7 +66,6 @@ Request:
 ```json
 {
   "schemaVersion": 1,
-  "accountId": "5",
   "licenseKey": "TEST_KEY_NOT_A_REAL_LICENSE",
   "teamId": "team-example",
   "hostingType": "saas",
@@ -77,7 +75,7 @@ Request:
 
 Examples are illustrative, not credentials or signed fixtures. In real requests, `nonce` is 32 cryptographically random bytes encoded as unpadded base64url (43 characters), generated once per attempt. The platform obtains the team from authenticated server context and hosting type from server configuration. The key is an exact case-sensitive string, 1–1024 UTF-8 bytes; do not lowercase it. Reject caller-supplied tier, expiry, or feature grants.
 
-Resolve the native key within the requested issuing account and verify record ownership before constructing positive claims. Signed `accountId` comes from that ownership, not an arbitrary echoed caller field.
+LicenseGate resolves the exact native key within its configured issuing account and verifies record ownership before signing. The account stays internal to the issuer. Both repositories use this format on the existing v1 route.
 
 HTTP 200 response is exactly `{ "token": "<compact JWS>" }`. The signed positive payload has the common claims plus `nonce`, `request`, and `result`:
 
@@ -86,7 +84,6 @@ HTTP 200 response is exactly `{ "token": "<compact JWS>" }`. The signed positive
   "schemaVersion": 1,
   "iss": "https://licensegate-api.soc.unicis.tech",
   "aud": "unicis-platform",
-  "accountId": "5",
   "purpose": "online-verification",
   "iat": 1794182400,
   "exp": 1796774400,
@@ -110,7 +107,7 @@ For authoritative rejection, use the same online header/common claims, echo sign
 Acceptance order:
 
 1. Check size/encoding/header, use the configured trust key, and verify the exact JWS signature before trusting claims.
-2. Validate the closed schema, expected issuer/audience/account/type/purpose, and time bounds.
+2. Validate the closed schema, expected issuer/audience/type/purpose, and time bounds.
 3. For **every** online result, require the exact outstanding nonce, exact signed request team/hosting, `iat` consistent with request start and receipt, and maximum response age. Consume the nonce once. A cached result is never accepted as a fresh check.
 4. For `VALID`, compare nested license binding to the same expected context; require finite future expiry, supported tier, and nondecreasing revision for this license.
 5. Commit only if the local license-record version still matches the version captured before the request. An older in-flight check must not overwrite a newly activated key or newer result.
@@ -129,9 +126,9 @@ TLS certificate validation must remain enabled independently of the Fleet client
 
 **Implemented by the modified issuer in iteration 12 and platform iteration 13. Stock LicenseGate cannot issue this format; local results do not establish deployed signing/HTTPS readiness.**
 
-The [iteration 12 specification](licensegate-offline-issuer-handoff.en.md) expands implementation, operator UI, configuration, acceptance and report requirements without changing the v1 signed schema below. Issuance is covered by the [implementation report](licensegate-offline-implementation-report.en.md); production offline lifetime remains unselected.
+The [issuer report](licensegate-offline-implementation-report.en.md) records the original implementation and test evidence. Apply the claims in this contract when exporting files. The production offline lifetime remains unselected.
 
-Proposed operator endpoint: `POST /admin/unicis/licenses/{licenseId}/offline`, using LicenseGate's existing administrative authentication and license-owner authorization. Optional body `{ "validUntil": <Unix seconds> }` requests a shorter lifetime only; team, hosting type, tier, and activity always come from the stored license. Do not expose this endpoint or admin credentials to a customer's platform.
+The operator exports through `POST /admin/unicis/licenses/{licenseId}/offline` using LicenseGate’s existing administrative authentication and license-owner authorization. The optional JSON field `validUntil` requests a shorter lifetime in Unix seconds. Team, hosting type, tier, and activity come from the stored license.
 
 The issuer requires an active, configured, unexpired paid license bound to `selfhosted`. It sets `exp = min(license.expiresAt, iat + offlineLifetime, requestedValidUntil if supplied)`, rejects `exp <= iat`, and uses the dedicated entitlement key. No permanent file, new service, or customer portal.
 
@@ -172,7 +169,7 @@ Iteration 9 (2026-11-20) reads this same verified state through the quota mutati
 
 Iteration 10 adds the ordinary-member [TeamEntitlementView](../../types/entitlement.ts): exactly `teamId`, effective `tier`, `status`, ISO/null `expiresAt` and `graceUntil`. `GET /api/teams/[slug]/entitlement` requires an actual session and current `team.read` membership. The scoped team list attaches the same view as `entitlement`; shared SSR and legacy plan responses resolve the same locally verified state without issuer I/O. This is display metadata, not a grant or management permission. Keys/proofs, issuer/account details, last licensed tier and management-only fields are excluded. UI consumers match team/deadlines, refresh after activation/recheck and poll/focus-refresh for renewal. `Subscription`/`Payment` remain commercial data only. No signed claim, persistence column or protocol change is introduced.
 
-Use 401 for no authentication, 403 for insufficient role/team permission, 400 for malformed input, 413 for oversized artifacts, 422 with `LICENSE_INVALID` for a verified invalid candidate/file, and 503 with `LICENSE_VERIFICATION_UNAVAILABLE` when verification cannot be trusted or reached. A rejected/untrusted replacement candidate never replaces the saved credential/proof. Recheck is different: a signed denial persists terminal state before returning 422; an unavailable check persists the outage flag without extending successful verification time or erasing a terminal state. The UI reloads committed status after failures. Disabled online access or missing configuration returns a safe 503; unavailable recheck targets and concurrent/superseded operations return 409. All responses are private/no-store. Guarded paid operations in later iterations use 403 with `LICENSE_REQUIRED`; existing auth/resource failures still take precedence.
+Use 401 for no authentication, 403 for insufficient role/team permission, 400 for malformed input, 413 for oversized artifacts, 422 with `LICENSE_INVALID` for a verified invalid candidate/file, and 503 with `LICENSE_VERIFICATION_UNAVAILABLE` when verification cannot be trusted or reached. A rejected/untrusted replacement candidate never replaces the saved credential/proof. Recheck is different: a signed denial persists terminal state before returning 422; an unavailable check persists the outage flag without extending successful verification time or erasing a terminal state. The UI reloads committed status after failures. Disabled online access or missing configuration returns a safe 503. A missing or unreadable local key file for an existing license returns `LICENSE_KEY_STORAGE_UNAVAILABLE`; unavailable recheck targets and concurrent/superseded operations return 409. All responses are private/no-store. Guarded paid operations in later iterations use 403 with `LICENSE_REQUIRED`; existing auth/resource failures still take precedence.
 
 ## 7. Persistence and configuration
 
@@ -202,24 +199,27 @@ Store a proof only after successful verification. An authoritative rejection dis
 
 `keyCiphertext` and `verifiedToken` both hold encrypted envelopes, never plaintext credentials or a bare JWS. AES-256-GCM uses a fresh 12-byte IV and 16-byte tag with envelope `{version:1,alg:"A256GCM",kid,iv,ciphertext,tag}`; byte fields are canonical unpadded base64url. Associated data binds protocol version, team, key ID, and distinct `license-key` / `license-proof` purposes. Offline rows have no raw license key. The shared Prisma client omits both fields by default, including nested queries; internal store queries explicitly select them. Return the store's safe projection to management clients. Do not bypass omission with an explicit secret-field selection in a response handler.
 
-Encryption configuration is lazy and server-only. `LICENSE_ENCRYPTION_KEY` is canonical base64 encoding of 32 random bytes; `LICENSE_ENCRYPTION_KEY_ID` is its non-secret version. Optional `LICENSE_ENCRYPTION_PREVIOUS_KEYS` is a JSON object mapping earlier key IDs to their base64 keys. For rotation, provision the new active key plus retained old decrypt keys consistently to app/worker processes, then re-encrypt existing key/proof envelopes before removing old keys. Read/decrypt and re-encrypt explicitly through the cipher; no automatic rotation job is installed. Keep the matching keys with protected database backups. Signing rotation instead overlaps trusted Ed25519 public keys in `LICENSEGATE_PUBLIC_KEYS`; an unknown/removed signing key invalidates its persisted proofs. Private signing keys never enter the platform.
+The platform creates a private file with a random 32-byte encryption key on the first verified activation or import. Source installations default to `.unicis-state/license-keys.json` and the Docker image uses `/var/lib/unicis/license-keys.json`. Persist the parent directory and share it with every app replica and worker. Restore the file with the database backup. Existing license rows prevent automatic replacement of a missing key. Custom deployments can mount a file at `LICENSE_ENCRYPTION_KEY_FILE` or set the existing encryption environment overrides. Keep previous keys until existing envelopes are re-encrypted. The generated file is written with mode `0600`. LicenseGate manages signing keys separately.
 
 `models/license.ts` saves only verifier-produced grants; serialized copies cannot authorize persistence. Restoration checks signature, schema, binding, and the historical acceptance time without advancing `verifiedAt`. Previous authenticated claims supply the revision/idempotency floor, so a damaged prior proof fails closed during replacement rather than guessing its contents. Same-proof saves do not extend time; an older acceptance/revision cannot replace a newer record. Keep old signing public keys until their persisted proofs have been refreshed/replaced. One local `version` protects updates. Iteration 4 captures it before activation I/O and checks it on commit; refresh checks use the version read before their request. Verified denials carry an internal capability binding the checked team, hosting type, and credential; plain/serialized objects cannot revoke stored rights. Outages set only the separate flag and never advance `verifiedAt` or erase a terminal status. Clock storage and observation are implemented in iteration 13 as described below.
 
 | Server configuration                                                   | Meaning                                                                                                                                                    |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEPLOYMENT_MODE`                                                      | Explicit `saas` / `selfhosted` for signature binding; not supplied by the browser                                                                          |
-| `LICENSEGATE_BASE_URL`                                                 | Configured HTTPS online API origin; not required when outbound checks are disabled                                                                         |
-| `LICENSEGATE_USER_ID`                                                  | Issuing account ID, checked against signed `accountId`                                                                                                     |
-| `LICENSEGATE_ISSUER`                                                   | Exact expected `iss`                                                                                                                                       |
-| `LICENSEGATE_PUBLIC_KEYS`                                              | Trusted map `kid` → Ed25519 public key; no remote token-selected key lookup                                                                                |
+| `DEPLOYMENT_MODE`                                                      | Server-side hosting type for signature binding. Defaults to `selfhosted`; managed SaaS explicitly sets `saas`.                                              |
+| `LICENSEGATE_BASE_URL` | Optional HTTPS API origin for a custom issuer; see the trust configuration below. |
+| `LICENSEGATE_ISSUER` | Expected `iss` for a custom issuer. |
+| `LICENSEGATE_PUBLIC_KEYS` | Trusted Ed25519 public keys by `kid` for a custom issuer. |
+| `LICENSE_ENCRYPTION_KEY_FILE` | Optional path for a mounted local encryption key file. |
 | `LICENSE_ENCRYPTION_KEY` / `LICENSE_ENCRYPTION_KEY_ID`                 | Server-only active encryption secret and version; rotation retains old decrypt keys until re-encrypted                                                     |
 | `LICENSE_ENCRYPTION_PREVIOUS_KEYS`                                     | Optional JSON map of previous encryption key IDs to base64 secrets, used only for decryption                                                               |
 | `LICENSE_HTTP_TIMEOUT_MS` / `LICENSE_HTTP_MAX_ATTEMPTS`                | Total per-attempt deadline (default 5000 ms, at most 10000) and attempts (default 2, at most 3); transient retry backoff 100/200 ms                        |
-| `LICENSEGATE_ALLOW_NETWORK`                                            | Default false; true explicitly enables online jobs/requests. False disables outbound use without granting access or restoring billing-based access         |
-| `LICENSE_CHECK_INTERVAL_MIN` / `LICENSE_GRACE_HOURS`                   | Explicit required timing when online checks are enabled; `.env.example` values 60/72 are provisional, exact production values deferred                     |
+| `LICENSEGATE_ALLOW_NETWORK` | Optional `false` prohibiting online activation and refresh. |
 | `LICENSE_CLOCK_TOLERANCE_SECONDS` / `LICENSE_MAX_RESPONSE_AGE_SECONDS` | Default 60 seconds (release setting); clock tolerance also bounds offline rollback, and never extends signed expiry                                        |
 | Issuer `UNICIS_OFFLINE_ENABLED` / `UNICIS_OFFLINE_LIFETIME_SECONDS`    | Independent issuance switch and explicit finite lifetime in seconds, no default; select before enablement. Proposed `UNICIS_OFFLINE_MAX_DAYS` is not read. |
+
+The [bundled issuer configuration](../../lib/licensing/issuer.ts) provides the Unicis HTTPS API origin, issuer identity, and public signing keys by default. Custom online deployments set all three issuer overrides; a custom offline-only deployment can omit the API origin with networking disabled.
+
+The [platform release policy](../../lib/licensing/config.ts) checks online licenses every 60 minutes. Outage grace ends at the earlier of 72 hours after the last successful check and the signed expiry.
 
 The per-team `source` decides online refresh versus offline verification. SaaS cannot import offline files. No public `NEXT_PUBLIC_*` setting, billing choice, `ASSET_REQUIRED_PLAN`, or integration availability switch can grant rights above a verified license after the release cutover. `FEATURE_TEAM_*` can remain as service-availability disable switches, combined with entitlement restrictions.
 
@@ -265,7 +265,7 @@ A PostgreSQL transaction advisory lock serializes refresh attempts across proces
 
 The [transport](../../lib/licensing/transport.ts) uses Node [HTTPS](https://nodejs.org/api/https.html#httpsrequestoptions-callback) with explicit certificate and hostname verification, an independent connection, no redirects, and a bounded uncompressed JSON body. It does not inherit the global Fleet Agent/TLS override. HTTP failures and untrusted data are unavailable verification, not proof of revocation. New nonces are generated for retry attempts; no raw response, request body, key, or cause is logged.
 
-`LICENSEGATE_ALLOW_NETWORK` is false unless explicitly set to true. With false, worker tasks return before licensing initialization and internal activation/refresh return disabled. This is an outbound-permission setting, not a transitional access authority. Keep it false until the signed issuer API is deployed/configured; existing stock verification is not a fallback.
+Online activation and refresh are available by default. Only an explicit activation sends a credential for a new team; the worker refreshes persisted online licenses. Community reads and offline import have no issuer I/O. `LICENSEGATE_ALLOW_NETWORK=false` blocks online activation and refresh.
 
 ### Offline import and local time (iteration 13)
 
@@ -283,4 +283,4 @@ Run `node --import tsx --test tests/integration/license-offline.ts` with the sam
 
 Iteration 3 generates test-only Ed25519 keys and samples for signature, schema, binding, expiry, nonce/freshness, encryption, persistence, and safe serialization checks. Iteration 4 tests renewal, tier changes, all signed denials, outage/grace/expiry, restart/cross-process reads, replay, failed replacement, concurrent activation/refresh, durable cooldown, and actual TLS validation; iterations 12–13 add real offline issuance/import, clock rollback, and no-outbound-traffic acceptance. Do not store real customer keys or pretend fixtures came from the deployed issuer.
 
-Iteration 6 must prove interoperability against the modified LicenseGate; iteration 12 must produce a real offline file before iteration 13 end-to-end acceptance. Operator-chosen durations and customer migration dates remain release inputs to finalize before enabling online checks and the release cutover.
+The December validation covered signed responses and offline artifacts from the actual issuer code on disposable databases. Live HTTPS acceptance of this revision, the production offline lifetime, and customer cutover remain release checks.

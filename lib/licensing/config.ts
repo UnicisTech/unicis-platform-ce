@@ -3,27 +3,38 @@ import { parseLicenseJson } from './encoding';
 import type { VerificationConfig } from './verification';
 import type { HostingType, OnlinePolicy } from './policy';
 import { licenseApiOrigin } from './transport';
+import { unicisLicenseIssuer } from './issuer';
 
 type Environment = Readonly<Record<string, string | undefined>>;
+
+const releaseOnlinePolicy: OnlinePolicy = Object.freeze({
+  checkIntervalMs: 60 * 60_000,
+  gracePeriodMs: 72 * 3_600_000,
+});
 
 export const readLicenseHostingType = (
   env: Environment = process.env
 ): HostingType | undefined => {
-  const mode = env.DEPLOYMENT_MODE;
+  const mode = env.DEPLOYMENT_MODE ?? 'selfhosted';
   return mode === 'saas' || mode === 'selfhosted' ? mode : undefined;
 };
 
 export const licenseNetworkAllowed = (
   env: Environment = process.env
 ): boolean => {
-  if (
-    !env.LICENSEGATE_ALLOW_NETWORK ||
-    env.LICENSEGATE_ALLOW_NETWORK === 'false'
-  )
-    return false;
-  if (env.LICENSEGATE_ALLOW_NETWORK === 'true') return true;
+  const value = env.LICENSEGATE_ALLOW_NETWORK;
+  if (!value || value === 'true') return true;
+  if (value === 'false') return false;
   throw new Error('Invalid license runtime configuration');
 };
+
+const customIssuerConfigured = (env: Environment) =>
+  Boolean(
+    env.LICENSEGATE_BASE_URL ||
+      env.LICENSEGATE_ISSUER ||
+      env.LICENSEGATE_PUBLIC_KEYS
+  );
+
 export const readLicenseRuntimeConfig = (
   env: Environment = process.env
 ): {
@@ -53,17 +64,17 @@ export const readLicenseRuntimeConfig = (
     if (!hostingType) throw new Error();
     const clockRollbackToleranceMs =
       integer(env.LICENSE_CLOCK_TOLERANCE_SECONDS ?? '60', 0, 300) * 1000;
-    // Offline trust/storage does not depend on online transport/timing settings.
-    // Missing online policy cannot authorize an existing ONLINE proof.
+    // Offline trust and storage work without an online endpoint.
+    // Without an endpoint, existing ONLINE proofs have no online policy.
     let baseUrl = '';
     let policy: OnlinePolicy = { checkIntervalMs: 0, gracePeriodMs: 0 };
     try {
-      baseUrl = licenseApiOrigin(env.LICENSEGATE_BASE_URL ?? '');
-      policy = {
-        checkIntervalMs:
-          integer(env.LICENSE_CHECK_INTERVAL_MIN, 1, 525600) * 60000,
-        gracePeriodMs: integer(env.LICENSE_GRACE_HOURS, 0, 8760) * 3600000,
-      };
+      baseUrl = licenseApiOrigin(
+        customIssuerConfigured(env)
+          ? env.LICENSEGATE_BASE_URL ?? ''
+          : unicisLicenseIssuer.apiOrigin
+      );
+      policy = releaseOnlinePolicy;
     } catch {
       baseUrl = '';
       if (outboundEnabled) throw new Error();
@@ -90,15 +101,17 @@ export const readLicenseVerificationConfig = (
       value === undefined || value === ''
         ? fallback
         : z.coerce.number().int().min(0).max(300).parse(value);
+    const { issuer, publicKeys } = customIssuerConfigured(env)
+      ? {
+          issuer: z.string().min(1).parse(env.LICENSEGATE_ISSUER),
+          publicKeys: z
+            .record(z.string())
+            .parse(parseLicenseJson(env.LICENSEGATE_PUBLIC_KEYS ?? '')),
+        }
+      : unicisLicenseIssuer;
     return {
-      issuer: z.string().min(1).parse(env.LICENSEGATE_ISSUER),
-      accountId: z
-        .string()
-        .regex(/^[0-9]+$/)
-        .parse(env.LICENSEGATE_USER_ID),
-      publicKeys: z
-        .record(z.string())
-        .parse(parseLicenseJson(env.LICENSEGATE_PUBLIC_KEYS ?? '')),
+      issuer,
+      publicKeys,
       clockToleranceSeconds: seconds(env.LICENSE_CLOCK_TOLERANCE_SECONDS, 60),
       maxResponseAgeSeconds: seconds(env.LICENSE_MAX_RESPONSE_AGE_SECONDS, 60),
     };

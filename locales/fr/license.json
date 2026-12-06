@@ -1,4 +1,6 @@
 {
+  "request-license": "Demander une licence",
+  "open-email-draft": "Ouvrir le brouillon du courriel",
   "source": "Source",
   "source-online": "Vérification en ligne",
   "source-offline": "Fichier hors ligne",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Vérification en retard ; accès payant terminé"
   },
   "errors": {
+    "key-storage": "Le fichier local de clés de licence est indisponible. Vérifiez le volume persistant ou restaurez le fichier depuis une sauvegarde.",
     "file": "Choisissez un fichier JSON de licence non vide de 32 KiB maximum.",
     "offline-unsupported": "Les fichiers hors ligne ne peuvent être importés que sur les installations auto-hébergées.",
     "clock": "Corrigez l’horloge du serveur avant d’importer une licence.",

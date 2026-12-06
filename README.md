@@ -303,6 +303,10 @@ npm run worker
 > [!NOTE]
 > The worker requires the same `DATABASE_URL` used by the main application. It processes scheduled notifications such as task due-date reminders and digest emails. Without it, scheduled notifications will not be delivered.
 
+#### Licensing for self-hosted installations
+
+Community and Unicis-issued licenses use the platform's standard settings. A team ADMIN can activate an online key or import an offline file in Team Settings. Online refresh runs in the existing worker. See the [self-hosted licensing guide](docs/licensegate/README.md#self-hosted-installation) for Docker updates and persistent key storage.
+
 #### 9. Start the Prisma Studio
 
 Prisma Studio is a visual editor for the data in your database.

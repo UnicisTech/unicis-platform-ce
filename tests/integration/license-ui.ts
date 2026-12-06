@@ -30,13 +30,10 @@ Object.assign(process.env, {
   LICENSEGATE_ALLOW_NETWORK: 'false',
   LICENSEGATE_BASE_URL: fixture.config.issuer,
   LICENSEGATE_ISSUER: fixture.config.issuer,
-  LICENSEGATE_USER_ID: fixture.config.accountId,
   LICENSEGATE_PUBLIC_KEYS: JSON.stringify(fixture.config.publicKeys),
   LICENSE_ENCRYPTION_KEY: encryptionKey,
   LICENSE_ENCRYPTION_KEY_ID: 'ui-test',
   LICENSE_ENCRYPTION_PREVIOUS_KEYS: '{}',
-  LICENSE_CHECK_INTERVAL_MIN: '60',
-  LICENSE_GRACE_HOURS: '72',
 });
 const verifier = createLicenseVerifier(fixture.config);
 const store = createLicenseStore({
@@ -313,7 +310,7 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
   for (const [mode, expectedHostingType] of [
     ['saas', 'saas'],
     ['selfhosted', 'selfhosted'],
-    [undefined, 'Unconfigured (check DEPLOYMENT_MODE)'],
+    [undefined, 'selfhosted'],
     ['invalid-mode', 'Unconfigured (check DEPLOYMENT_MODE)'],
   ] as const) {
     it(`emails the authorized team and hosting type for ${mode ?? 'unset'} without granting paid access`, async () => {

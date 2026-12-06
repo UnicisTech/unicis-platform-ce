@@ -371,18 +371,22 @@ describe('signed license verification', () => {
   });
 
   it('reads server trust configuration lazily with safe validation errors', () => {
-    expect(() => readLicenseVerificationConfig({})).toThrow(
-      'Invalid license verification configuration'
-    );
+    const bundled = readLicenseVerificationConfig({});
+    expect(bundled.issuer).toBe('https://licensegate-api.soc.unicis.tech');
+    expect(bundled.publicKeys).toHaveProperty('unicis-online-2026-01');
+    expect(() => createLicenseVerifier(bundled)).not.toThrow();
+    expect(() =>
+      readLicenseVerificationConfig({
+        LICENSEGATE_BASE_URL: 'https://other.example.test',
+      })
+    ).toThrow('Invalid license verification configuration');
     expect(
       readLicenseVerificationConfig({
         LICENSEGATE_ISSUER: config.issuer,
-        LICENSEGATE_USER_ID: '5',
         LICENSEGATE_PUBLIC_KEYS: JSON.stringify(config.publicKeys),
       })
     ).toMatchObject({
       issuer: config.issuer,
-      accountId: '5',
       maxResponseAgeSeconds: 60,
       clockToleranceSeconds: 60,
     });

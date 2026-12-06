@@ -6,7 +6,7 @@ import {
   readLicenseRuntimeConfig,
   readLicenseVerificationConfig,
 } from './config';
-import { createLicenseCipher, readLicenseEncryptionConfig } from './encryption';
+import { getLicenseEncryption } from './key-file';
 import {
   createOnlineLicenseClient,
   type OnlineCheck,
@@ -159,13 +159,12 @@ export const getLicenseRuntime = () => {
   const verifier = createLicenseVerifier(trust);
   const store = createLicenseStore({
     verifier,
-    cipher: createLicenseCipher(readLicenseEncryptionConfig()),
+    ...getLicenseEncryption(),
   });
   // Do not even construct an HTTPS transport for an offline-only deployment.
   const check: OnlineCheck =
     licenseNetworkAllowed() && config.baseUrl
       ? createOnlineLicenseClient({
-          accountId: trust.accountId,
           verifier,
           post: createLicensePost(config.baseUrl, config.timeoutMs),
           maxAttempts: config.maxAttempts,

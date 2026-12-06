@@ -2,6 +2,8 @@
 
 Prepared: 2026-11-20. Target: the separate LicenseGate repository.
 
+> Historical iteration 12 specification. The [current v1 contract](licensegate-contract-v1.en.md) supersedes the example signed claims and defines the current offline file.
+
 Give the implementing agent this file and [shared contract v1](licensegate-contract-v1.en.md). Read its sections 1–3 and 5 as the protocol reference. The [online handoff](licensegate-issuer-handoff.en.md) and [issuer report](licensegate-implementation-report.en.md) describe the earlier iteration, not instructions to repeat it. The original customer draft is historical context, not the implementation authority.
 
 ## Objective and agreed boundaries

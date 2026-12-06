@@ -17,6 +17,9 @@ import { inferSSRProps } from '@/lib/inferSSRProps';
 import { getTeamAccess } from '@/lib/teams';
 import { trackEvent } from '@/lib/matomo/client';
 import { MatomoEvent } from '@/lib/matomo/events';
+import LicenseRequestDialog from '@/components/billing/LicenseRequestDialog';
+import { readLicenseHostingType } from '@/lib/licensing/config';
+import env from '@/lib/env';
 
 const plans = [
   {
@@ -87,6 +90,7 @@ const plans = [
 const Billing: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   teamFeatures,
   error,
+  requestLicenseByEmail,
 }) => {
   const { t } = useTranslation('common');
   const { isLoading, isError, team } = useTeam();
@@ -94,15 +98,24 @@ const Billing: NextPageWithLayout<inferSSRProps<typeof getServerSideProps>> = ({
   if (isError || error)
     return <Error message={isError?.message || error?.message} />;
   if (!team) return <Error message={t('errors.teamNotFound')} />;
-  return <TeamBilling key={team.id} team={team} teamFeatures={teamFeatures} />;
+  return (
+    <TeamBilling
+      key={team.id}
+      team={team}
+      teamFeatures={teamFeatures}
+      requestLicenseByEmail={requestLicenseByEmail}
+    />
+  );
 };
 
 const TeamBilling = ({
   team,
   teamFeatures,
+  requestLicenseByEmail,
 }: {
   team: TeamWithSubscriptionDto;
   teamFeatures: TeamFeature;
+  requestLicenseByEmail: boolean;
 }) => {
   const { t } = useTranslation('common');
   const entitlement = useTeamEntitlement(team.id, team.slug);
@@ -154,6 +167,7 @@ const TeamBilling = ({
         canRequest={canRequest}
         plans={localizedPlans}
         team={team}
+        requestLicenseByEmail={requestLicenseByEmail}
         onPlanSelect={(planId, period) => {
           setSelectedSubscription(planId);
           setBillingPeriod(period);
@@ -164,13 +178,23 @@ const TeamBilling = ({
           );
         }}
       />
-      <DetailsModal
-        visible={visible}
-        setVisible={setVisible}
-        team={team}
-        selectedSubscription={selectedSubscription}
-        billingPeriod={billingPeriod}
-      />
+      {requestLicenseByEmail ? (
+        <LicenseRequestDialog
+          open={visible}
+          onOpenChange={setVisible}
+          teamId={team.id}
+          subscription={selectedSubscription}
+          billingPeriod={billingPeriod}
+        />
+      ) : (
+        <DetailsModal
+          visible={visible}
+          setVisible={setVisible}
+          team={team}
+          selectedSubscription={selectedSubscription}
+          billingPeriod={billingPeriod}
+        />
+      )}
       {team.subscription && <WisePaymentCard team={team} />}
     </>
   );
@@ -190,9 +214,15 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { teamMember, teamFeatures } = access;
   const baseProps = {
     ...(locale
-      ? await serverSideTranslations(locale, ['documentation', 'common'])
+      ? await serverSideTranslations(locale, [
+          'documentation',
+          'common',
+          'license',
+        ])
       : {}),
     teamFeatures,
+    requestLicenseByEmail:
+      readLicenseHostingType() === 'selfhosted' && !env.billingEmail,
   };
 
   if (!isAllowed(teamMember.role, 'team_billing', 'read')) {

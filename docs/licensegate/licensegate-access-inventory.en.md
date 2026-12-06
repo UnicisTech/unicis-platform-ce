@@ -106,7 +106,7 @@ This delta addresses F01/F02, the shared plan-lookup row and F06's page/navigati
 
 ## Offline import and clock update — 2026-11-20
 
-Iteration 13 adds `POST /api/teams/[slug]/license/offline` under existing actual-session ADMIN/origin/rate limits. The raw closed 32-KiB artifact is verified for offline type, issuer/account/key, self-hosted team binding, expiry and persisted revision before replacement. Candidate errors preserve the active proof; same-proof imports preserve acceptance/version. Known terminal rejection needs a newer revision for the same license. Source change remains explicit; an in-flight online refresh cannot overwrite import.
+Iteration 13 adds `POST /api/teams/[slug]/license/offline` under existing actual-session ADMIN/origin/rate limits. The raw closed 32-KiB artifact is verified for offline type, trusted issuer and signing key, self-hosted team binding, expiry and persisted revision before replacement. Candidate errors preserve the active proof; same-proof imports preserve acceptance/version. Known terminal rejection needs a newer revision for the same license. Source change remains explicit; an in-flight online refresh cannot overwrite import.
 
 The self-hosted settings card sends original bytes, clears the file and displays source, file expiry/native expiry and import time. It is available with online networking disabled and shares cache refresh with activation. No proof enters ordinary DTOs, SWR, request-body monitoring or lifecycle logs. Shared guards/quotas continue using the same resolver; historical reads/basic exports retain their existing behavior.
 

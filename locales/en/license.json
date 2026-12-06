@@ -1,4 +1,6 @@
 {
+  "request-license": "Request a license",
+  "open-email-draft": "Open email draft",
   "source": "Source",
   "source-online": "Online verification",
   "source-offline": "Offline file",
@@ -49,6 +51,7 @@
     "grace-exhausted": "Verification overdue; paid access ended"
   },
   "errors": {
+    "key-storage": "The local license key file is unavailable. Check the persistent volume or restore it from backup.",
     "file": "Choose a nonempty license JSON file no larger than 32 KiB.",
     "offline-unsupported": "Offline files can only be imported on self-hosted deployments.",
     "clock": "Correct the server clock before importing a license.",

@@ -51,16 +51,25 @@ it.each([-1, 300001, Number.NaN])(
     expect(entitlement(now, now, value).tier).toBe('COMMUNITY');
   }
 );
-it('initializes offline configuration without an API URL, online timing or network opt-in', () => {
-  const config = readLicenseRuntimeConfig({ DEPLOYMENT_MODE: 'selfhosted' });
+it('defaults to self-hosted with the bundled online endpoint', () => {
+  const config = readLicenseRuntimeConfig({});
+  expect(config.hostingType).toBe('selfhosted');
+  expect(config.baseUrl).toBe('https://licensegate-api.soc.unicis.tech');
+  expect(config.clockRollbackToleranceMs).toBe(60000);
+});
+it('allows a custom offline issuer without an API URL when networking is prohibited', () => {
+  const config = readLicenseRuntimeConfig({
+    LICENSEGATE_ISSUER: 'https://offline.example.test',
+    LICENSEGATE_ALLOW_NETWORK: 'false',
+  });
   expect(config.baseUrl).toBe('');
   expect(config.policy).toEqual({ checkIntervalMs: 0, gracePeriodMs: 0 });
-  expect(config.clockRollbackToleranceMs).toBe(60000);
 });
 it('still requires the complete online configuration when outbound checks are enabled', () => {
   expect(() =>
     readLicenseRuntimeConfig({
       DEPLOYMENT_MODE: 'selfhosted',
+      LICENSEGATE_ISSUER: 'https://offline.example.test',
       LICENSEGATE_ALLOW_NETWORK: 'true',
     })
   ).toThrow();

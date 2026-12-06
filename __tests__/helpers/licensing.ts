@@ -24,7 +24,6 @@ export const signingFixture = () => {
   };
   const config = {
     issuer: 'https://issuer.example.test',
-    accountId: '5',
     publicKeys: { [header.kid]: publicKey },
   };
   const license = {
@@ -39,7 +38,6 @@ export const signingFixture = () => {
     schemaVersion: 1,
     iss: config.issuer,
     aud: 'unicis-platform',
-    accountId: config.accountId,
     purpose: 'online-verification',
     iat: SECOND,
     exp: license.expiresAt,
@@ -54,7 +52,6 @@ export const signingFixture = () => {
     schemaVersion: 1,
     iss: config.issuer,
     aud: 'unicis-platform',
-    accountId: config.accountId,
     purpose: 'offline-license',
     iat: SECOND,
     exp: SECOND + 3600,

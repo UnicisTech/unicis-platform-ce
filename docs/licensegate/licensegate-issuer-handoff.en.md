@@ -2,6 +2,8 @@
 
 Prepared: 2026-11-10. Target: the user's separate LicenseGate source repository.
 
+> Historical implementation handoff. Use the [current v1 contract](licensegate-contract-v1.en.md) for protocol and configuration.
+
 Provide this file **and** [the shared contract v1](licensegate-contract-v1.en.md) to the implementing agent. Keep them together in the LicenseGate repository. The contract is the protocol reference; do not use the original customer draft as implementation instructions.
 
 ## Objective and current state

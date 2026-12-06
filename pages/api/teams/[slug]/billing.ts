@@ -74,27 +74,19 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     email,
     subscription,
   });
-  if (response?.data?.id) {
-    const teamSubscription = await isTeamHasSubscription(team.id);
-    if (teamSubscription) {
-      const createdSubscription = await changeSubscription(
-        team.id,
-        Plan[subscription],
-        SubscriptionStatus.PENDING,
-        isAnnual
-      );
-      await addInitialPayment(team, createdSubscription);
-    } else {
-      await addSubscription(team.id, email);
-      const createdSubscription = await changeSubscription(
-        team.id,
-        Plan[subscription],
-        SubscriptionStatus.PENDING,
-        isAnnual
-      );
-      await addInitialPayment(team, createdSubscription);
-    }
+  if (!response?.data?.id) {
+    throw new ApiError(503, 'The subscription request could not be emailed.');
   }
+  if (!(await isTeamHasSubscription(team.id))) {
+    await addSubscription(team.id, email);
+  }
+  const requestedSubscription = await changeSubscription(
+    team.id,
+    Plan[subscription],
+    SubscriptionStatus.PENDING,
+    isAnnual
+  );
+  await addInitialPayment(team, requestedSubscription);
   trackServerEvent(MatomoEvent.TierUpgradeComplete, subscription);
   res.status(200).json({ data: response });
 };
