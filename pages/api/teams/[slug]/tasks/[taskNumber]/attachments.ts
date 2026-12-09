@@ -1,19 +1,13 @@
-import formidable, { errors as formidableErrors } from 'formidable';
-import fs from 'fs';
+import { errors as formidableErrors, type Files } from 'formidable';
 import {
-  deleteAttachment,
-  findAttachmentById,
+  checkExtensionAndMIMEType,
   readFile,
   saveFileAsAttachment,
 } from 'models/attachment';
-import { checkExtensionAndMIMEType } from 'models/attachment';
 import type { NextApiRequest, NextApiResponse } from 'next';
-import path from 'path';
-import { promisify } from 'util';
 import { throwIfNoTeamAccess } from 'models/team';
 import { throwIfNotAllowed } from 'models/user';
 import { notificationService } from '@/lib/notifications/notification-service';
-import { getTeamRecipientsBySlug } from '@/lib/notifications/recipients';
 import { NotificationType } from '@/generated/enums';
 import { prisma } from '@/lib/prisma';
 import { logError } from '@/lib/logger';
@@ -29,151 +23,98 @@ export const config = {
   },
 };
 
+type TaskScope = { teamId: string; taskNumber: number };
+
+const attachmentNotFound = (res: NextApiResponse) =>
+  res.status(404).json({
+    data: null,
+    error: { message: 'Attachment not found.' },
+  });
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   const { method } = req;
 
-  switch (method) {
-    case 'GET':
-      return handleGET(req, res);
-    case 'POST':
-      return handlePOST(req, res);
-    case 'DELETE':
-      return handleDELETE(req, res);
-    default:
-      res.setHeader('Allow', ['GET', 'DELETE', 'POST']);
-      res.status(405).json({
-        data: null,
-        error: { message: `Method ${method} Not Allowed` },
-      });
+  if (method !== 'GET' && method !== 'POST' && method !== 'DELETE') {
+    res.setHeader('Allow', ['GET', 'DELETE', 'POST']);
+    return res.status(405).json({
+      data: null,
+      error: { message: `Method ${method} Not Allowed` },
+    });
   }
-}
 
-// Download an attachment
-const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const teamMember = await throwIfNoTeamAccess(req, res);
-  throwIfNotAllowed(teamMember, 'task', 'read');
+  throwIfNotAllowed(teamMember, 'task', method === 'GET' ? 'read' : 'update');
 
-  const { id } = req.query;
+  const { taskNumber: routeTaskNumber, id } = req.query;
+  const taskNumber = Number(routeTaskNumber);
+  if (
+    typeof routeTaskNumber !== 'string' ||
+    !/^\d+$/.test(routeTaskNumber) ||
+    taskNumber > 2_147_483_647
+  ) {
+    return res.status(400).json({ error: { message: 'Invalid task number' } });
+  }
 
+  const taskScope = { teamId: teamMember.teamId, taskNumber };
+  if (method === 'POST') {
+    return handlePOST(req, res, taskScope, teamMember.user.name);
+  }
+
+  if (typeof id !== 'string' || !id) {
+    return res
+      .status(400)
+      .json({ error: { message: 'Invalid attachment ID' } });
+  }
+
+  const where = { id, task: taskScope };
   try {
-    const attachment = await findAttachmentById(id as string);
-
-    if (!attachment) {
-      return res.status(200).json({
-        data: null,
-        error: { message: 'Attachment not found.' },
-      });
+    if (method === 'DELETE') {
+      const { count } = await prisma.attachment.deleteMany({ where });
+      if (count === 0) return attachmentNotFound(res);
+      return res.status(200).json({ data: {}, error: null });
     }
 
-    const fileData = attachment.fileData;
-    const filename = attachment.filename;
+    const attachment = await prisma.attachment.findUnique({
+      where,
+      select: { filename: true, fileData: true },
+    });
+    if (!attachment) return attachmentNotFound(res);
 
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`
+      `attachment; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`
     );
-
-    const writeFileAsync = promisify(fs.writeFile);
-    const tempFilePath = path.join('/tmp', path.basename(filename));
-
-    await writeFileAsync(tempFilePath, fileData);
-
-    const fileStream = fs.createReadStream(tempFilePath);
-
-    fileStream.pipe(res);
-
-    fileStream.on('close', async () => {
-      await fs.promises.unlink(tempFilePath);
-    });
+    return res.status(200).send(Buffer.from(attachment.fileData));
   } catch (error) {
     logError('Unexpected error', error);
-    res.status(500).send({
+    return res.status(500).send({
       data: null,
       error: { message: 'Internal server error.' },
     });
   }
-};
+}
 
-// Upload an attachment
-const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
-  const teamMember = await throwIfNoTeamAccess(req, res);
-  throwIfNotAllowed(teamMember, 'task', 'update');
+const handlePOST = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  taskScope: TaskScope,
+  uploaderName: string | null | undefined
+) => {
+  const task = await prisma.task.findFirst({
+    where: taskScope,
+    select: { id: true, title: true },
+  });
+  if (!task) {
+    return res.status(404).json({ error: { message: 'Task not found' } });
+  }
 
+  let files: Files;
   try {
-    const { fields, files } = await readFile(req);
-    const { taskId } = fields;
-
-    const file = Object.values(files)[0] as formidable.File[];
-
-    const isAllowed = checkExtensionAndMIMEType(file[0] as formidable.File);
-
-    if (isAllowed) {
-      try {
-        const url = await saveFileAsAttachment(Number(taskId), file[0]);
-
-        try {
-          const task = await prisma.task.findUnique({
-            where: { id: Number(taskId) },
-            select: {
-              id: true,
-              title: true,
-              taskNumber: true,
-              teamId: true,
-              team: { select: { slug: true } },
-            },
-          });
-
-          if (task) {
-            const teamSlug = task.team?.slug ?? (req.query.slug as string);
-            const recipients = await getTeamRecipientsBySlug(teamSlug);
-            const filename =
-              file[0]?.originalFilename ?? file[0]?.newFilename ?? 'file';
-
-            await notificationService.sendBulk(
-              recipients.map((user) => ({
-                type: NotificationType.FILE_UPLOADED,
-                title: `File uploaded: \"${task.title}\"`,
-                body: `${teamMember.user.name ?? 'Someone'} uploaded ${filename}.`,
-                link: `/teams/${teamSlug}/tasks/${task.taskNumber}`,
-                recipientId: user.id,
-                recipientEmail: user.email,
-                teamId: task.teamId,
-                metadata: {
-                  source: {
-                    taskId: task.id,
-                    taskNumber: task.taskNumber,
-                    event: 'file.uploaded',
-                    filename,
-                  },
-                },
-              }))
-            );
-          }
-        } catch (notificationError) {
-          logError(
-            'Failed to send file upload notification:',
-            notificationError
-          );
-        }
-
-        res.status(200).json({ url });
-      } catch (error: any) {
-        logError('Failed to save file as attachment:', error);
-        if (error?.message === 'fileContentMismatch') {
-          res.status(500).json({ error: { key: 'fileContentMismatch' } });
-        } else {
-          res
-            .status(500)
-            .json({ error: { message: 'Failed to save file as attachment.' } });
-        }
-      }
-    } else {
-      res.status(200).json({ error: { key: 'unsupportedFileType' } });
-    }
+    ({ files } = await readFile(req));
   } catch (error) {
     const code = (error as { code?: number })?.code;
     if (
@@ -188,19 +129,67 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     ) {
       return res.status(413).json({ error: { key: 'fileTooLarge' } });
     }
-    res.status(400).json({ error: { key: 'requestFailed' } });
+    return res.status(400).json({ error: { key: 'requestFailed' } });
   }
-};
 
-// Delete a comment
+  const file = Object.values(files)[0]?.[0];
+  if (!file) {
+    return res.status(400).json({ error: { key: 'requestFailed' } });
+  }
+  if (!checkExtensionAndMIMEType(file)) {
+    return res.status(200).json({ error: { key: 'unsupportedFileType' } });
+  }
 
-const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
-  const teamMember = await throwIfNoTeamAccess(req, res);
-  throwIfNotAllowed(teamMember, 'task', 'update');
+  let url: string | null;
+  try {
+    url = await saveFileAsAttachment({ ...taskScope, id: task.id }, file);
+  } catch (error) {
+    logError('Failed to save file as attachment:', error);
+    if (error instanceof Error && error.message === 'fileContentMismatch') {
+      return res.status(500).json({ error: { key: 'fileContentMismatch' } });
+    }
+    return res
+      .status(500)
+      .json({ error: { message: 'Failed to save file as attachment.' } });
+  }
+  if (!url) {
+    return res.status(404).json({ error: { message: 'Task not found' } });
+  }
 
-  const { id } = req.query;
+  try {
+    const { taskNumber, teamId } = taskScope;
+    const team = await prisma.team.findUnique({
+      where: { id: teamId },
+      select: {
+        slug: true,
+        members: { select: { user: { select: { id: true, email: true } } } },
+      },
+    });
+    if (!team) return res.status(200).json({ url });
+    const filename = file.originalFilename ?? file.newFilename;
 
-  await deleteAttachment(id as string);
+    await notificationService.sendBulk(
+      team.members.map(({ user }) => ({
+        type: NotificationType.FILE_UPLOADED,
+        title: `File uploaded: "${task.title}"`,
+        body: `${uploaderName ?? 'Someone'} uploaded ${filename}.`,
+        link: `/teams/${team.slug}/tasks/${taskNumber}`,
+        recipientId: user.id,
+        recipientEmail: user.email,
+        teamId,
+        metadata: {
+          source: {
+            taskId: task.id,
+            taskNumber,
+            event: 'file.uploaded',
+            filename,
+          },
+        },
+      }))
+    );
+  } catch (error) {
+    logError('Failed to send file upload notification:', error);
+  }
 
-  return res.status(200).json({ data: {}, error: null });
+  return res.status(200).json({ url });
 };

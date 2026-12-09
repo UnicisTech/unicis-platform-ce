@@ -5,26 +5,9 @@ import fs from 'fs';
 import { NextApiRequest } from 'next';
 import { v4 as uuidv4 } from 'uuid';
 import { createHash } from 'crypto';
+import { logError } from '@/lib/logger';
 
 const availableExtensions = json['availableExtensions'] as any;
-
-export const createAttachment = async (
-  taskId: number,
-  filename: string,
-  fileData: Buffer,
-  url: string,
-  attachmentId: string
-) => {
-  return prisma.attachment.create({
-    data: {
-      taskId,
-      filename,
-      fileData,
-      url,
-      id: attachmentId,
-    },
-  });
-};
 
 export const findAttachmentById = async (id: string) => {
   const attachment = await prisma.attachment.findUnique({
@@ -64,37 +47,36 @@ export const isValidFileSignature = (fileData: Buffer, extension: string) => {
 };
 
 export const saveFileAsAttachment = async (
-  taskId: number,
+  task: { id: number; teamId: string; taskNumber: number },
   file: formidable.File
 ) => {
-  const {
-    filepath: tempPath,
-    originalFilename: filename,
-    //mimetype: mimeType,
-  } = file;
+  const { filepath, originalFilename } = file;
 
-  const fileData = await fs.promises.readFile(tempPath);
+  try {
+    const filename = originalFilename ?? file.newFilename;
+    const fileData = await fs.promises.readFile(filepath);
+    const extension = getFileExtensionFromFileName(filename);
+    if (extension && !isValidFileSignature(fileData, extension)) {
+      throw new Error('fileContentMismatch');
+    }
 
-  const extension = filename ? getFileExtensionFromFileName(filename) : null;
-  if (extension && !isValidFileSignature(fileData, extension)) {
-    await fs.promises.unlink(tempPath);
-    throw new Error('fileContentMismatch');
+    const attachmentId = uuidv4();
+    const url = `/attachments/${attachmentId}`;
+    // Lock the scoped task while inserting, in case it changes during upload.
+    const count = await prisma.$executeRaw`
+      INSERT INTO "Attachment" ("id", "taskId", "filename", "fileData", "url")
+      SELECT ${attachmentId}, "id", ${filename}, ${fileData}, ${url}
+      FROM "Task"
+      WHERE "id" = ${task.id} AND "teamId" = ${task.teamId}
+        AND "taskNumber" = ${task.taskNumber}
+      FOR SHARE
+    `;
+    return count === 1 ? url : null;
+  } finally {
+    await fs.promises.unlink(filepath).catch((error) => {
+      logError('Failed to remove temporary upload:', error);
+    });
   }
-
-  const attachmentId = uuidv4();
-  const url = `/attachments/${attachmentId}`;
-
-  await createAttachment(
-    taskId,
-    filename as string,
-    fileData,
-    url,
-    attachmentId
-  );
-
-  await fs.promises.unlink(tempPath);
-
-  return url;
 };
 
 export const deleteAttachment = async (id: string) => {
