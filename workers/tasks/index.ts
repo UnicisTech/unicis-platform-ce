@@ -10,8 +10,8 @@ import { licenseRefresh, licenseRefreshSchedule } from './license-refresh';
 import { taskDueCheck } from './task-due';
 import { taskRecurrenceGenerate } from './task-recurrence-generate';
 
-// Current jobs are license control-plane, base task work or explicit retention
-// maintenance. None grants paid framework/Fleet execution from a queued tier.
+// Policy Hub notices resolve the current team license when dispatched.
+// Retention maintenance and base task jobs have their own operational scope.
 // Independent Fleet schedules are outside this application's worker.
 export const taskList: TaskList = {
   'license-refresh-schedule': licenseRefreshSchedule,

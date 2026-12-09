@@ -1,4 +1,5 @@
 {
+  "license-read-only": "Policy Hub は読み取り専用です。変更するには、Premium または Ultimate ライセンスを有効化または更新してください。",
   "module-name": "Policy Lifecycle Management",
   "module-subtitle": "ポリシーライフサイクル管理",
   "create-document": "文書を作成",

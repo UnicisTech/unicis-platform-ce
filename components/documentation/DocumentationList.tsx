@@ -16,6 +16,8 @@ import {
 } from '@/components/shadcn/ui/select';
 import useCanAccess from 'hooks/useCanAccess';
 import useTeamMembers from 'hooks/useTeamMembers';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
+import { hasFeatureTier } from '@/lib/licensing/features';
 import { useDocumentationList } from '@/hooks/useDocumentation';
 import {
   DOCUMENTATION_CLASSIFICATIONS,
@@ -58,11 +60,20 @@ const FilterSelect = ({
   </Select>
 );
 
-const DocumentationList = ({ slug }: { slug: string }) => {
+const DocumentationList = ({
+  slug,
+  teamId,
+}: {
+  slug: string;
+  teamId: string;
+}) => {
   const { t, i18n } = useTranslation(['common', 'documentation']);
   const router = useRouter();
-  const { canAccess } = useCanAccess(slug);
-  const canCreate = canAccess('documentation', ['create']);
+  const { canAccess } = useCanAccess(slug, 30_000);
+  const entitlement = useTeamEntitlement(teamId, slug);
+  const licensed = hasFeatureTier(entitlement.tier, 'policyHub');
+  const canCreate = licensed && canAccess('documentation', ['create']);
+  const canUpdate = licensed && canAccess('documentation', ['update']);
   const [filters, setFilters] = useState({
     search: '',
     type: ALL,
@@ -96,6 +107,11 @@ const DocumentationList = ({ slug }: { slug: string }) => {
 
   return (
     <>
+      {!entitlement.isLoading && !licensed && (
+        <p role="status" className="mb-4 rounded-lg border px-3 py-2 text-sm">
+          {t('documentation:license-read-only')}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
           <Input
@@ -152,7 +168,7 @@ const DocumentationList = ({ slug }: { slug: string }) => {
           </Button>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {canAccess('documentation', ['update']) && (
+          {canUpdate && (
             <Button
               variant="outline"
               size="icon"
@@ -319,7 +335,7 @@ const DocumentationList = ({ slug }: { slug: string }) => {
 
       <CreateDocumentationModal
         slug={slug}
-        open={createOpen}
+        open={canCreate && createOpen}
         onOpenChange={setCreateOpen}
         defaultLanguage={
           ['en', 'fr', 'de', 'es', 'it', 'ja', 'pt'].includes(i18n.language)
@@ -332,7 +348,7 @@ const DocumentationList = ({ slug }: { slug: string }) => {
       />
       <SettingsDialog
         slug={slug}
-        open={settingsOpen}
+        open={canUpdate && settingsOpen}
         onOpenChange={setSettingsOpen}
       />
     </>

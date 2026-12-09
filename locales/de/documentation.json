@@ -1,4 +1,5 @@
 {
+  "license-read-only": "Policy Hub ist schreibgeschützt. Aktivieren oder verlängern Sie eine Premium- oder Ultimate-Lizenz, um Änderungen vorzunehmen.",
   "module-name": "Policy Lifecycle Management",
   "module-subtitle": "Lebenszyklus-Management für Richtlinien",
   "create-document": "Dokument erstellen",

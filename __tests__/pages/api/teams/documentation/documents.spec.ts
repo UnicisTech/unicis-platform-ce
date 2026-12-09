@@ -46,7 +46,7 @@ describe('/api/teams/[slug]/documentation', () => {
     (throwIfNoTeamAccess as jest.Mock).mockResolvedValue(asRole('OWNER'));
   });
 
-  it('is not available on the Community plan', async () => {
+  it('preserves reads on Community without enabling document mutations', async () => {
     (getTeamEntitlement as jest.Mock).mockResolvedValueOnce({
       tier: 'COMMUNITY',
     });
@@ -55,8 +55,30 @@ describe('/api/teams/[slug]/documentation', () => {
       createMockReq({ method: 'GET', query: { slug: 'test-team' } }),
       res
     );
-    expect(res._getStatusCode()).toBe(403);
-    expect(listDocumentation).not.toHaveBeenCalled();
+    expect(res._getStatusCode()).toBe(200);
+    expect(listDocumentation).toHaveBeenCalledWith(
+      expect.objectContaining({ canUsePaidFeatures: false }),
+      expect.anything()
+    );
+
+    (getTeamEntitlement as jest.Mock).mockResolvedValueOnce({
+      tier: 'COMMUNITY',
+    });
+    const denied = createMockRes();
+    await handler(
+      createMockReq({
+        method: 'POST',
+        query: { slug: 'test-team' },
+        body: { title: 'x' },
+      }),
+      denied
+    );
+    expect(denied._getStatusCode()).toBe(403);
+    expect(denied._getBody().error).toMatchObject({
+      code: 'LICENSE_REQUIRED',
+      requiredTier: 'PREMIUM',
+    });
+    expect(createDocumentation).not.toHaveBeenCalled();
   });
 
   it('lists documents for any role with read access', async () => {

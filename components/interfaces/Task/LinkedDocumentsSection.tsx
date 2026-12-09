@@ -5,6 +5,9 @@ import toast from 'react-hot-toast';
 import { Lock, Plus, Unlink } from 'lucide-react';
 import { Button } from '@/components/shadcn/ui/button';
 import useCanAccess from 'hooks/useCanAccess';
+import useTeam from '@/hooks/useTeam';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
+import { hasFeatureTier } from '@/lib/licensing/features';
 import {
   mutateDocumentation,
   useTaskDocuments,
@@ -26,13 +29,15 @@ const LinkedDocumentsSection = ({
 }) => {
   const { t } = useTranslation(['common', 'documentation']);
   const { canAccess } = useCanAccess(slug);
+  const { team } = useTeam(slug);
+  const { tier } = useTeamEntitlement(team?.id, slug);
   const { links } = useTaskDocuments(slug, taskNumber);
   const [linkOpen, setLinkOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
 
   if (!canAccess('documentation', ['read'])) return null;
   const canLink =
-    canAccess('task', ['update']) && canAccess('documentation', ['read']);
+    canAccess('task', ['update']) && hasFeatureTier(tier, 'policyHub');
 
   const unlink = async (docId: string) => {
     try {
@@ -148,9 +153,9 @@ const LinkedDocumentsSection = ({
         slug={slug}
         taskNumber={taskNumber}
         linkedDocIds={links.map((l) => l.documentation.id)}
-        open={linkOpen}
+        open={canLink && linkOpen}
         onOpenChange={setLinkOpen}
-        createOpen={createOpen}
+        createOpen={canLink && createOpen}
         onCreateOpenChange={setCreateOpen}
       />
     </section>

@@ -270,42 +270,44 @@ const RosterSection = ({
             total: recipients.length,
           })}
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setImportOpen(true)}
-          >
-            <Upload className="mr-1 h-4 w-4" aria-hidden="true" />
-            {t('documentation:roster.import')}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={async () => {
-              try {
-                const r = await docRequest<{ sent: number; failed: number }>(
-                  slug,
-                  `/${doc.id}/recipients/invite`,
-                  'POST',
-                  { shareLinkId: link.id, confirm: true }
-                );
-                toast.success(
-                  t('documentation:roster.invited', {
-                    sent: r.sent,
-                    failed: r.failed,
-                  })
-                );
-                await mutate();
-              } catch (e) {
-                toastError(t, e);
-              }
-            }}
-          >
-            <Mail className="mr-1 h-4 w-4" aria-hidden="true" />
-            {t('documentation:roster.send')}
-          </Button>
-        </div>
+        {doc.viewer.canUsePaidFeatures && (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setImportOpen(true)}
+            >
+              <Upload className="mr-1 h-4 w-4" aria-hidden="true" />
+              {t('documentation:roster.import')}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                try {
+                  const r = await docRequest<{ sent: number; failed: number }>(
+                    slug,
+                    `/${doc.id}/recipients/invite`,
+                    'POST',
+                    { shareLinkId: link.id, confirm: true }
+                  );
+                  toast.success(
+                    t('documentation:roster.invited', {
+                      sent: r.sent,
+                      failed: r.failed,
+                    })
+                  );
+                  await mutate();
+                } catch (e) {
+                  toastError(t, e);
+                }
+              }}
+            >
+              <Mail className="mr-1 h-4 w-4" aria-hidden="true" />
+              {t('documentation:roster.send')}
+            </Button>
+          </div>
+        )}
       </div>
       <div
         className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden"
@@ -320,39 +322,41 @@ const RosterSection = ({
           }}
         />
       </div>
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="space-y-1">
-          <Label htmlFor={`rn-${link.id}`}>
-            {t('documentation:roster.name')}
-          </Label>
-          <Input
-            id={`rn-${link.id}`}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="h-9 w-44"
-          />
+      {doc.viewer.canUsePaidFeatures && (
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="space-y-1">
+            <Label htmlFor={`rn-${link.id}`}>
+              {t('documentation:roster.name')}
+            </Label>
+            <Input
+              id={`rn-${link.id}`}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-9 w-44"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor={`re-${link.id}`}>
+              {t('documentation:roster.email')}
+            </Label>
+            <Input
+              id={`re-${link.id}`}
+              type="email"
+              value={email}
+              aria-invalid={emailInvalid}
+              aria-describedby={emailInvalid ? `re-err-${link.id}` : undefined}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => setEmailTouched(true)}
+              className="h-9 w-56"
+            />
+          </div>
+          <Button size="sm" onClick={add}>
+            <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+            {t('documentation:roster.add')}
+          </Button>
         </div>
-        <div className="space-y-1">
-          <Label htmlFor={`re-${link.id}`}>
-            {t('documentation:roster.email')}
-          </Label>
-          <Input
-            id={`re-${link.id}`}
-            type="email"
-            value={email}
-            aria-invalid={emailInvalid}
-            aria-describedby={emailInvalid ? `re-err-${link.id}` : undefined}
-            onChange={(e) => setEmail(e.target.value)}
-            onBlur={() => setEmailTouched(true)}
-            className="h-9 w-56"
-          />
-        </div>
-        <Button size="sm" onClick={add}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-          {t('documentation:roster.add')}
-        </Button>
-      </div>
-      {emailInvalid && (
+      )}
+      {doc.viewer.canUsePaidFeatures && emailInvalid && (
         <p
           id={`re-err-${link.id}`}
           role="alert"
@@ -405,7 +409,7 @@ const RosterSection = ({
         slug={slug}
         docId={doc.id}
         shareLinkId={link.id}
-        open={importOpen}
+        open={doc.viewer.canUsePaidFeatures && importOpen}
         onOpenChange={setImportOpen}
         onDone={() => mutate()}
       />
@@ -421,7 +425,11 @@ const SharingPanel = ({
   doc: DocumentationDetails;
 }) => {
   const { t, i18n } = useTranslation(['common', 'documentation']);
-  const { links, mutate } = useShareLinks(slug, doc.id, doc.viewer.canShare);
+  const { links, mutate } = useShareLinks(
+    slug,
+    doc.id,
+    doc.viewer.canViewSharing
+  );
   const { revisions } = useRevisions(slug, doc.id);
   const published = revisions.filter((r) => r.publishedAt);
   const [createOpen, setCreateOpen] = useState(false);
@@ -597,7 +605,7 @@ const SharingPanel = ({
                         ? t('documentation:sharing.inactive')
                         : t('documentation:sharing.active')}
                     </ToneBadge>
-                    {!inactive && (
+                    {!inactive && doc.viewer.canShare && (
                       <Button
                         size="sm"
                         variant="outline"
@@ -622,7 +630,10 @@ const SharingPanel = ({
         </ul>
       </section>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog
+        open={doc.viewer.canShare && createOpen}
+        onOpenChange={setCreateOpen}
+      >
         <DialogContent className="max-w-[95vw] sm:max-w-lg max-h-[90vh] flex flex-col overflow-hidden p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle>{t('documentation:sharing.create')}</DialogTitle>
@@ -753,7 +764,7 @@ const SharingPanel = ({
       </Dialog>
 
       <ConfirmationDialog
-        visible={!!revoking}
+        visible={doc.viewer.canShare && !!revoking}
         title={t('documentation:sharing.revoke')}
         onCancel={() => setRevoking(null)}
         onConfirm={async () => {

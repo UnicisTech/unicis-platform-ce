@@ -3,8 +3,11 @@ import type { Action, Resource } from '@/lib/permissions';
 import usePermissions from './usePermissions';
 import useAssetAccess from './useAssetAccess';
 
-const useCanAccess = (slug?: string) => {
-  const { permissions, isError, isLoading } = usePermissions(slug);
+const useCanAccess = (slug?: string, refreshInterval?: number) => {
+  const { permissions, isError, isLoading } = usePermissions(
+    slug,
+    refreshInterval
+  );
   const { canWrite } = useAssetAccess(slug);
 
   const canAccess = (resource: Resource, actions: Action[]) => {

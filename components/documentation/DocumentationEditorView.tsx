@@ -4,6 +4,8 @@ import { useTranslation } from 'next-i18next';
 import toast from 'react-hot-toast';
 import useSWR from 'swr';
 import fetcher from '@/lib/fetcher';
+import useTeamEntitlement from '@/hooks/useTeamEntitlement';
+import { hasFeatureTier } from '@/lib/licensing/features';
 import { Button } from '@/components/shadcn/ui/button';
 import { Checkbox } from '@/components/shadcn/ui/checkbox';
 import {
@@ -59,13 +61,34 @@ const EXPORT_FORMATS = ['pdf', 'docx', 'odt', 'md', 'html'] as const;
 const DocumentationEditorView = ({
   slug,
   docId,
+  teamId,
 }: {
   slug: string;
   docId: string;
+  teamId: string;
 }) => {
   const { t, i18n } = useTranslation(['common', 'documentation']);
   const router = useRouter();
-  const { doc, isLoading, error } = useDocumentationDetails(slug, docId);
+  const {
+    doc: storedDoc,
+    isLoading,
+    error,
+  } = useDocumentationDetails(slug, docId);
+  const entitlement = useTeamEntitlement(teamId, slug);
+  const licensed = hasFeatureTier(entitlement.tier, 'policyHub');
+  const doc =
+    storedDoc && !licensed
+      ? {
+          ...storedDoc,
+          viewer: {
+            ...storedDoc.viewer,
+            canUsePaidFeatures: false,
+            canEdit: false,
+            canShare: false,
+            canAcknowledge: false,
+          },
+        }
+      : storedDoc;
   const { revisions } = useRevisions(slug, docId);
   const { members } = useTeamMembers(slug);
   const { data: settingsData } = useSWR<
@@ -92,7 +115,7 @@ const DocumentationEditorView = ({
       { key: 'approvals', label: t('documentation:tab.approvals') },
       { key: 'linked-tasks', label: t('documentation:tab.linked-tasks') },
     ];
-    if (doc?.viewer.canShare)
+    if (doc?.viewer.canViewSharing)
       list.push({ key: 'sharing', label: t('documentation:tab.sharing') });
     if (doc?.viewer.canViewAcknowledgements)
       list.push({
@@ -100,7 +123,7 @@ const DocumentationEditorView = ({
         label: t('documentation:tab.acknowledgements'),
       });
     return list;
-  }, [t, doc?.viewer.canShare, doc?.viewer.canViewAcknowledgements]);
+  }, [t, doc?.viewer.canViewSharing, doc?.viewer.canViewAcknowledgements]);
 
   const queryTab = router.query.tab as TabKey | undefined;
   const tab: TabKey = tabs.some((x) => x.key === queryTab)
@@ -213,7 +236,13 @@ const DocumentationEditorView = ({
 
   return (
     <div className="space-y-3">
+      {!entitlement.isLoading && !doc.viewer.canUsePaidFeatures && (
+        <p role="status" className="rounded-lg border px-3 py-2 text-sm">
+          {t('documentation:license-read-only')}
+        </p>
+      )}
       {doc.viewer.acknowledgementApplies &&
+        doc.viewer.canUsePaidFeatures &&
         !doc.viewer.canAcknowledge &&
         doc.status === 'PUBLISHED' && (
           <p
@@ -324,7 +353,7 @@ const DocumentationEditorView = ({
             tabIndex={0}
           >
             {tab === 'content' &&
-              (editing && editorBase ? (
+              (editing && doc.viewer.canEdit && editorBase ? (
                 <DocumentationEditor
                   slug={slug}
                   doc={doc}
@@ -424,7 +453,7 @@ const DocumentationEditorView = ({
             {tab === 'linked-tasks' && (
               <LinkedTasksPanel slug={slug} doc={doc} />
             )}
-            {tab === 'sharing' && doc.viewer.canShare && (
+            {tab === 'sharing' && doc.viewer.canViewSharing && (
               <SharingPanel slug={slug} doc={doc} />
             )}
             {tab === 'acknowledgements' &&
@@ -656,12 +685,12 @@ const DocumentationEditorView = ({
         slug={slug}
         doc={doc}
         revision={open}
-        open={requestOpen}
+        open={doc.viewer.canEdit && requestOpen}
         onOpenChange={setRequestOpen}
       />
 
       <ConfirmationDialog
-        visible={confirm !== null}
+        visible={doc.viewer.canEdit && confirm !== null}
         title={confirm ? t(`documentation:confirm.${confirm}-title`) : ''}
         confirmText={
           confirm ? t(`documentation:confirm.${confirm}-action`) : undefined

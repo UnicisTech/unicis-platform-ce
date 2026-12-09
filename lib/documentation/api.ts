@@ -10,8 +10,8 @@ import {
   type DocContext,
 } from 'models/documentation-core';
 import { captureModuleError, type TrackedModule } from '@/lib/error-tracking';
-import { getTeamEntitlement } from '@/lib/licensing/access';
-import { hasFeatureTier } from '@/lib/licensing/features';
+import { FEATURE_TIER } from '@/lib/licensing/features';
+import { hasPolicyHubLicense } from './license';
 import { validateApiRequestBody } from '@/lib/api-validation';
 import { logError } from '@/lib/logger';
 
@@ -52,6 +52,7 @@ export const documentationRoute =
       });
     }
 
+    res.setHeader('Cache-Control', 'private, no-store');
     try {
       const teamMember = await throwIfNoTeamAccess(req, res);
       const action = options.permissions?.[method] ?? 'read';
@@ -61,17 +62,23 @@ export const documentationRoute =
           `You are not allowed to perform ${action} on documentation`
         );
       }
-      const { tier } = await getTeamEntitlement(teamMember.teamId);
-      if (!hasFeatureTier(tier, 'policyHub')) {
-        throw new ApiError(
-          403,
-          'Policy Lifecycle Management is not included in your plan'
-        );
+      const canUsePaidFeatures = await hasPolicyHubLicense(teamMember.teamId);
+      if (method !== 'GET' && !canUsePaidFeatures) {
+        return res.status(403).json({
+          data: null,
+          error: {
+            code: 'LICENSE_REQUIRED',
+            requiredTier: FEATURE_TIER.policyHub,
+            message:
+              'A valid Premium or Ultimate license is required for this Policy Hub action.',
+          },
+        });
       }
       const ctx: DocContext = {
         teamId: teamMember.teamId,
         teamSlug: teamMember.team.slug,
         actor: actorFromTeamMember(teamMember as never),
+        canUsePaidFeatures,
         client: clientOf(req),
       };
       return await handler(req, res, ctx, teamMember);

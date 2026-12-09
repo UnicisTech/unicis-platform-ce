@@ -106,8 +106,10 @@ export type DocumentationDetails = {
   viewer: {
     userId: string;
     role: string;
+    canUsePaidFeatures: boolean;
     canEdit: boolean;
     canShare: boolean;
+    canViewSharing: boolean;
     canViewAcknowledgements: boolean;
     /** Auditors review independently: they comment on linked tasks instead. */
     canAcknowledge: boolean;

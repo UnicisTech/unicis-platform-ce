@@ -1058,6 +1058,18 @@ export const listAcknowledgements = async (
   filters: AckFilters = {}
 ): Promise<AcknowledgementSummary> => {
   if (!canViewEvidence(ctx)) throw new DocumentationError('FORBIDDEN', 403);
+  const doc = await prisma.documentation.findFirst({
+    where: {
+      id: docId,
+      ...documentVisibilityWhere({
+        teamId: ctx.teamId,
+        role: ctx.actor.role,
+        userId: ctx.actor.userId,
+      }),
+    },
+    select: { id: true },
+  });
+  if (!doc) throw new DocumentationError('DOCUMENT_NOT_FOUND', 404);
   const now = new Date();
   const where: Prisma.DocumentationAcknowledgementWhereInput = {
     teamId: ctx.teamId,

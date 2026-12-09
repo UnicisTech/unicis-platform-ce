@@ -55,7 +55,9 @@ export const useDocumentationDetails = (slug?: string, docId?: string) => {
     error,
     isLoading,
     mutate: revalidate,
-  } = useSWR<ApiResponse<DocumentationDetails>>(url, fetcher);
+  } = useSWR<ApiResponse<DocumentationDetails>>(url, fetcher, {
+    refreshInterval: 30_000,
+  });
   return { doc: data?.data, error, isLoading, mutate: revalidate };
 };
 

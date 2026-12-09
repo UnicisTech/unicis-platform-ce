@@ -1,4 +1,5 @@
 {
+  "license-read-only": "Policy Hub est en lecture seule. Activez ou renouvelez une licence Premium ou Ultimate pour apporter des modifications.",
   "module-name": "Policy Lifecycle Management",
   "module-subtitle": "Gestion du cycle de vie des politiques",
   "create-document": "Créer un document",

@@ -33,6 +33,7 @@ export type DocContext = {
   teamId: string;
   teamSlug: string;
   actor: DocActor;
+  canUsePaidFeatures?: boolean;
   client?: string;
 };
 

@@ -10,6 +10,12 @@ import { createLicenseCipher } from '@/lib/licensing/encryption';
 import { createLicenseVerifier } from '@/lib/licensing/verification';
 import { createLicenseStore } from '@/models/license';
 import { getTeamEntitlementView } from '@/lib/licensing/view';
+import { emailService } from '@/lib/notifications/email-service';
+import { notificationService } from '@/lib/notifications/notification-service';
+import {
+  remindReviewsDue,
+  sendApprovalDigests,
+} from '@/models/documentation-jobs';
 import { signingFixture, TEST_KEY } from '../../__tests__/helpers/licensing';
 import env from '@/lib/env';
 const url = process.env.LICENSEGATE_TEST_DATABASE_URL;
@@ -47,7 +53,8 @@ let teamId: string, userId: string;
 const signed = async (
   tier: 'PREMIUM' | 'ULTIMATE',
   lifetime = 3600,
-  revision = 1
+  revision = 1,
+  licensedTeamId = teamId
 ) => {
   const now = Date.now(),
     seconds = Math.floor(now / 1000);
@@ -55,18 +62,18 @@ const signed = async (
     iat: seconds,
     exp: seconds + lifetime,
     jti: randomUUID(),
-    request: { teamId, hostingType: 'saas' },
+    request: { teamId: licensedTeamId, hostingType: 'saas' },
     license: {
       ...fixture.license,
-      id: teamId,
-      teamId,
+      id: licensedTeamId,
+      teamId: licensedTeamId,
       tier,
       revision,
       expiresAt: seconds + lifetime,
     },
   });
   const result = verifier.verifyOnline(fixture.token(claims), {
-    teamId,
+    teamId: licensedTeamId,
     hostingType: 'saas',
     licenseKey: TEST_KEY,
     nonce: claims.nonce,
@@ -74,7 +81,11 @@ const signed = async (
     nowMs: now,
   });
   assert.equal(result.kind, 'valid');
-  await store.save({ teamId, grant: result.grant, licenseKey: TEST_KEY });
+  await store.save({
+    teamId: licensedTeamId,
+    grant: result.grant,
+    licenseKey: TEST_KEY,
+  });
   return (seconds + lifetime) * 1000;
 };
 
@@ -115,6 +126,10 @@ let handlers: {
   teams: typeof import('@/pages/api/teams').default;
   billing: typeof import('@/pages/api/teams/[slug]/billing').default;
   access: typeof import('@/lib/teams').getTeamAccess;
+  documents: typeof import('@/pages/api/teams/[slug]/documentation').default;
+  document: typeof import('@/pages/api/teams/[slug]/documentation/[docId]').default;
+  exportDocument: typeof import('@/pages/api/teams/[slug]/documentation/[docId]/export').default;
+  permissions: typeof import('@/pages/api/teams/[slug]/permissions').default;
 };
 const server = createServer(async (req, res) => {
   const address = new URL(req.url || '/', origin);
@@ -140,6 +155,10 @@ const server = createServer(async (req, res) => {
     res.end(JSON.stringify(data));
     return response;
   };
+  response.send = (data) => {
+    res.end(data);
+    return response;
+  };
   try {
     if (address.pathname === '/api/has-plan')
       return await handlers.hasPlan(request, response);
@@ -157,11 +176,26 @@ const server = createServer(async (req, res) => {
           : { error: 'Not Found' }
       );
     }
+    const documentation = address.pathname.match(
+      /^\/api\/teams\/([^/]+)\/documentation(?:\/([^/]+)(\/export)?)?$/
+    );
+    if (documentation) {
+      const [, slug, docId, isExport] = documentation;
+      request.query.slug = slug;
+      if (!docId) return await handlers.documents(request, response);
+      request.query.docId = docId;
+      return await (isExport ? handlers.exportDocument : handlers.document)(
+        request,
+        response
+      );
+    }
     const match = address.pathname.match(
-      /^\/api\/teams\/([^/]+)\/(entitlement|billing)$/
+      /^\/api\/teams\/([^/]+)\/(entitlement|billing|permissions)$/
     );
     if (match) {
       request.query.slug = decodeURIComponent(match[1]);
+      if (match[2] === 'permissions')
+        return await handlers.permissions(request, response);
       return await handlers[match[2] === 'billing' ? 'billing' : 'metadata'](
         request,
         response
@@ -219,12 +253,26 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
       }
       throw new Error('Unexpected outbound request in isolated UI test');
     };
-    const [hasPlan, metadata, teams, billing, access] = await Promise.all([
+    const [
+      hasPlan,
+      metadata,
+      teams,
+      billing,
+      access,
+      documents,
+      document,
+      exportDocument,
+      permissions,
+    ] = await Promise.all([
       import('@/pages/api/has-plan'),
       import('@/pages/api/teams/[slug]/entitlement'),
       import('@/pages/api/teams'),
       import('@/pages/api/teams/[slug]/billing'),
       import('@/lib/teams'),
+      import('@/pages/api/teams/[slug]/documentation'),
+      import('@/pages/api/teams/[slug]/documentation/[docId]'),
+      import('@/pages/api/teams/[slug]/documentation/[docId]/export'),
+      import('@/pages/api/teams/[slug]/permissions'),
     ]);
     handlers = {
       hasPlan: hasPlan.default,
@@ -232,6 +280,10 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
       teams: teams.default,
       billing: billing.default,
       access: access.getTeamAccess,
+      documents: documents.default,
+      document: document.default,
+      exportDocument: exportDocument.default,
+      permissions: permissions.default,
     };
     await new Promise<void>((resolve) =>
       server.listen(0, '127.0.0.1', resolve)
@@ -306,6 +358,144 @@ describe('Shared licensing display with real sessions, HTTP handlers and Postgre
     const list = await call('/api/teams');
     assert.equal(list.data.data[0].entitlement.tier, 'COMMUNITY');
     assert.equal(list.data.data[0].subscription.plan, 'ULTIMATE');
+  });
+  it('keeps the existing Policy Hub documents and exports available after revocation', async () => {
+    const path = `/api/teams/${teamId}/documentation`;
+    const permissionsPath = `/api/teams/${teamId}/permissions`;
+    const docPermission = async () =>
+      (await call(permissionsPath)).data.data.find(
+        (permission: { resource: string }) =>
+          permission.resource === 'documentation'
+      );
+    assert.equal(await docPermission(), undefined);
+    await signed('PREMIUM');
+    const created = await call(path, { title: 'Existing policy' });
+    assert.equal(created.status, 201);
+    const docPath = `${path}/${created.data.data.id}`;
+    assert.equal((await call(docPath)).data.data.viewer.canEdit, true);
+
+    await prisma.teamLicense.update({
+      where: { teamId },
+      data: { lastAuthoritativeStatus: 'REVOKED' },
+    });
+    assert.equal((await call(path)).data.data.total, 1);
+    const existing = await call(docPath);
+    assert.equal(existing.status, 200);
+    assert.equal(existing.data.data.viewer.canEdit, false);
+    assert.equal(existing.data.data.viewer.canAcknowledge, false);
+    assert.equal(existing.data.data.viewer.canShare, false);
+    assert.equal(existing.data.data.viewer.canViewSharing, true);
+    assert.deepEqual((await docPermission()).actions, [
+      'read',
+      'view_acknowledgements',
+    ]);
+    const exported = await realFetch(`${origin}${docPath}/export?format=md`, {
+      headers: { Cookie: cookie },
+    });
+    assert.equal(exported.status, 200);
+    assert.match(
+      exported.headers.get('content-disposition') ?? '',
+      /attachment/
+    );
+    assert.equal(
+      (await call(path, { title: 'Blocked policy' })).data.error.code,
+      'LICENSE_REQUIRED'
+    );
+    assert.equal(
+      (await call(docPath, undefined, await issueCookie(outsiderId))).status,
+      403
+    );
+
+    await signed('PREMIUM', 3600, 2);
+    assert.equal((await call(docPath)).data.data.viewer.canEdit, true);
+  });
+
+  it('holds queued approval emails across downgrade without starving licensed teams', async (context) => {
+    const otherTeamId = randomUUID();
+    await prisma.team.create({
+      data: {
+        id: otherTeamId,
+        slug: otherTeamId,
+        name: 'Second Policy Hub team',
+      },
+    });
+    try {
+      await prisma.teamMember.create({
+        data: { teamId: otherTeamId, userId, role: 'ADMIN' },
+      });
+      await signed('PREMIUM');
+      await signed('PREMIUM', 3600, 1, otherTeamId);
+      await prisma.teamLicense.update({
+        where: { teamId },
+        data: { lastAuthoritativeStatus: 'REVOKED' },
+      });
+      const queued = {
+        recipientId: userId,
+        type: 'DOC_APPROVAL_REQUESTED' as const,
+        body: 'Review requested',
+        metadata: { emailPending: true },
+      };
+      await prisma.notification.createMany({
+        data: [
+          ...Array.from({ length: 500 }, () => ({
+            ...queued,
+            teamId,
+            title: 'Paused digest',
+            createdAt: new Date(Date.now() - 1000),
+          })),
+          { ...queued, teamId: otherTeamId, title: 'Licensed digest' },
+        ],
+      });
+      const send = context.mock.method(
+        emailService,
+        'send',
+        async (_payload: Parameters<typeof emailService.send>[0]) => ({
+          data: { id: 'TEST_ONLY_DIGEST' },
+          error: null,
+        })
+      );
+      const pending = () =>
+        prisma.notification.count({
+          where: { teamId, metadata: { path: ['emailPending'], equals: true } },
+        });
+      assert.deepEqual(await sendApprovalDigests(), { sent: 1 });
+      assert.equal(send.mock.calls[0].arguments[0].subject, 'Licensed digest');
+      assert.equal(await pending(), 500);
+
+      await signed('PREMIUM', 3600, 2);
+      assert.deepEqual(await sendApprovalDigests(), { sent: 1 });
+      assert.equal(send.mock.callCount(), 2);
+      assert.equal(await pending(), 0);
+    } finally {
+      await prisma.team.delete({ where: { id: otherTeamId } });
+    }
+  });
+  it('pauses and resumes scheduled review notices using the current license', async (context) => {
+    await signed('PREMIUM');
+    const created = await call(`/api/teams/${teamId}/documentation`, {
+      title: 'Policy due for review',
+    });
+    assert.equal(created.status, 201);
+    const now = new Date();
+    await prisma.documentation.update({
+      where: { id: created.data.data.id },
+      data: { status: 'PUBLISHED', reviewDate: now, ownerId: userId },
+    });
+    await prisma.teamLicense.update({
+      where: { teamId },
+      data: { lastAuthoritativeStatus: 'REVOKED' },
+    });
+    const notify = context.mock.method(
+      notificationService,
+      'sendBulk',
+      async (_payload: Parameters<typeof notificationService.sendBulk>[0]) => []
+    );
+    assert.deepEqual(await remindReviewsDue(now), { reminded: 0 });
+    assert.equal(notify.mock.callCount(), 0);
+
+    await signed('PREMIUM', 3600, 2);
+    assert.deepEqual(await remindReviewsDue(now), { reminded: 1 });
+    assert.equal(notify.mock.calls[0].arguments[0][0].teamId, teamId);
   });
   for (const [mode, expectedHostingType] of [
     ['saas', 'saas'],

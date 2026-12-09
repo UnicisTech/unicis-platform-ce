@@ -4,14 +4,18 @@ import { useRouter } from 'next/router';
 import type { NextPageWithLayout } from 'types';
 import DocumentationEditorView from '@/components/documentation/DocumentationEditorView';
 import { getTeamAccess } from '@/lib/teams';
+import { canReadPolicyHub } from '@/lib/documentation/license';
 
-const DocumentationDetailPage: NextPageWithLayout = () => {
+const DocumentationDetailPage: NextPageWithLayout<{ teamId: string }> = ({
+  teamId,
+}) => {
   const { query } = useRouter();
   return (
     <DocumentationEditorView
       key={query.docId as string}
       slug={query.slug as string}
       docId={query.docId as string}
+      teamId={teamId}
     />
   );
 };
@@ -21,9 +25,14 @@ export const getServerSideProps = async (
 ) => {
   const { locale, req, res, query } = context;
   const access = await getTeamAccess(req, res, query);
-  if (!access || !access.teamFeatures.policyHub) return { notFound: true };
+  if (
+    !access ||
+    !(await canReadPolicyHub(access.teamMember, access.teamFeatures.policyHub))
+  )
+    return { notFound: true };
   return {
     props: {
+      teamId: access.team.id,
       ...(locale
         ? await serverSideTranslations(locale, ['common', 'documentation'])
         : {}),

@@ -1,4 +1,10 @@
-import { permissions } from '@/lib/permissions';
+import {
+  isAllowed,
+  permissions,
+  type Action,
+  type Permission,
+} from '@/lib/permissions';
+import { canReadPolicyHub } from '@/lib/documentation/license';
 import { getTeamEntitlement } from '@/lib/licensing/access';
 import { hasFeatureTier } from '@/lib/licensing/features';
 import { throwIfNoTeamAccess } from 'models/team';
@@ -35,10 +41,23 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
   const { tier } = await getTeamEntitlement(teamRole.teamId);
   const planHasPolicyHub = hasFeatureTier(tier, 'policyHub');
   const planHasIncidents = hasFeatureTier(tier, 'incidentManagement');
-  const granted = permissions[teamRole.role].filter(
-    (permission) =>
-      (planHasPolicyHub || permission.resource !== 'documentation') &&
-      (planHasIncidents || permission.resource !== 'incident')
+  const canReadPolicies = await canReadPolicyHub(teamRole, planHasPolicyHub);
+  const readActions: Action[] = ['read', 'view_acknowledgements'];
+  const granted = permissions[teamRole.role].flatMap<Permission>(
+    (permission) => {
+      if (permission.resource === 'incident' && !planHasIncidents) return [];
+      if (permission.resource !== 'documentation' || planHasPolicyHub)
+        return [permission];
+      if (!canReadPolicies) return [];
+      return [
+        {
+          resource: 'documentation',
+          actions: readActions.filter((action) =>
+            isAllowed(teamRole.role, 'documentation', action)
+          ),
+        },
+      ];
+    }
   );
 
   res.json({ data: granted });

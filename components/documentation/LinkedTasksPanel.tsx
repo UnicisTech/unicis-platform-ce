@@ -28,7 +28,10 @@ const LinkedTasksPanel = ({
   const { links } = useDocumentTasks(slug, doc.id);
   const { canAccess } = useCanAccess(slug);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const canLink = canAccess('task', ['update']) && doc.status !== 'ARCHIVED';
+  const canLink =
+    doc.viewer.canUsePaidFeatures &&
+    canAccess('task', ['update']) &&
+    doc.status !== 'ARCHIVED';
 
   const unlink = async (taskNumber: number) => {
     try {
@@ -148,7 +151,7 @@ const LinkedTasksPanel = ({
         slug={slug}
         docId={doc.id}
         linkedTaskNumbers={links.map((l) => l.task.taskNumber)}
-        open={dialogOpen}
+        open={canLink && dialogOpen}
         onOpenChange={setDialogOpen}
       />
     </div>

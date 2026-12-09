@@ -326,6 +326,7 @@ const ApprovalsPanel = ({ slug, doc, revision }: Props) => {
   );
 
   const canDecide =
+    doc.viewer.canUsePaidFeatures &&
     doc.viewer.isAssignedApprover &&
     open?.status === 'IN_REVIEW' &&
     !open.approvals.some((a) => a.userId === doc.viewer.userId);
@@ -569,6 +570,7 @@ const ApprovalsPanel = ({ slug, doc, revision }: Props) => {
             </div>
           )}
           {doc.status === 'PUBLISHED' &&
+            doc.viewer.canUsePaidFeatures &&
             (doc.viewer.canEdit || doc.viewer.isAssignedApprover) && (
               <Button
                 variant="outline"
@@ -613,13 +615,13 @@ const ApprovalsPanel = ({ slug, doc, revision }: Props) => {
         slug={slug}
         doc={doc}
         revision={revision ?? open}
-        open={requestOpen}
+        open={doc.viewer.canEdit && requestOpen}
         onOpenChange={setRequestOpen}
       />
       <CompleteReviewDialog
         slug={slug}
         doc={doc}
-        open={reviewOpen}
+        open={doc.viewer.canUsePaidFeatures && reviewOpen}
         onOpenChange={setReviewOpen}
       />
     </div>

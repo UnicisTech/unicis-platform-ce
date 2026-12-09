@@ -400,6 +400,7 @@ export const getDocumentation = async (
     : false;
 
   const editor = isEditor(ctx.actor.role);
+  const canUsePaidFeatures = ctx.canUsePaidFeatures !== false;
 
   return {
     id: doc.id,
@@ -436,11 +437,15 @@ export const getDocumentation = async (
     viewer: {
       userId: ctx.actor.userId,
       role: ctx.actor.role,
-      canEdit: editor && doc.status !== 'ARCHIVED',
-      canShare: editor,
+      canUsePaidFeatures,
+      canEdit: canUsePaidFeatures && editor && doc.status !== 'ARCHIVED',
+      canShare: canUsePaidFeatures && editor,
+      canViewSharing: editor,
       canViewAcknowledgements: editor || ctx.actor.role === 'AUDITOR',
       canAcknowledge:
-        ctx.actor.role !== 'AUDITOR' && requiresAcknowledgement(doc.type),
+        canUsePaidFeatures &&
+        ctx.actor.role !== 'AUDITOR' &&
+        requiresAcknowledgement(doc.type),
       acknowledgementApplies: requiresAcknowledgement(doc.type),
       isAssignedApprover: assigned,
       hasAcknowledgedCurrent,

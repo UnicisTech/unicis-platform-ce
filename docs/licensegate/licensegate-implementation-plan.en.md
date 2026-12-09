@@ -337,9 +337,10 @@ The [offline issuer specification](licensegate-offline-issuer-handoff.en.md) was
 ## 14. Verify all deployments and prepare controlled cutover
 
 - [ ] Run the acceptance matrix below with isolated test licenses and databases. Exercise SaaS, online self-hosted, and genuinely disconnected self-hosted; testing only a hidden inbound URL is insufficient.
-- [ ] Record the deployed dev commit, migration status, and smoke results for the November integration. Check Policy Hub team reads/basic exports and verify how scheduled digests and reminders behave after license loss. Keep acknowledgment retention available.
+- [ ] Record the deployed dev commit, migration status, and smoke results for the November integration. Smoke-test the Policy Hub reads, exports, reminder pause and acknowledgement retention on the deployed candidate.
 - [x] Set the online release policy to check every 60 minutes, with outage grace capped at 72 hours from the last successful check and bounded by signed expiry.
 - [x] Validate the updated v1 contract and self-hosted defaults in both repositories.
+- [x] Preserve role- and classification-scoped Policy Hub history and basic exports after license loss. Pause licensed writes, digests and reminders, and retain scheduled anonymization.
 - [ ] Coordinate SOC and dev deployment of the updated v1. Verify a fresh test key issued under `billing` with the deployed platform.
 - [ ] Package the worker alongside the app for this release. Give both processes the same database and persistent license key file.
 - [ ] Before production cutover, select the offline file lifetime and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and prepare/verify their activation as part of release preparation.

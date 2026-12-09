@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import env from '@/lib/env';
 import { MAX_ROSTER_REMINDERS } from '@/lib/documentation/constants';
+import { hasPolicyHubLicense } from '@/lib/documentation/license';
 import {
   ACKNOWLEDGEABLE_TYPES,
   rolesThatAcknowledge,
@@ -38,14 +39,30 @@ const isWeekend = (now: Date) => [0, 6].includes(now.getUTCDay());
 
 // ─── Approval digest: one email per person within 15 minutes ────────────
 
+const licensedTeams = async (teamIds: Iterable<string | null>) => {
+  const result = new Set<string>();
+  for (const teamId of new Set(teamIds)) {
+    if (teamId && (await hasPolicyHubLicense(teamId))) result.add(teamId);
+  }
+  return result;
+};
+
 export const sendApprovalDigests = async () => {
+  const where = {
+    type: 'DOC_APPROVAL_REQUESTED' as const,
+    metadata: { path: ['emailPending'], equals: true },
+    teamId: { not: null },
+  };
+  const teams = await prisma.notification.groupBy({ by: ['teamId'], where });
+  const eligible = await licensedTeams(teams.map((row) => row.teamId));
+  if (!eligible.size) return { sent: 0 };
+
+  // Paused notifications remain pending. Select the batch from eligible teams
+  // so a backlog from a downgraded team cannot starve other recipients.
   const pending = await prisma.notification.findMany({
-    where: {
-      type: 'DOC_APPROVAL_REQUESTED',
-      metadata: { path: ['emailPending'], equals: true },
-    },
+    where: { ...where, teamId: { in: [...eligible] } },
     include: { recipient: { select: { id: true, email: true } } },
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     take: 500,
   });
   const byRecipient = new Map<string, typeof pending>();
@@ -57,11 +74,18 @@ export const sendApprovalDigests = async () => {
   }
 
   let sent = 0;
-  for (const [, items] of byRecipient) {
-    const first = items[0];
+  for (const [recipientId, queued] of byRecipient) {
     const prefs = await prisma.notificationPreference.findUnique({
-      where: { userId: first.recipientId },
+      where: { userId: recipientId },
     });
+    const stillLicensed = await licensedTeams(
+      queued.map((item) => item.teamId)
+    );
+    const items = queued.filter(
+      (item) => item.teamId && stillLicensed.has(item.teamId)
+    );
+    const first = items[0];
+    if (!first) continue;
     const emailAllowed =
       (prefs?.preferences as Record<string, { email?: boolean }> | null)
         ?.DOC_APPROVAL_REQUESTED?.email ?? true;
@@ -135,6 +159,11 @@ export const remindPendingApprovals = async (now = new Date()) => {
     const waiting = revision.documentation.approvers
       .filter((a) => a.role === 'APPROVER' && !decided.has(a.userId))
       .map((a) => a.userId);
+    if (
+      !waiting.length ||
+      !(await hasPolicyHubLicense(revision.documentation.teamId))
+    )
+      continue;
     await notifyDoc({
       ctx: systemCtx(
         revision.documentation.teamId,
@@ -179,6 +208,8 @@ export const remindReviewsDue = async (now = new Date()) => {
         .filter((a) => a.role === 'APPROVER')
         .map((a) => a.userId),
     ];
+    if (!recipients.length || !(await hasPolicyHubLicense(doc.teamId)))
+      continue;
     await notifyDoc({
       ctx: systemCtx(doc.teamId, doc.team.slug),
       type: 'DOC_REVIEW_DUE',
@@ -213,7 +244,9 @@ export const remindExpiringShareLinks = async (now = new Date()) => {
       },
     },
   });
+  let reminded = 0;
   for (const link of links) {
+    if (!(await hasPolicyHubLicense(link.documentation.teamId))) continue;
     await notifyDoc({
       ctx: systemCtx(link.documentation.teamId, link.documentation.team.slug),
       type: 'DOC_SHARE_EXPIRING',
@@ -227,8 +260,9 @@ export const remindExpiringShareLinks = async (now = new Date()) => {
       ),
       dedupeKey: (id) => `doc-share-expiring:${link.id}:${id}`,
     });
+    reminded += 1;
   }
-  return { reminded: links.length };
+  return { reminded };
 };
 
 // ─── Roster reminders: up to three, 1, 2 and 3 days apart ───────────────
@@ -280,6 +314,7 @@ export const sendRosterReminders = async (now = new Date()) => {
   });
 
   type Item = {
+    teamId: string;
     recipientId: string;
     title: string;
     path: string;
@@ -317,6 +352,7 @@ export const sendRosterReminders = async (now = new Date()) => {
     grouped.set(key, [
       ...(grouped.get(key) ?? []),
       {
+        teamId: r.shareLink.teamId,
         recipientId: r.id,
         title: `${revision.title} v${revision.versionNumber}`,
         path: `/d/${deriveRecipientToken(r.id)}`,
@@ -331,6 +367,7 @@ export const sendRosterReminders = async (now = new Date()) => {
   for (const [key, items] of grouped) {
     const email = key.slice(key.indexOf(':') + 1);
     const first = items[0];
+    if (!(await hasPolicyHubLicense(first.teamId))) continue;
     try {
       if (items.length === 1) {
         await sendDocEmail({
@@ -429,7 +466,9 @@ export const remindPendingInAppAcknowledgements = async (now = new Date()) => {
       perUser.set(key, entry);
     }
   }
+  let reminded = 0;
   for (const [key, entry] of perUser) {
+    if (!(await hasPolicyHubLicense(entry.teamId))) continue;
     const userId = key.slice(key.indexOf(':') + 1);
     await notifyDoc({
       ctx: systemCtx(entry.teamId, entry.slug),
@@ -441,6 +480,7 @@ export const remindPendingInAppAcknowledgements = async (now = new Date()) => {
       dedupeKey: (id) =>
         `doc-ack-pending:${entry.teamId}:${id}:${now.toISOString().slice(0, 10)}`,
     });
+    reminded += 1;
   }
-  return { reminded: perUser.size };
+  return { reminded };
 };
