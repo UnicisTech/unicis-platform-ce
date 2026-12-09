@@ -3,6 +3,9 @@ import { useTranslation } from 'next-i18next';
 import useSWR, { useSWRConfig } from 'swr';
 import { useDisplayedEntitlement } from '@/hooks/useTeamEntitlement';
 import { Loader2 } from 'lucide-react';
+import { Copy } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { copyToClipboard } from '@/lib/common';
 import {
   ManagementCard,
   ManagementCardContent,
@@ -37,6 +40,7 @@ const TeamLicenseSettings = ({
   teamSlug: string;
 }) => {
   const { t, i18n } = useTranslation('license');
+  const { t: tc } = useTranslation('common');
   const { mutate: refreshAccess } = useSWRConfig();
   const url = `/api/teams/${encodeURIComponent(teamSlug)}/license`;
   const {
@@ -216,7 +220,23 @@ const TeamLicenseSettings = ({
       <ManagementCardContent className="space-y-4 p-4">
         <div className="space-y-1 text-sm">
           <Label>{t('team-id')}</Label>
-          <p className="break-all font-mono">{teamId}</p>
+          <div className="flex items-center gap-2">
+            <p className="break-all font-mono">{teamId}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 shrink-0"
+              title={tc('copy-to-clipboard')}
+              aria-label={tc('copy-to-clipboard')}
+              onClick={() => {
+                copyToClipboard(teamId);
+                toast.success(tc('copied-to-clipboard'));
+              }}
+            >
+              <Copy className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </div>
           <p className="text-muted-foreground">{t('issuance-hint')}</p>
         </div>
         {isLoading && <p role="status">{t('loading')}</p>}
