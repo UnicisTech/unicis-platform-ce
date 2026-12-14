@@ -348,7 +348,7 @@ const TeamLicenseSettings = ({
               {pending && (
                 <Loader2 aria-hidden="true" className="animate-spin" />
               )}
-              {data?.source ? t('replace') : t('activate')}
+              {t('activate')}
             </Button>
             <Button
               type="button"

@@ -6,7 +6,7 @@
 
 # Unicis Platform — Open-Source GRC, Without the Auditor Markup
 
-**The open-source alternative to Vanta and Drata.** Self-host it or run it as SaaS — same code, same features, no vendor lock-in. Built for CISOs, DPOs, and compliance teams shipping ISO 27001, GDPR, NIS2, SOC 2, and 10 more frameworks out of the box.
+**The open-source alternative to Vanta and Drata.** Self-host it or run it as SaaS from the same Apache 2.0 codebase, with no vendor lock-in. Built for CISOs, DPOs, and compliance teams working with ISO 27001, GDPR, NIS2, SOC 2, and more, including the EU's NIS2 implementing regulation, CyFun, and ISO/IEC 42001. It also covers privacy records, risk, incidents, policies, awareness training, and a public trust page in one tool.
 
 ### ⭐ If this is useful to you, star the repo — it's the main signal that tells us to keep building.
 
@@ -35,19 +35,27 @@
 ## Why Unicis?
 
 - **No vendor lock-in.** Apache 2.0 licensed. Fork it, self-host it, modify it.
-- **AI-native.** Ships with an [MCP server](src/mcp-server) — manage your entire GRC workflow through Claude, Cursor, or any MCP-compatible assistant, in natural language.
-- **13 frameworks mapped**, cross-referenced, with one-click SoA export (HTML/PDF/Excel).
-- **Self-host or SaaS**, same codebase — no feature gap between the two.
+- **One tool for the whole program.** Cybersecurity controls, risk, incidents, policies, privacy (RoPA, TIA, PIA), awareness training, endpoint assets, and a public Compliance Portal share one task and evidence model.
+- **AI-native.** Ships with an [MCP server](src/mcp-server) so you can run GRC workflows from Claude, Cursor, or any MCP-compatible assistant.
+- **15 framework editions mapped** and cross-referenced, with SoA export (HTML/PDF/Excel). Frameworks are available by plan; see [Plans and licensing](#-plans-and-licensing).
+- **Self-host or SaaS**, same codebase and same licensing model.
 - **7-language UI** (EN, FR, DE, ES, IT, JA, PT-BR).
 
 ### How we compare
 
-|                                   | Unicis CE         | GigaChad GRC | CISO Assistant | Eramba  |
-| --------------------------------- | ----------------- | ------------ | -------------- | ------- |
-| MCP / AI-assistant integration    | ✅ Live           | —            | —              | —       |
-| Self-hosted + SaaS, same codebase | ✅                | ✅           | ✅             | ✅      |
-| Frameworks out of the box         | 13                | fewer        | fewer          | fewer   |
-| Full SoA export                   | ✅ HTML/PDF/Excel | —            | —              | partial |
+Unicis is aimed at teams that would otherwise buy a compliance-automation subscription but want to own their data and their deployment. Competitor details change often; verify against each vendor's current documentation before deciding.
+
+|                                | Unicis CE                                      | Vanta / Drata                    | CISO Assistant                        |
+| ------------------------------ | ---------------------------------------------- | -------------------------------- | ------------------------------------- |
+| Source and license             | Open source, Apache 2.0                        | Proprietary                      | Open source community edition, AGPLv3 |
+| Self-hosting                   | ✅ Docker, your own database                   | — (hosted SaaS)                  | ✅                                    |
+| Pricing                        | Free Community plan; paid plans by license key | Quote-based subscription         | Free community edition; paid Pro tier |
+| MCP / AI-assistant access      | ✅ Open-source MCP server in this repo         | Vendor-hosted MCP servers        | ✅ MCP server                         |
+| Framework catalog              | 15 editions, deeply cross-mapped               | Large vendor-maintained catalogs | 200+ frameworks                       |
+| Statement of Applicability     | ✅ HTML/PDF/Excel export and import            | Varies by product                | See its documentation                 |
+| Privacy records (RoPA/TIA/PIA) | ✅ built in                                    | Varies by product                | See its documentation                 |
+
+If you need the widest possible framework catalog, CISO Assistant is the stronger choice today. Unicis focuses on a connected workflow: controls, risks, incidents, policies, privacy records, and a public trust page that share the same data.
 
 ### Quickstart
 
@@ -66,6 +74,7 @@ Full setup guide → [Getting Started](#-getting-started)
 - [Why Unicis?](#why-unicis)
 - [Quickstart](#quickstart)
 - [Available Frameworks and Standards](#️-available-frameworks-and-standards)
+- [Plans and licensing](#-plans-and-licensing)
 - [What's New](#-whats-new)
 - [Demo](#-demo)
 - [MCP Server — AI Assistant Integration](#-mcp-server--ai-assistant-integration)
@@ -112,10 +121,10 @@ Full setup guide → [Getting Started](#-getting-started)
 - [OWASP Application Security Verification Standard (ASVS) v5](https://www.unicis.tech/frameworks/owasp-asvs?mtm_campaign=GitHub%20readme)
 - [Payment Card Industry Data Security Standard (PCI DSS v4.0.1)](https://www.unicis.tech/frameworks/pci-dss?mtm_campaign=GitHub%20readme)
 - [ISO/IEC 42001:2023 — AI Management System](https://www.unicis.tech/frameworks/iso42001?mtm_campaign=GitHub%20readme)
-- [EU Cyber Resilience Act (CRA)](https://www.unicis.tech/frameworks/cra/?mtm_campaign=GitHub%20readme)
 
 ### Coming Next
 
+- EU Cyber Resilience Act (CRA)
 - EU Digital Operational Resilience Act (DORA)
 - Cloud Controls Matrix and CAIQ v4 (CSA CCM v4)
 - Trusted Information Security Assessment Exchange (TISAX)
@@ -123,7 +132,44 @@ Full setup guide → [Getting Started](#-getting-started)
 - Health Insurance Portability and Accountability Act (HIPAA)
 - Custom ...
 
+## 🔑 Plans and licensing
+
+Unicis Platform has three plans. **Community** is free and needs no license key. **Premium** and **Ultimate** are unlocked by a license issued for your team. The same licensing model applies to self-hosted and SaaS deployments.
+
+|                                                                        | Community        | Premium                | Ultimate        |
+| ---------------------------------------------------------------------- | ---------------- | ---------------------- | --------------- |
+| Users per team                                                         | 10               | 150                    | Unlimited       |
+| Admins per team                                                        | 1                | 5                      | Unlimited       |
+| Frameworks per team                                                    | 1 (GDPR or MVSP) | Up to 3 of 11 editions | All 15 editions |
+| Tasks, RoPA, TIA, PIA, Risk Management, Awareness, SSO, SCIM, webhooks | ✅               | ✅                     | ✅              |
+| REST API keys, AI chatbot                                              | —                | ✅                     | ✅              |
+| Incident Management, Policy Lifecycle Management, Compliance Portal    | —                | ✅                     | ✅              |
+| Audit log recording, Asset Management (Fleet)                          | —                | —                      | ✅              |
+
+Plan limits are defined in [`lib/subscriptions.ts`](lib/subscriptions.ts) and the feature map in [`lib/licensing/features.ts`](lib/licensing/features.ts). If a license expires or becomes invalid, the team falls back to Community access. Existing data stays readable and exportable; creating or changing paid content is blocked.
+
+### How to activate a license
+
+Only a team **ADMIN** can manage the license.
+
+1. Open **Settings → Settings** for your team and find the **Team license** card.
+2. Copy the **Team ID** with the copy button next to it. Note the hosting type shown (Self-hosted or SaaS).
+3. Request a license. Open **Billing**, choose a plan, and send the prepared request. It includes the Team ID, hosting type, plan, and billing period. For self-hosted deployments without `BILLING_EMAIL` set, this opens an email draft addressed to `billing@unicis.tech`. You can also email the Team ID and hosting type to us directly.
+4. When you receive your license, activate it in the Team license card in one of two ways:
+   - **Online key:** paste it into **License key** and click **Activate license**. Use **Check again** to refresh the status.
+   - **Offline file:** for deployments without internet access, choose the issued file (maximum 32 KiB) and click **Import offline file**. Import a new file after each renewal or plan change.
+5. The card then shows the license status, current licensed access, expiry date, and last successful check.
+
+Notes for self-hosted deployments:
+
+- Nothing extra needs to be configured. The release includes the Unicis issuer and public keys. `DEPLOYMENT_MODE` defaults to `selfhosted`.
+- Online licenses are re-verified hourly by the background worker (`npm run worker`) and tolerate up to 72 hours of connectivity loss. Set `LICENSEGATE_ALLOW_NETWORK=false` to disable online activation and refresh, and use an offline file instead.
+- The first activation creates an encrypted key file. In Docker it is at `/var/lib/unicis/license-keys.json`, so mount a persistent volume there, and mount the same volume on the worker. Back it up together with the database.
+- See the [self-hosted licensing guide](docs/licensegate/README.md#self-hosted-installation) for details.
+
 ## ✨ What's New
+
+**Team License Management** — team ADMINs can activate an online license key or import a signed offline file in Settings, copy the Team ID for a license request, and see status, expiry, and last check. Paid features follow the verified license; an expired license falls back to read-only access to paid content instead of losing data. See [How to activate a license](#how-to-activate-a-license).
 
 **Incident Management** — record a security or privacy incident against any task: status, classification, attack type, severity, reporter, detection and handling dates, root cause, corrective and preventive actions, and legal and cross-border flags. Each report is referenced as `INC-{taskNumber}`, has its own audit history, and appears in the incident list (filters, pagination, CSV and Excel export), the task overview (INC badge), global search, and an incident panel on the Cybersecurity & compliance dashboard tab. Available through the REST API and MCP server. Premium and Ultimate plans.
 
@@ -305,7 +351,7 @@ npm run worker
 
 #### Licensing for self-hosted installations
 
-Community and Unicis-issued licenses use the platform's standard settings. A team ADMIN can activate an online key or import an offline file in Team Settings. Online refresh runs in the existing worker. See the [self-hosted licensing guide](docs/licensegate/README.md#self-hosted-installation) for Docker updates and persistent key storage.
+Community and Unicis-issued licenses use the platform's standard settings. A team ADMIN can activate an online key or import an offline file in Team Settings (step-by-step: [How to activate a license](#how-to-activate-a-license)). Online refresh runs in the existing worker. See the [self-hosted licensing guide](docs/licensegate/README.md#self-hosted-installation) for Docker updates and persistent key storage.
 
 #### 9. Start the Prisma Studio
 
@@ -395,6 +441,7 @@ To make the gate binding, enable **Settings > Merge requests > Pipelines must su
 - [REST API](https://www.unicis.tech/docs/platform/introduction?mtm_campaign=GitHub) — OpenAPI 3.0 spec with Swagger UI at `/api-docs`
 - [Notifications](https://www.unicis.tech/docs/platform/settings/?mtm_campaign=GitHub#notifications) — In-app, email, and web push
 - [Asset Inventory Management](https://www.unicis.tech/solutions/cybersecurity/asset-inventory?mtm_campaign=GitHub) — Fleet Server backend for osquery endpoint management; browse, search, and inspect enrolled devices (Ultimate plan)
+- Team License Management — activate online keys or import offline license files in Team Settings (see [Plans and licensing](#-plans-and-licensing))
 - [MCP Server](src/mcp-server) — connect AI assistants (Claude, Cursor, VS Code Copilot) directly to the platform via the [Model Context Protocol](https://modelcontextprotocol.io/)
 
 ### Coming Next
@@ -436,6 +483,7 @@ To make the gate binding, enable **Settings > Merge requests > Pipelines must su
 - Incident Management — incident reports per task with severity, classification, audit history, filters, and export (Premium and Ultimate)
 - Policy Lifecycle Management — document revisions, approvals, periodic reviews, share links, and acknowledgements (Premium and Ultimate)
 - Compliance Portal — public trust page for sub-processors, control status, and policies (Premium and Ultimate)
+- Team license management — online activation, offline file import, Team ID copy, status and expiry
 - Live Domain Health Row — real-time Data Protection, Cybersecurity, and Risk Management status on the dashboard
 - WCAG 2.1 AA Accessibility — keyboard navigation, ARIA roles, focus management, screen-reader support, 4.5:1 colour contrast
 - Fully responsive — tested at 375 px, 768 px, and 1280 px across every module and dialog

@@ -81,7 +81,7 @@ it('refreshes already-mounted public entitlement consumers after activation with
   fireEvent.change(screen.getByLabelText('License key'), {
     target: { value: 'TEST_ONLY_ACTIVATION_KEY' },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Replace license' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Activate license' }));
   await screen.findByText('view:ULTIMATE');
   for (const [, options] of fetchMock.mock.calls.filter(([url]) =>
     url.endsWith('/entitlement')
@@ -118,7 +118,7 @@ it('clears the candidate input, posts it in the body and displays the returned s
   );
   const input = screen.getByLabelText('License key') as HTMLInputElement;
   fireEvent.change(input, { target: { value: 'TEST_ONLY_CANDIDATE' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Replace license' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Activate license' }));
   await screen.findByText('License activated.');
   expect(input.value).toBe('');
   expect(screen.getAllByText('Ultimate')).toHaveLength(2);

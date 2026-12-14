@@ -29,7 +29,6 @@
   "retry": "Reintentar",
   "activation-label": "Clave de licencia",
   "activate": "Activar licencia",
-  "replace": "Reemplazar licencia",
   "recheck": "Comprobar de nuevo",
   "online-disabled": "La comprobación de licencias en línea está desactivada para esta instalación.",
   "grace-notice": "La última licencia confirmada permanece activa temporalmente mientras se retrasa la comprobación.",

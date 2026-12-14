@@ -15,6 +15,53 @@ tags:
 
 The information about Unicis Platform releases and changes is listed in order below.
 
+## [Policy Lifecycle Management, Compliance Portal, Incident Management + Team Licensing] 2026-12-04
+
+*Release date: 2026-12-04*
+
+*Version: v2026-12-04*
+
+- Action Required
+  - Paid features are now activated with a **license key issued per team**, on both SaaS and self-hosted deployments
+  - Self-hosted installations need a database migration with this upgrade and no extra licensing settings; keep the persistent volume or key file when you update
+  - Follow [Team Licensing and Migration](/docs/platform/licensing), then email [billing@unicis.tech](mailto:billing@unicis.tech) with your **Team ID** and deployment type (self-hosted or SaaS)
+  - The **EU NIS2 Implementing Regulation 2024/2690** framework is now part of the **Ultimate** plan only
+- Policy Lifecycle Management (Premium and Ultimate)
+  - New [document hub](/docs/platform/policy-lifecycle-management) for policies, procedures and other controlled documents, with ready-made templates
+  - Immutable revisions with diff, minor and major versions, assigned approvers and segregation of duties
+  - Quarterly, biannual or annual review cycles driven by tasks
+  - In-app acknowledgement, share links and rosters with email confirmation
+  - Classification-based visibility, task links, export to PDF, DOCX, ODT, Markdown and HTML, webhooks, REST API and MCP tools
+- Compliance Portal (Premium and Ultimate)
+  - New [public trust page](/docs/platform/compliance-portal) with sub-processors, control status, framework assurance and public policies
+  - PDF certificates for certified or independently audited frameworks
+  - Preview, per-item hiding, opt-in privacy summary and a regenerable, non-indexed link
+- Incident Management (Premium and Ultimate)
+  - New [incident register](/docs/platform/incident-management) with structured, four-step reports linked to tasks
+  - Severity, classification, attack type, root cause, remediation and legal considerations
+  - Filters, pagination, exports, audit history, dashboard figures, REST API and MCP tools
+- Team Licensing
+  - Added license activation in team settings, with license status, current access and expiry
+  - Teams without an active license have Community access; existing data is kept
+  - Billing request emails now include the Team ID and hosting type
+  - Self-hosted: Billing offers **Request a license**, which prepares an email to billing with your Team ID, plan and billing period; offline license files can be imported for servers without internet access
+  - A copy icon next to the Team ID in team settings
+  - Policy Lifecycle Management stays readable, with history and basic exports, after a license ends
+- Security
+  - Fixed critical and high severity security findings and updated vulnerable dependencies
+  - Removed a global TLS verification bypass
+  - Fleet API requests are now proxied through the server
+  - Fixed a bug that let the per-team Admin limit be bypassed when changing a member's role, reported by [Ankit Rathva (Gujarati Hacker)](https://linkedin.com/in/ankitrathva)
+  - Fixed a bug in task attachment access controls across teams, reported by [kta1kri](https://github.com/kta1kri)
+  - Thank you to the security researchers who reported these issues responsibly
+- Improvements and Fixes
+  - Added a Policy Lifecycle Management filter to the dashboard and fixed document export
+  - Added Unicis Platform branding to public pages and document exports
+  - Incident date pickers now open when you click the field, and attachment upload errors are reported correctly
+  - Restored analytics tracking under the Content Security Policy
+
+**Upgrade note.** Back up your database before upgrading.
+
 ## [Node.js Security Update] 2026-10-27
 
 *Release date: 2026-10-27*

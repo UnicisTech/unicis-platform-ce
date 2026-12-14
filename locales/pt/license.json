@@ -29,7 +29,6 @@
   "retry": "Tentar novamente",
   "activation-label": "Chave de licença",
   "activate": "Ativar licença",
-  "replace": "Substituir licença",
   "recheck": "Verificar novamente",
   "online-disabled": "A verificação de licenças online está desativada para esta instalação.",
   "grace-notice": "A última licença confirmada permanece ativa temporariamente enquanto a verificação está atrasada.",

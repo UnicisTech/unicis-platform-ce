@@ -29,7 +29,6 @@
   "retry": "Try again",
   "activation-label": "License key",
   "activate": "Activate license",
-  "replace": "Replace license",
   "recheck": "Check again",
   "online-disabled": "Online license verification is disabled for this deployment.",
   "grace-notice": "The last confirmed license remains active temporarily while verification is delayed.",

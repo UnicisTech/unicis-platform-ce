@@ -29,7 +29,6 @@
   "retry": "再試行",
   "activation-label": "ライセンスキー",
   "activate": "ライセンスを有効化",
-  "replace": "ライセンスを置換",
   "recheck": "再確認",
   "online-disabled": "この環境ではオンラインでのライセンス確認が無効になっています。",
   "grace-notice": "確認が遅れている間、最後に確認されたライセンスは一時的に有効です。",

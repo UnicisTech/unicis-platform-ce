@@ -29,7 +29,6 @@
   "retry": "Riprova",
   "activation-label": "Chiave di licenza",
   "activate": "Attiva licenza",
-  "replace": "Sostituisci licenza",
   "recheck": "Verifica di nuovo",
   "online-disabled": "La verifica online delle licenze è disattivata per questa installazione.",
   "grace-notice": "L’ultima licenza confermata resta temporaneamente attiva mentre la verifica è in ritardo.",

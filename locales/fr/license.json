@@ -29,7 +29,6 @@
   "retry": "Réessayer",
   "activation-label": "Clé de licence",
   "activate": "Activer la licence",
-  "replace": "Remplacer la licence",
   "recheck": "Vérifier à nouveau",
   "online-disabled": "La vérification en ligne des licences est désactivée pour cette installation.",
   "grace-notice": "La dernière licence confirmée reste temporairement active pendant le retard de vérification.",
