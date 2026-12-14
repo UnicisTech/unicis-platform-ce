@@ -1,8 +1,8 @@
 # LicenseGate: implementation plan
 
-Created on 2026-11-08. Updated on 2026-12-06.
+Created on 2026-11-08. Updated on 2026-12-14.
 
-The [November dev integration](#november-dev-integration--2026-11-23) and the [December v1 update](#december-licensing-configuration-and-rollout--2026-12-06) passed local validation. The owner confirmed online issuance, expiry, and verification from a local platform against the earlier SOC implementation. Iteration 14 still covers coordinated deployment of the updated format and acceptance on deployed environments. Iteration 5 needs current SOC image/database evidence, and iteration 8 still has an independent Fleet acceptance boundary.
+The [November dev integration](#november-dev-integration--2026-11-23) and the [December v1 update](#december-licensing-configuration-and-rollout--2026-12-06) passed local validation. The owner confirmed the coordinated SOC/dev deployment of the December update and successful online verification of a fresh test key issued under `billing`. Iteration 14 still covers the wider acceptance matrix and production cutover. Iteration 5 needs current SOC image/database evidence, and iteration 8 still has an independent Fleet acceptance boundary.
 
 Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.md). Later agreements override conflicting parts of the [original draft](Licensegate-platform.md). Verified API limitations and deployment findings are in the [research](licensegate-research.en.md). Technical choices below are implementation proposals, not additional customer-approved business rules.
 
@@ -19,7 +19,7 @@ Business rules come from the [agreed Q&A](licensegate-questions-and-answers.en.m
 
 ## Iteration order and dependencies
 
-Iterations 1–4 and local iteration 7 are complete. Iterations 5–6 have local source/build/backend evidence; actual SOC source parity, production database history, operator browser acceptance, and deployment remain release requirements. Iteration 7 uses the actual modified issuer source in isolated tests. Test fixtures must not become a production license provider.
+Iterations 1–4 and local iteration 7 are complete. Iterations 5–6 have local source/build/backend evidence and the December update has passed the live SOC/dev online check. SOC source and image parity, database migration history, and production operator acceptance remain release requirements. Iteration 7 uses the actual modified issuer source in isolated tests. Test fixtures must not become a production license provider.
 
 | Iteration | Deliverable                                                       | Depends on                                                                   |
 | --------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -341,7 +341,7 @@ The [offline issuer specification](licensegate-offline-issuer-handoff.en.md) was
 - [x] Set the online release policy to check every 60 minutes, with outage grace capped at 72 hours from the last successful check and bounded by signed expiry.
 - [x] Validate the updated v1 contract and self-hosted defaults in both repositories.
 - [x] Preserve role- and classification-scoped Policy Hub history and basic exports after license loss. Pause licensed writes, digests and reminders, and retain scheduled anonymization.
-- [ ] Coordinate SOC and dev deployment of the updated v1. Verify a fresh test key issued under `billing` with the deployed platform.
+- [x] Coordinate SOC and dev deployment of the updated v1. Verify a fresh test key issued under `billing` with the deployed dev platform. Owner confirmation recorded on 2026-12-14.
 - [ ] Package the worker alongside the app for this release. Give both processes the same database and persistent license key file.
 - [ ] Before production cutover, select the offline file lifetime and finalize the deferred migration dates, provisioning, and customer instructions. Inventory existing paid teams, issue per-team licenses manually, and prepare/verify their activation as part of release preparation.
 - [ ] Perform one release cutover for all teams. All guarded entry points must use the license resolver in that release; remove obsolete subscription-based access checks and plan flags as their consumers migrate during development. Keep billing/payment records and UI. There is no per-team authority selector or fallback to billing after license loss.
@@ -370,10 +370,11 @@ For rollback, the snapshot is the recovery point for the database. The previous 
 
 ### December licensing configuration and rollout — 2026-12-06
 
-- The existing v1 route and schema version omit the issuer account from online requests and signed online/offline data. LicenseGate uses its configured `UNICIS_ACCOUNT_ID` to select the issuing account. The platform bundles the Unicis HTTPS origin, issuer identity, and public signing key. Deploy the compatible issuer and platform revisions together. Use a fresh test team and a test license issued by `billing` when checking the rollout. Proofs from the earlier internal format do not validate with this revision. The older integration was internal, so public forks have no legacy licensing settings to migrate.
+- The existing v1 route and schema version omit the issuer account from online requests and signed online/offline data. LicenseGate uses its configured `UNICIS_ACCOUNT_ID` to select the issuing account. The platform bundles the Unicis HTTPS origin, issuer identity, and public signing key. Proofs from the earlier internal format do not validate with this revision. The older integration was internal, so public forks have no legacy licensing settings to migrate.
 - Standard self-hosted installs use the bundled trust and create local encryption keys on the first successful activation or import. Docker updates recreate the app container from the updated image using a persistent key volume. See the [self-hosted update guide](README.md#self-hosted-installation). The optional `LICENSEGATE_ALLOW_NETWORK=false` prohibits online activation and refresh. Community access and offline import require no issuer requests.
 - Self-hosted Billing with `BILLING_EMAIL` unset opens a draft to `billing@unicis.tech`. It includes the team ID, hosting type, plan, and billing period. The existing Billing API handles configured email delivery and records a pending request after delivery is accepted.
-- Validation used disposable MySQL and PostgreSQL. The platform passed 1,600 Jest tests and 144 licensing integration tests, including real issuer responses, offline artifacts, and key-file creation, recovery, and concurrency. The issuer passed 21 backend tests. Platform and issuer backend type checks passed. SOC/dev acceptance of this revision and the production offline issuance policy remain open.
+- Validation used disposable MySQL and PostgreSQL. The platform passed 1,600 Jest tests and 144 licensing integration tests, including real issuer responses, offline artifacts, and key-file creation, recovery, and concurrency. The issuer passed 21 backend tests. Platform and issuer backend type checks passed.
+- On 2026-12-14, the owner confirmed that the compatible LicenseGate and Platform revisions had been deployed to SOC and dev and that a fresh test key issued under `billing` worked on dev. Deployed revision and migration records, the remaining acceptance scenarios, and the production offline issuance policy are tracked in iteration 14.
 
 ## Acceptance matrix and validation
 

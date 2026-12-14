@@ -1,6 +1,6 @@
 # LicenseGate documentation
 
-Updated on 2026-12-06.
+Updated on 2026-12-14.
 
 ## Reading order
 
@@ -27,7 +27,7 @@ Updated on 2026-12-06.
 
 ## Current handoff
 
-The December release candidate updates the existing v1 route and removes `accountId` from online requests and signed online/offline data. LicenseGate still scopes issuer lookups by its server-side `UNICIS_ACCOUNT_ID`. The platform bundles the Unicis issuer and public trust key. Deploy the two compatible revisions together, then verify a fresh test key issued under `billing`. The owner confirmed online issuance, expiry, and verification from a local platform against the earlier SOC implementation. Live checks for this candidate and the offline issuance policy remain open. [December configuration and rollout](licensegate-implementation-plan.en.md#december-licensing-configuration-and-rollout--2026-12-06)
+The December release candidate updates the existing v1 route and removes `accountId` from online requests and signed online/offline data. LicenseGate still scopes issuer lookups by its server-side `UNICIS_ACCOUNT_ID`. The platform bundles the Unicis issuer and public trust key. The owner confirmed that the compatible revisions are deployed on SOC and dev and that a fresh test key issued under `billing` works on the deployed dev platform. The production offline issuance policy and full release acceptance remain open. [December configuration and rollout](licensegate-implementation-plan.en.md#december-licensing-configuration-and-rollout--2026-12-06)
 
 The [November dev integration](licensegate-implementation-plan.en.md#november-dev-integration--2026-11-23) combined `licensegate` with `pre-release-11-2026` on `dev/pre-release-11-2026`. Its local upgrade from the LicenseGate baseline applied four additional Prisma migrations and preserved the license row. Verify the deployed CapRover revision and database migration status during rollout.
 
