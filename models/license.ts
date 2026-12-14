@@ -59,16 +59,16 @@ export const createLicenseStore = ({
   const team = (teamId: string) => {
     if (!teamId || teamId.length > 256) throw new LicenseDataError();
   };
-  const restore = (row: StoredRow, hostingType: HostingType) =>
-    verifier.restore(
+  const storedProof = (row: StoredRow, hostingType: HostingType) =>
+    [
       cipher.decrypt(row.verifiedToken, row.teamId, 'license-proof'),
       {
         teamId: row.teamId,
         hostingType,
         source: row.source,
         verifiedAtMs: row.verifiedAt.getTime(),
-      }
-    );
+      },
+    ] as const;
 
   // Derive display fields from authenticated claims. No duplicate tier/ID/expiry
   // columns, and no raw key or proof in this public projection.
@@ -76,7 +76,7 @@ export const createLicenseStore = ({
     let grant: VerifiedGrant | null = null;
     let keyLast4: string | null = null;
     try {
-      grant = restore(row, hostingType);
+      grant = verifier.restore(...storedProof(row, hostingType));
       if (row.keyCiphertext)
         keyLast4 = cipher
           .decrypt(row.keyCiphertext, row.teamId, 'license-key')
@@ -123,7 +123,7 @@ export const createLicenseStore = ({
     try {
       return {
         status: 'verified',
-        snapshot: restore(row, hostingType).snapshot,
+        snapshot: verifier.restore(...storedProof(row, hostingType)).snapshot,
         refreshUnavailable: row.refreshUnavailable,
         ...(row.source === 'OFFLINE' && {
           clockHighWaterAtMs: row.clockHighWaterAt?.getTime(),
@@ -184,7 +184,9 @@ export const createLicenseStore = ({
     if (previous) {
       // Previous signed claims are the durable revision/idempotency floor.
       // A damaged prior proof fails closed rather than guessing its claims.
-      const accepted = restore(previous, snapshot.hostingType);
+      const accepted = verifier.readReplacementBaseline(
+        ...storedProof(previous, snapshot.hostingType)
+      );
       if (
         accepted.licenseId === grant.licenseId &&
         accepted.revision > grant.revision
@@ -384,7 +386,9 @@ export const createLicenseStore = ({
                 teamId,
                 'license-key'
               );
-              const previous = restore(row, hostingType);
+              const previous = verifier.restore(
+                ...storedProof(row, hostingType)
+              );
               result = await check({
                 teamId,
                 hostingType,

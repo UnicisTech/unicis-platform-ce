@@ -12,6 +12,7 @@ import {
   signingFixture,
 } from '../../__tests__/helpers/licensing';
 import { prisma } from '@/lib/prisma';
+import { LicenseDataError } from '@/lib/licensing/encoding';
 import { createLicenseCipher } from '@/lib/licensing/encryption';
 import { createLicenseVerifier } from '@/lib/licensing/verification';
 import { createLicenseStore } from '@/models/license';
@@ -72,7 +73,11 @@ describe('durable online license lifecycle', () => {
   let lastToken: string;
   let requests: number;
   let worker: WorkerUtils;
-  const signed = (body: string, outcome = mode) => {
+  const signed = (
+    body: string,
+    outcome = mode,
+    licenseId = fixture.license.id
+  ) => {
     const request = JSON.parse(body);
     const valid = outcome === 'valid';
     return fixture.token(
@@ -86,6 +91,7 @@ describe('durable online license lifecycle', () => {
         license: valid
           ? {
               ...fixture.license,
+              id: licenseId,
               teamId: request.teamId,
               hostingType: request.hostingType,
               tier,
@@ -281,6 +287,58 @@ describe('durable online license lifecycle', () => {
     assert.deepEqual(await store.getSummary(teamId, 'saas'), before);
     assert.equal(await store.getVersion(teamId), version);
     assert.equal(await store.getKey(teamId), TEST_KEY);
+  });
+  it('replaces an expired pre-December proof and still prevents revision rollback', async () => {
+    const previousLicense = {
+      ...fixture.license,
+      teamId,
+      revision: 2,
+      expiresAt: expiry,
+    };
+    const storedToken = fixture.token(
+      fixture.online({
+        accountId: '6',
+        exp: expiry,
+        request: { teamId, hostingType: 'saas' },
+        license: previousLicense,
+      })
+    );
+    await prisma.teamLicense.create({
+      data: {
+        teamId,
+        source: 'ONLINE',
+        keyCiphertext: cipher.encrypt(TEST_KEY, teamId, 'license-key'),
+        verifiedToken: cipher.encrypt(storedToken, teamId, 'license-proof'),
+        verifiedAt: new Date(NOW),
+        lastAuthoritativeStatus: 'VERIFIED',
+        refreshUnavailable: true,
+        version: 2,
+      },
+    });
+    clock = NOW + 3 * HOUR;
+    expiry = Math.floor(clock / 1000) + 3600;
+
+    const { runtime, store } = make();
+    assert.equal((await runtime.status(teamId)).status, 'invalid');
+    await assert.rejects(runtime.activate(teamId, TEST_KEY), LicenseDataError);
+    assert.equal(await store.getVersion(teamId), 2);
+    assert.equal(await store.getKey(teamId), TEST_KEY);
+
+    const replacementKey = 'replacement-test-key';
+    const replacement = make(async (body) =>
+      signed(body, 'valid', 'replacement-license-id')
+    );
+    assert.deepEqual(
+      await replacement.runtime.activate(teamId, replacementKey),
+      { kind: 'updated' }
+    );
+    assert.equal((await replacement.runtime.status(teamId)).status, 'verified');
+    assert.equal(await store.getVersion(teamId), 3);
+    assert.equal(await store.getKey(teamId), replacementKey);
+    assert.equal(
+      (await store.getSummary(teamId, 'saas'))?.licenseId,
+      'replacement-license-id'
+    );
   });
   for (const oldResult of ['valid', 'NOT_ACTIVE', 'unavailable'] as const) {
     it(`ignores in-flight ${oldResult} after activation and prevents concurrent refresh across clients`, async () => {

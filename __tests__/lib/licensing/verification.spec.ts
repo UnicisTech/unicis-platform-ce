@@ -232,6 +232,85 @@ describe('signed license verification', () => {
     ).toBe('COMMUNITY');
   });
 
+  it('accepts a signed pre-December account ID only when reading the previous proof for replacement', () => {
+    const check = verifier();
+    const onlineClaims = online({ accountId: '6' });
+    const onlineProof = token(onlineClaims);
+    const onlineContext = {
+      teamId: TEAM,
+      hostingType: 'saas',
+      source: 'ONLINE',
+      verifiedAtMs: NOW,
+    } as const;
+    expect(() =>
+      check.verifyOnline(onlineProof, context(onlineClaims))
+    ).toThrow(LicenseDataError);
+    expect(() => check.restore(onlineProof, onlineContext)).toThrow(
+      LicenseDataError
+    );
+    expect(check.readReplacementBaseline(onlineProof, onlineContext)).toEqual({
+      licenseId: license.id,
+      revision: license.revision,
+      proofId: onlineClaims.jti,
+    });
+
+    const offlineClaims = offline({ accountId: '6' });
+    const offlineProof = token(offlineClaims, {
+      header: { ...header, typ: 'unicis-license-offline+jwt' },
+    });
+    const offlineContext = {
+      ...onlineContext,
+      hostingType: 'selfhosted',
+      source: 'OFFLINE',
+    } as const;
+    expect(() =>
+      check.verifyOffline(offlineProof, { ...offlineContext, nowMs: NOW })
+    ).toThrow(LicenseDataError);
+    expect(() => check.restore(offlineProof, offlineContext)).toThrow(
+      LicenseDataError
+    );
+    expect(check.readReplacementBaseline(offlineProof, offlineContext)).toEqual(
+      {
+        licenseId: license.id,
+        revision: license.revision,
+        proofId: offlineClaims.jti,
+      }
+    );
+  });
+
+  it('rejects untrusted, malformed, or incorrectly bound previous proofs during replacement', () => {
+    const check = verifier();
+    const claims = online({ accountId: '6' });
+    const storedContext = {
+      teamId: TEAM,
+      hostingType: 'saas',
+      source: 'ONLINE',
+      verifiedAtMs: NOW,
+    } as const;
+    const proof = token(claims);
+    for (const rejectedProof of [
+      token(claims, { privateKey: signingFixture().privateKey }),
+      token({ ...claims, accountId: 'invalid' }),
+      token({ ...claims, accountId: 6 }),
+      token({ ...claims, extra: true }),
+      token({
+        ...claims,
+        request: { ...claims.request, teamId: 'other-team' },
+      }),
+      token({ ...claims, license: { ...license, hostingType: 'selfhosted' } }),
+    ]) {
+      expect(() =>
+        check.readReplacementBaseline(rejectedProof, storedContext)
+      ).toThrow(LicenseDataError);
+    }
+    expect(() =>
+      check.readReplacementBaseline(proof, {
+        ...storedContext,
+        verifiedAtMs: NOW + 60001,
+      })
+    ).toThrow(LicenseDataError);
+  });
+
   it('uses only explicit trusted public keys and supports overlapping signing-key rotation', () => {
     const next = signingFixture();
     const claims = online();

@@ -54,10 +54,11 @@ const denialSchema = z.enum([
   'BINDING_MISMATCH',
   'UNCONFIGURED',
 ]);
+const onlineGrantSchema = onlineBase
+  .extend({ result: z.literal('VALID'), license: licenseSchema })
+  .strict();
 const onlineSchema = z.union([
-  onlineBase
-    .extend({ result: z.literal('VALID'), license: licenseSchema })
-    .strict(),
+  onlineGrantSchema,
   onlineBase.extend({ result: denialSchema, license: z.null() }).strict(),
 ]);
 const offlineSchema = common
@@ -66,6 +67,17 @@ const offlineSchema = common
     license: licenseSchema,
   })
   .strict();
+const currentSchemas = { ONLINE: onlineSchema, OFFLINE: offlineSchema };
+const legacyAccount = {
+  accountId: z
+    .string()
+    .regex(/^[0-9]+$/)
+    .max(64),
+};
+const replacementSchemas = {
+  ONLINE: onlineGrantSchema.or(onlineGrantSchema.extend(legacyAccount)),
+  OFFLINE: offlineSchema.or(offlineSchema.extend(legacyAccount)),
+};
 const headerSchema = z
   .object({
     alg: z.literal('Ed25519'),
@@ -106,6 +118,10 @@ type Context = {
   teamId: string;
   hostingType: HostingType;
   minimumRevision?: { licenseId: string; revision: number };
+};
+type StoredProofContext = Context & {
+  source: LicenseSource;
+  verifiedAtMs: number;
 };
 export type OnlineVerificationContext = Context & {
   nonce: string;
@@ -168,7 +184,11 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
     throw new Error('Invalid license verification configuration');
   }
 
-  const decode = (token: string, source: LicenseSource) => {
+  const decode = (
+    token: string,
+    source: LicenseSource,
+    schemas: typeof currentSchemas | typeof replacementSchemas = currentSchemas
+  ) => {
     try {
       if (typeof token !== 'string' || token.length > 32768)
         throw new LicenseDataError();
@@ -197,10 +217,7 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
       )
         throw new LicenseDataError();
       const value = parseLicenseJson(utf8.decode(decodeBase64Url(segments[1])));
-      const claims =
-        source === 'ONLINE'
-          ? onlineSchema.parse(value)
-          : offlineSchema.parse(value);
+      const claims = schemas[source].parse(value);
       if (claims.iss !== issuer || claims.exp <= claims.iat)
         throw new LicenseDataError();
       return claims;
@@ -265,6 +282,25 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
     });
     material.set(value, Object.freeze({ token, keyHash }));
     return value;
+  };
+  const restoreStoredGrant = (
+    token: string,
+    context: StoredProofContext,
+    schemas: typeof currentSchemas | typeof replacementSchemas = currentSchemas
+  ): VerifiedGrant => {
+    if (context.source !== 'ONLINE' && context.source !== 'OFFLINE')
+      throw new LicenseDataError();
+    const claims = decode(token, context.source, schemas);
+    if (
+      claims.purpose === 'online-verification' &&
+      (claims.result !== 'VALID' ||
+        claims.request.teamId !== context.teamId ||
+        claims.request.hostingType !== context.hostingType)
+    )
+      throw new LicenseDataError();
+    // Validate at the original acceptance time. Access policy handles current expiry.
+    checkTime(claims, context.verifiedAtMs, context.source === 'ONLINE');
+    return grant(token, claims, context.source, context, context.verifiedAtMs);
   };
   const usedNonces = new Map<string, number>();
 
@@ -331,25 +367,18 @@ export const createLicenseVerifier = (config: VerificationConfig) => {
       checkTime(claims, now, false);
       return grant(token, claims, 'OFFLINE', context, now);
     },
-    restore(
-      token: string,
-      context: Context & { source: LicenseSource; verifiedAtMs: number }
-    ): VerifiedGrant {
-      if (context.source !== 'ONLINE' && context.source !== 'OFFLINE')
-        throw new LicenseDataError();
-      const claims = decode(token, context.source);
-      if (claims.purpose === 'online-verification' && claims.result !== 'VALID')
-        throw new LicenseDataError();
-      // Revalidate historical acceptance; callers still resolve current expiry
-      // and grace via the policy. Restoration never advances verifiedAt.
-      checkTime(claims, context.verifiedAtMs, context.source === 'ONLINE');
-      return grant(
+    restore(token: string, context: StoredProofContext): VerifiedGrant {
+      return restoreStoredGrant(token, context);
+    },
+    readReplacementBaseline(token: string, context: StoredProofContext) {
+      // The legacy signed field is accepted only for the revision and replay
+      // checks on an existing encrypted row. This method exposes no grant.
+      const { licenseId, revision, proofId } = restoreStoredGrant(
         token,
-        claims as GrantClaims,
-        context.source,
         context,
-        context.verifiedAtMs
+        replacementSchemas
       );
+      return { licenseId, revision, proofId };
     },
   };
 };
