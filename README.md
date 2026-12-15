@@ -158,7 +158,8 @@ Only a team **ADMIN** can manage the license.
 4. When you receive your license, activate it in the Team license card in one of two ways:
    - **Online key:** paste it into **License key** and click **Activate license**. Use **Check again** to refresh the status.
    - **Offline file:** for deployments without internet access, choose the issued file (maximum 32 KiB) and click **Import offline file**. Import a new file after each renewal or plan change.
-5. The card then shows the license status, current licensed access, expiry date, and last successful check.
+5. To change plan or renew, activate the new key or import the new file in the same card. It replaces the previous license, including licenses activated on earlier releases.
+6. The card then shows the license status, current licensed access, expiry date, and last successful check.
 
 Notes for self-hosted deployments:
 
