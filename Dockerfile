@@ -102,8 +102,8 @@ ENV RESEND_FROM=${RESEND_FROM}
 ARG NODE_OPTIONS=--max-old-space-size=4096
 ENV NODE_OPTIONS=${NODE_OPTIONS}
 
-# Build the Next.js app and apply pending database migrations.
-RUN npx prisma generate && npx prisma migrate deploy && npx tsx scripts/generate-openapi.ts && npx next build --webpack
+# Build the Next.js app.
+RUN npx prisma generate && npx tsx scripts/generate-openapi.ts && npx next build --webpack
 
 # Remove dev dependencies for runtime
 RUN npm prune --omit=dev
