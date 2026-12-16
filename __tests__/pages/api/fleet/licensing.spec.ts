@@ -6,6 +6,7 @@ import enroll from '../../../../pages/api/fleet/enroll';
 import complete from '../../../../pages/api/fleet/enroll/complete';
 import verify from '../../../../pages/api/fleet/enroll/verify';
 import secret from '../../../../pages/api/fleet/secret';
+import fleetTeam from '../../../../pages/api/fleet/team';
 import ensureSecret from '../../../../pages/api/fleet/ensure-secret';
 import syncMember from '../../../../pages/api/fleet/sync-member';
 import connection from '../../../../pages/api/fleet/connection';
@@ -256,6 +257,77 @@ it('allows licensed credential issuance and persists no new local state', async 
   expect(global.fetch).toHaveBeenCalledTimes(1);
   expect(db.fleetEnrollment.update).not.toHaveBeenCalled();
 });
+it.each([
+  ['order', '/secret'],
+  ['renew', '/secret/renew'],
+])(
+  'sends a licensed secret %s request without following redirects',
+  async (action, path) => {
+    process.env.FLEET_API_URL = 'https://fleet.example.test/fleet-root/';
+    (getTeamEntitlement as jest.Mock).mockResolvedValue(paid('ULTIMATE'));
+
+    const res = await call({
+      name: action,
+      handler: secret,
+      request: { body: { teamId: team.id, action } },
+    });
+
+    expect(res._getStatusCode()).toBe(200);
+    expect(global.fetch).toHaveBeenCalledWith(
+      `https://fleet.example.test/fleet-root/api/v1/fleet/teams/${team.id}${path}`,
+      expect.objectContaining({ method: 'POST', redirect: 'manual' })
+    );
+  }
+);
+it('keeps Fleet team lookup and creation on the configured API', async () => {
+  (getTeamEntitlement as jest.Mock).mockResolvedValue(paid('ULTIMATE'));
+  const lookup = await call({
+    name: 'Fleet team lookup',
+    handler: fleetTeam,
+    request: { method: 'GET', query: { teamId: team.id } },
+  });
+  const creation = await call({
+    name: 'Fleet team creation',
+    handler: fleetTeam,
+    request: { body: { teamId: team.id, name: 'Untrusted name' } },
+  });
+
+  expect(lookup._getStatusCode()).toBe(200);
+  expect(creation._getStatusCode()).toBe(200);
+  expect(global.fetch).toHaveBeenNthCalledWith(
+    1,
+    `https://fleet.example.test/api/v1/team/${team.id}`,
+    expect.objectContaining({ method: 'GET', redirect: 'manual' })
+  );
+  expect(global.fetch).toHaveBeenNthCalledWith(
+    2,
+    'https://fleet.example.test/api/v1/team/create',
+    expect.objectContaining({
+      method: 'POST',
+      redirect: 'manual',
+      body: JSON.stringify({ id: team.id, name: team.name }),
+    })
+  );
+});
+it.each([
+  {
+    name: 'secret order',
+    handler: secret,
+    request: { body: { teamId: '..', action: 'order' } },
+  },
+  {
+    name: 'Fleet team lookup',
+    handler: fleetTeam,
+    request: { method: 'GET', query: { teamId: '..' } },
+  },
+])(
+  'rejects an invalid team identifier before sending a $name request',
+  async (route) => {
+    const res = await call(route);
+    expect(res._getStatusCode()).toBe(400);
+    expect(global.fetch).not.toHaveBeenCalled();
+  }
+);
 it('allows a valid member capability to complete pending enrollment', async () => {
   role = 'MEMBER';
   (getTeamEntitlement as jest.Mock).mockResolvedValue(paid('ULTIMATE'));

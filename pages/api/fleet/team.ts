@@ -6,6 +6,8 @@ import {
   expireFleetAccessTokenCookies,
   getFleetAccessTokenFromCookieStore,
 } from '@/lib/fleet/cookies';
+import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { requestFleetServer } from '@/lib/fleet/server';
 
 const getFleetErrorMessage = (error: any) =>
   error?.error?.message ||
@@ -42,6 +44,15 @@ export default async function handler(
     return res.status(400).json({ error: { message: 'teamId is required' } });
   }
 
+  let endpoint = '/team/create';
+  if (req.method === 'GET') {
+    try {
+      endpoint = `/team/${fleetPathSegment(teamId)}`;
+    } catch {
+      return res.status(400).json({ error: { message: 'teamId is invalid' } });
+    }
+  }
+
   const membership = await prisma.teamMember.findFirst({
     where: { teamId, userId },
     select: {
@@ -75,10 +86,9 @@ export default async function handler(
       );
     }
 
-    const fleetBase = process.env.FLEET_API_URL?.replace(/\/+$/, '');
     const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
-    if (!fleetBase) {
+    if (!process.env.FLEET_API_URL?.trim()) {
       return res
         .status(503)
         .json({ error: { message: 'FLEET_NOT_CONFIGURED' } });
@@ -90,26 +100,16 @@ export default async function handler(
         .json({ error: { message: 'Fleet not authenticated' } });
     }
 
-    const response = await fetch(
-      req.method === 'GET'
-        ? `${fleetBase}/api/v1/team/${encodeURIComponent(teamId)}`
-        : `${fleetBase}/api/v1/team/create`,
-      {
-        method: req.method,
-        headers: {
-          'Content-Type': 'application/json',
-          'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
-        },
-        body:
-          req.method === 'POST'
-            ? JSON.stringify({
-                id: membership.team.id,
-                name: membership.team.name,
-              })
-            : undefined,
-        redirect: 'manual',
-      }
-    );
+    const response = await requestFleetServer({
+      endpoint,
+      method: req.method,
+      token: fleetToken,
+      version: 'v1',
+      body:
+        req.method === 'POST'
+          ? { id: membership.team.id, name: membership.team.name }
+          : undefined,
+    });
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {

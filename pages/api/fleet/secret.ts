@@ -10,6 +10,7 @@ import {
   getFleetAccessTokenFromCookieStore,
 } from '@/lib/fleet/cookies';
 import { fleetPathSegment } from '@/lib/fleet/path-segment';
+import { requestFleetServer } from '@/lib/fleet/server';
 import { logError } from '@/lib/logger';
 
 const getFleetErrorMessage = (error: any, fallback: string) =>
@@ -18,6 +19,17 @@ const getFleetErrorMessage = (error: any, fallback: string) =>
 const isMissingSecretError = (status: number, message: string) =>
   status === 404 ||
   /secret.*not found|not found.*secret|no.*secret/i.test(message);
+
+const getFleetSecretEndpoint = (
+  teamId: string,
+  invalidTeamMessage = 'teamId query param is invalid'
+) => {
+  try {
+    return `/fleet/teams/${fleetPathSegment(teamId)}/secret`;
+  } catch {
+    throw Object.assign(new Error(invalidTeamMessage), { status: 400 });
+  }
+};
 
 export default async function handler(
   req: NextApiRequest,
@@ -69,19 +81,12 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'teamId query param is required' } });
   }
 
-  try {
-    fleetPathSegment(teamId);
-  } catch {
-    return res
-      .status(400)
-      .json({ error: { message: 'teamId query param is invalid' } });
-  }
+  const endpoint = getFleetSecretEndpoint(teamId);
   await requireAssetAccess(userId, teamId, 'team_fleet_connect', 'create');
 
-  const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
-  if (!fleetBase) {
+  if (!process.env.FLEET_API_URL?.trim()) {
     return res.status(503).json({
       error: { message: 'FLEET_NOT_CONFIGURED' },
     });
@@ -93,18 +98,12 @@ const handleGET = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
-  // bearer:disable javascript_lang_http_url_using_user_input
-  const response = await fetch(
-    `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`,
-    {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
-      },
-    }
-  );
+  const response = await requestFleetServer({
+    endpoint,
+    method: 'GET',
+    token: fleetToken,
+    version: 'v1',
+  });
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
@@ -142,6 +141,7 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).json({ error: { message: 'Unsupported action' } });
   }
 
+  const endpoint = getFleetSecretEndpoint(teamId, 'teamId is invalid');
   await requireAssetAccess(
     userId,
     teamId,
@@ -150,10 +150,9 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
     'write'
   );
 
-  const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
-  if (!fleetBase) {
+  if (!process.env.FLEET_API_URL?.trim()) {
     return res.status(503).json({ error: { message: 'FLEET_NOT_CONFIGURED' } });
   }
 
@@ -163,17 +162,12 @@ const handlePOST = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'Fleet not authenticated' } });
   }
 
-  const suffix = action === 'renew' ? '/renew' : '';
-  const response = await fetch(
-    `${fleetBase}/api/v1/fleet/teams/${encodeURIComponent(teamId)}/secret${suffix}`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
-      },
-    }
-  );
+  const response = await requestFleetServer({
+    endpoint: action === 'renew' ? `${endpoint}/renew` : endpoint,
+    method: 'POST',
+    token: fleetToken,
+    version: 'v1',
+  });
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -205,13 +199,13 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       .json({ error: { message: 'teamId query param is required' } });
   }
 
+  const endpoint = getFleetSecretEndpoint(teamId);
   // Explicit credential revocation remains available after license loss.
   await requireAssetPermission(userId, teamId, 'team_fleet_connect', 'delete');
 
-  const fleetBase = process.env.FLEET_API_URL;
   const fleetToken = getFleetAccessTokenFromCookieStore(req.cookies);
 
-  if (!fleetBase) {
+  if (!process.env.FLEET_API_URL?.trim()) {
     return res.status(503).json({
       error: { message: 'FLEET_NOT_CONFIGURED' },
     });
@@ -223,17 +217,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  const fleetSecretUrl = `${fleetBase}/api/v1/fleet/teams/${fleetPathSegment(teamId)}/secret`;
-  const fleetHeaders = {
-    'Content-Type': 'application/json',
-    'Unicis-Fleet-API-Authorization': `UnicisBearer ${fleetToken}`,
-  };
-
-  // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
-  // bearer:disable javascript_lang_http_url_using_user_input
-  const response = await fetch(fleetSecretUrl, {
+  const response = await requestFleetServer({
+    endpoint,
     method: 'DELETE',
-    headers: fleetHeaders,
+    token: fleetToken,
+    version: 'v1',
   });
 
   if (!response.ok) {
@@ -248,11 +236,11 @@ const handleDELETE = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(200).json({ deleted: true, alreadyDeleted: true });
     }
 
-    // The host comes from FLEET_API_URL; path identifiers go through fleetPathSegment.
-    // bearer:disable javascript_lang_http_url_using_user_input
-    const verifyResponse = await fetch(fleetSecretUrl, {
+    const verifyResponse = await requestFleetServer({
+      endpoint,
       method: 'GET',
-      headers: fleetHeaders,
+      token: fleetToken,
+      version: 'v1',
     });
 
     if (!verifyResponse.ok) {
